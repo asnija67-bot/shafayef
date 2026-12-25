@@ -1656,7 +1656,7 @@
       scrollChatBottom();
 
       // Only reply in regular chat when explicitly mentioned with @شفه or @شفة
-      const mentionedShafah = /@شف[هة]/.test(text);
+      const mentionedShafah = /(?:^|[\s،,.!?؟@])شف[هة](?=$|[\s،,.!?؟:])/.test(text);
       if (mentionedShafah) {
         handleBotMention(room, text);
       } else if (state.game.active && state.game.phase === 'answering' && state.game.currentPlayerId === 'me') {
@@ -1780,7 +1780,7 @@
       return (room?.messages || [])
         .filter(m => m.type !== 'system')
         .slice(-25)
-        .map(m => ({ senderName: m.senderName, text: m.text }));
+        .map(m => ({ senderName: m.senderName || 'مجهول', gender: m.gender || '', text: m.text }));
     }
 
     async function handleBotMention(room, userText) {
@@ -2304,7 +2304,7 @@
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-lg shrink-0 transition">
                     🎯
                   </button>
-                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو @شفه عشان ترد عليك..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو قول شفه..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
                   <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
                     ➤
                   </button>
