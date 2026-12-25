@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>شفايف 💋 — غرف صوت وشات وتحديات</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --neon-pink: #ff2d8b;
+      --neon-purple: #a855f7;
+      --neon-cyan: #06b6d4;
+      --bg-dark: #070511;
+      --glass-bg: rgba(20, 14, 40, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated vibrant neon mesh background */
+    .bg-aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.22), transparent 42%),
+                  radial-gradient(circle at 85% 25%, rgba(255, 45, 139, 0.20), transparent 45%),
+                  radial-gradient(circle at 50% 85%, rgba(6, 182, 212, 0.20), transparent 48%),
+                  #070511;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+      will-change: transform;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: #a855f7; top: -12%; right: -10%; }
+    .blob-2 { width: 38vw; height: 38vw; max-width: 480px; max-height: 480px; background: #ff2d8b; bottom: -15%; left: -8%; animation-delay: -5s; }
+    .blob-3 { width: 34vw; height: 34vw; max-width: 420px; max-height: 420px; background: #06b6d4; top: 40%; left: 30%; animation-delay: -9s; opacity: 0.3; }
+
+    @keyframes floatBlob {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(4vw, -3vh, 0) scale(1.08); }
+      100% { transform: translate3d(-3vw, 4vh, 0) scale(0.95); }
+    }
+
+    /* Glassmorphism surface */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .glass-soft {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Neon gradients */
+    .grad-text {
+      background: linear-gradient(120deg, #ff4fa3 0%, #c084fc 48%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .btn-neon {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ff2d8b 0%, #a855f7 55%, #06b6d4 100%);
+      background-size: 160% 160%;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, background-position 0.4s ease;
+      box-shadow: 0 8px 28px rgba(255, 45, 139, 0.38);
+    }
+    .btn-neon:hover {
+      transform: translate3d(0, -2px, 0) scale(1.02);
+      background-position: 100% 50%;
+      box-shadow: 0 12px 36px rgba(168, 85, 247, 0.52);
+    }
+    .btn-neon:active {
+      transform: translate3d(0, 0, 0) scale(0.97);
+    }
+
+    /* Ripple */
+    .ripple-effect {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.42);
+      animation: rippleAnim 0.55s linear;
+      pointer-events: none;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+
+    /* Looping animated Shafayef Logo (preserves exact original art with smooth squash/bite/float/glow) */
+    .lips-stage {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lips-glow {
+      position: absolute;
+      inset: -12%;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 45, 139, 0.52) 0%, rgba(168, 85, 247, 0.26) 45%, transparent 72%);
+      filter: blur(18px);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .lips-anim {
+      position: relative;
+      z-index: 1;
+      transform-origin: center 45%;
+      will-change: transform, filter;
+      animation: lipsBiteLoop 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      filter: drop-shadow(0 8px 22px rgba(255, 45, 139, 0.55));
+    }
+    @keyframes lipsBiteLoop {
+      0%, 100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(-1.5deg); }
+      22% { transform: translate3d(0, -6px, 0) scale(1.06, 0.92) rotate(1deg); }
+      34% { transform: translate3d(0, -3px, 0) scale(0.97, 1.07) rotate(-1deg); }
+      52% { transform: translate3d(0, -8px, 0) scale(1.08, 0.95) rotate(2.5deg); }
+      68% { transform: translate3d(0, -2px, 0) scale(1.02, 1.03) rotate(-2deg); }
+      84% { transform: translate3d(0, -5px, 0) scale(1.05, 0.96) rotate(1.5deg); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(0.95); opacity: 0.65; }
+      50% { transform: scale(1.16); opacity: 1; }
+    }
+    .sparkle-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 12px #22d3ee, 0 0 22px #ff2d8b;
+      animation: twinkle 2.2s ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.3) translateY(0); opacity: 0.25; }
+      50% { transform: scale(1.2) translateY(-6px); opacity: 1; }
+    }
+
+    /* Cute animated bucket (جردل لطيف) */
+    .bucket-bob {
+      animation: bucketBob 2.6s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes bucketBob {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      25% { transform: translateY(-9px) rotate(3deg) scale(1.03, 0.97); }
+      50% { transform: translateY(0) rotate(-2deg) scale(0.98, 1.02); }
+      75% { transform: translateY(-7px) rotate(4deg); }
+    }
+    .bucket-blink {
+      animation: blinkEye 3.4s infinite;
+      transform-origin: center;
+    }
+    @keyframes blinkEye {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    /* Smooth screen transition */
+    .screen-enter {
+      animation: screenIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes screenIn {
+      from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.985); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Voice Wave Rings around avatars */
+    .voice-ring {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .voice-ring.speaking::before,
+    .voice-ring.speaking::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 9999px;
+      border: 2.5px solid #22d3ee;
+      animation: voiceWave 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      pointer-events: none;
+    }
+    .voice-ring.speaking::after {
+      border-color: #ff2d8b;
+      animation-delay: 0.7s;
+    }
+    @keyframes voiceWave {
+      0% { transform: scale(0.94); opacity: 0.95; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+
+    /* Live equalizer bars */
+    .eq-bar {
+      width: 3px;
+      border-radius: 9999px;
+      background: linear-gradient(to top, #ff2d8b, #22d3ee);
+      animation: eqDance 0.8s ease-in-out infinite alternate;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+    @keyframes eqDance {
+      0% { height: 5px; }
+      100% { height: 18px; }
+    }
+
+    /* Chat message bubble pop */
+    .msg-pop {
+      animation: msgIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.96); }
+      to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Typing dots */
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c084fc;
+      animation: typingBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* Custom sleek range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.14);
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2d8b, #22d3ee);
+      border: 2px solid #fff;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 45, 139, 0.7);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 45, 139, 0.65); }
+
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="relative selection:bg-pink-500/40 selection:text-white">
+  <!-- Ambient Background -->
+  <div class="bg-aurora">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 w-[92%] max-w-sm pointer-events-none"></div>
+
+  <!-- Root App -->
+  <div id="app" class="relative z-10 min-h-screen flex flex-col"></div>
+
+  <!-- Settings Drawer -->
+  <div id="settings-drawer" class="fixed inset-0 z-[90] hidden">
+    <div class="drawer-backdrop absolute inset-0 bg-black/60 backdrop-blur-sm opacity-0" id="settings-backdrop" onclick="closeSettings()"></div>
+    <aside id="settings-panel" class="drawer-panel fixed top-0 left-0 h-full w-full max-w-sm glass border-r border-white/15 translate-x-[-100%] flex flex-col p-5 overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">⚙️</span>
+          <h2 class="text-xl font-extrabold grad-text">إعدادات الصوت والميك</h2>
+        </div>
+        <button onclick="closeSettings()" class="w-9 h-9 rounded-full glass-soft hover:bg-white/15 flex items-center justify-center text-lg transition" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- Master Volume -->
+      <div class="glass-soft rounded-2xl p-4 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="font-bold text-sm text-white/90">🔊 مستوى الصوت العام</span>
+          <span id="volume-val" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">80%</span>
+        </div>
+        <input id="master-volume-slider" type="range" min="0" max="100" value="80" oninput="setMasterVolume(this.value)" />
+        <label class="flex items-center justify-between mt-3 cursor-pointer text-xs text-white/70">
+          <span>أصوات النقرات والتنبيهات الناعمة</span>
+          <input id="sfx-toggle" type="checkbox" checked onchange="toggleSfx(this.checked)" class="w-4 h-4 accent-pink-500" />
+        </label>
+      </div>
+
+      <!-- Mic Sensitivity -->
+      <div class="glass-soft rounded-2xl p-4 mb-4">
+        <div class="flex justify-between items-center mb-2">
+          <span class="font-bold text-sm text-white/90">🎙️ حساسية الميك</span>
+          <span id="mic-sens-val" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300">65%</span>
+        </div>
+        <input id="mic-sens-slider" type="range" min="10" max="100" value="65" oninput="setMicSensitivity(this.value)" />
+        <div class="mt-3">
+          <div class="flex justify-between text-[11px] text-white/60 mb-1">
+            <span>مؤشر صوت الميك الحي</span>
+            <span id="mic-test-label">مغلق</span>
+          </div>
+          <div class="h-2.5 w-full rounded-full bg-black/40 overflow-hidden">
+            <div id="mic-test-bar" class="h-full w-0 rounded-full bg-gradient-to-l from-pink-500 via-purple-400 to-cyan-400 transition-all duration-75"></div>
+          </div>
+          <button id="mic-test-btn" onclick="toggleMicTest()" class="mt-3 w-full py-2 rounded-xl text-xs font-bold glass-soft hover:bg-white/15 border border-cyan-400/30 text-cyan-200 transition">
+            جرب الميك دلوقتي 🎧
+          </button>
+        </div>
+      </div>
+
+      <!-- Voice Changer -->
+      <div class="glass-soft rounded-2xl p-4 mb-4">
+        <div class="flex items-center justify-between mb-3">
+          <span class="font-bold text-sm text-white/90">🎭 تغيير الصوت (Voice Changer)</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200 font-bold">Web Audio</span>
+        </div>
+        <div id="voice-changer-grid" class="grid grid-cols-2 gap-2"></div>
+        <p class="text-[11px] text-white/55 mt-2.5 leading-relaxed">
+          بيطبّق فلتر مباشر على الميك عبر Web Audio API — جرب تتكلم مع صحابك بالروبوت أو الصوت العميق 😂
+        </p>
+      </div>
+
+      <!-- Account quick summary -->
+      <div class="glass-soft rounded-2xl p-4 mt-auto">
+        <div id="settings-user-card" class="flex items-center gap-3 mb-3"></div>
+        <div class="flex gap-2">
+          <button onclick="resetProfile()" class="flex-1 py-2 rounded-xl text-xs font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-500/30 transition">
+            تغيير الحساب 🔄
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Create Room Modal -->
+  <div id="create-room-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass w-full max-w-md rounded-3xl p-6 screen-enter relative">
+      <button onclick="closeCreateRoomModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full glass-soft hover:bg-white/15 flex items-center justify-center">✕</button>
+      <h3 class="text-xl font-black grad-text mb-1">أنشئ غرفتك الجديدة 🎙️</h3>
+      <p class="text-xs text-white/65 mb-5">اختار نوع الغرفة ولمّ صحابك في ثانية!</p>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-white/80 mb-1.5">اسم الغرفة</label>
+          <input id="new-room-name" type="text" maxlength="40" placeholder="مثلاً: سهرة شفايف بالليل 🔥" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/15 focus:border-pink-400 outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-white/80 mb-1.5">نوع الغرفة</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="type-public-btn" onclick="selectRoomType('public')" class="py-3 rounded-2xl text-sm font-bold border transition border-cyan-400 bg-cyan-500/20 text-cyan-200">🌍 عامة للكل</button>
+            <button type="button" id="type-private-btn" onclick="selectRoomType('private')" class="py-3 rounded-2xl text-sm font-bold border transition border-white/15 bg-white/5 text-white/75">🔒 خاصة بباسورد</button>
+          </div>
+        </div>
+        <div id="new-room-pass-wrap" class="hidden">
+          <label class="block text-xs font-bold text-pink-200 mb-1.5">باسورد الغرفة 🔒</label>
+          <input id="new-room-pass" type="text" maxlength="20" placeholder="اكتب باسورد الغرفة هنا" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-pink-400/40 focus:border-pink-400 outline-none text-sm text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-white/80 mb-1.5">وصف قصير (اختياري)</label>
+          <input id="new-room-desc" type="text" maxlength="60" placeholder="ضحك وأغاني وتحدي المفتاح 😎" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/15 focus:border-purple-400 outline-none text-sm text-white" />
+        </div>
+        <button onclick="createRoomSubmit()" class="btn-neon w-full py-3.5 rounded-2xl font-black text-base text-white">
+          افتح الغرفة دلوقتي 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Modal for joining private room -->
+  <div id="password-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-3xl p-6 screen-enter relative text-center">
+      <button onclick="closePasswordModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full glass-soft hover:bg-white/15 flex items-center justify-center">✕</button>
+      <div class="text-4xl mb-2">🔒</div>
+      <h3 class="text-lg font-black text-white mb-1">الغرفة دي خاصة!</h3>
+      <p id="pass-modal-room-name" class="text-xs text-white/65 mb-4">اكتب الباسورد عشان تدخل</p>
+      <input id="join-room-pass-input" type="password" placeholder="الباسورد هنا..." class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-pink-400/40 focus:border-pink-400 outline-none text-sm text-center text-white mb-2" onkeydown="if(event.key==='Enter') confirmPrivateJoin()" />
+      <p id="pass-modal-hint" class="text-[11px] text-cyan-300/80 mb-4"></p>
+      <button onclick="confirmPrivateJoin()" class="btn-neon w-full py-3 rounded-2xl font-extrabold text-sm text-white">ادخل الغرفة ✅</button>
+    </div>
+  </div>
+
+  <!-- Invite Card Modal -->
+  <div id="invite-modal" class="fixed inset-0 z-[95] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass w-full max-w-sm rounded-3xl p-5 screen-enter relative">
+      <button onclick="closeInviteModal()" class="absolute top-4 left-4 w-8 h-8 rounded-full glass-soft hover:bg-white/15 flex items-center justify-center z-10">✕</button>
+      <p class="text-xs font-bold text-cyan-300 mb-3">🎴 كارت الدعوة الاحترافي</p>
+
+      <!-- Shareable Preview Card -->
+      <div class="rounded-2xl p-5 text-center relative overflow-hidden border border-pink-400/40 mb-4" style="background: linear-gradient(145deg, #251042 0%, #4b1248 52%, #0c3554 100%);">
+        <div class="absolute -top-8 -right-8 w-24 h-24 rounded-full bg-pink-500/30 blur-2xl"></div>
+        <div class="absolute -bottom-8 -left-8 w-24 h-24 rounded-full bg-cyan-400/30 blur-2xl"></div>
+        <img src="/logo.png" alt="شفايف" class="w-16 h-16 object-contain mx-auto mb-2 drop-shadow-[0_4px_12px_rgba(255,45,139,0.7)]" />
+        <div class="text-xs font-bold text-pink-200 tracking-wide">تعالى اقعد معانا في</div>
+        <h4 id="invite-room-title" class="text-xl font-black text-white mt-0.5 mb-2">غرفة شفايف</h4>
+        <div id="invite-room-meta" class="inline-flex items-center gap-2 text-[11px] font-bold px-3 py-1 rounded-full bg-black/35 text-cyan-200 border border-white/15 mb-3"></div>
+        <div class="text-[11px] text-white/75 break-all bg-black/30 rounded-xl px-3 py-2 border border-white/10" id="invite-link-text"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="copyInviteLink()" class="py-3 rounded-2xl text-xs font-extrabold glass-soft hover:bg-white/15 border border-cyan-400/35 text-cyan-200 transition">
+          نسخ اللينك 📋
+        </button>
+        <button onclick="shareWhatsApp()" class="py-3 rounded-2xl text-xs font-extrabold bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 transition">
+          شارك على واتساب 💬
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1) GLOBAL STATE & ASSETS
+    // =========================================================
+    const LOGO_SRC = "/logo.png";
+
+    const VOICE_PRESETS = [
+      { id: 'normal', label: 'طبيعي', emoji: '🙂', desc: 'صوتك الأصلي' },
+      { id: 'deep',   label: 'صوت عميق', emoji: '🧔', desc: 'تقيل ومرعب' },
+      { id: 'robot',  label: 'روبوت', emoji: '🤖', desc: 'معدني مضحك' },
+      { id: 'girl',   label: 'رفيع / بنت', emoji: '👧', desc: 'هاي فريكوانسي' },
+      { id: 'alien',  label: 'فضائي إيكو', emoji: '👽', desc: 'صدى فضاء' },
+    ];
+
+    const INITIAL_ROOMS = [];
+
+    // 100% Live OpenAI via /api/challenge
+
+    const state = {
+      screen: 'age-gate', // age-gate | blocked | profile | gender | follow | lobby | room
+      user: { name: '', age: '', gender: '' },
+      followedClicked: false,
+      masterVolume: 0.8,
+      sfxEnabled: true,
+      micSensitivity: 65,
+      voiceMode: 'normal',
+      roomFilter: 'all',
+      newRoomType: 'public',
+      rooms: JSON.parse(JSON.stringify(INITIAL_ROOMS)),
+      clientId: 'u-' + Math.random().toString(36).slice(2, 10),
+      activeRoomId: null,
+      pendingPrivateRoomId: null,
+      roomPopover: null, // null | 'music' | 'voice'
+      micOpen: false,
+      micTesting: false,
+      replyingTo: null,
+      typingUsers: [],
+      music: {
+        mode: 'local', // local | link
+        title: '',
+        localUrl: null,
+        embedUrl: '',
+        embedType: ''
+      },
+      game: {
+        active: false,
+        turnIndex: -1,
+        currentPlayerId: null,
+        phase: 'idle', // idle | choosing | answering | dared | judged
+        usedTruths: [],
+        usedDares: [],
+        lastChoice: null
+      }
+    };
+
+    // Load saved user (wrapped in try/catch for sandbox safety)
+    try {
+      const saved = localStorage.getItem('shafayef_user');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.name && parsed.age >= 18 && parsed.gender && parsed.followed) {
+          state.user = { name: parsed.name, age: parsed.age, gender: parsed.gender };
+          state.followedClicked = true;
+          state.screen = 'lobby';
+        }
+      }
+    } catch (e) {}
+
+
+    // =========================================================
+    // 1B) SUPABASE REALTIME (REAL ROOMS, CHAT, PRESENCE)
+    // =========================================================
+    const SUPABASE_URL = "https://oykxphicwljtputuzpts.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_-uqcVlg1wdKNpXX9bu7Lfw_gC5-iunW";
+    const sb = (window.supabase && window.supabase.createClient)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+    let activeRoomChannel = null;
+    let lobbyRoomsChannel = null;
+
+    function normalizeRoomRow(row) {
+      return {
+        id: row.id,
+        name: row.name,
+        desc: row.description || 'أحلى قعدة في شفايف 💋',
+        type: row.type || 'public',
+        password: row.password || '',
+        host: row.host || 'مضيف',
+        members: [],
+        messages: []
+      };
+    }
+
+    async function loadRoomsFromDb() {
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('rooms')
+          .select('*')
+          .order('created_at', { ascending: false })
+          .limit(50);
+        if (error) {
+          console.warn('loadRoomsFromDb error:', error.message);
+          return;
+        }
+        const existingMap = new Map(state.rooms.map(r => [r.id, r]));
+        state.rooms = (data || []).map(row => {
+          const prev = existingMap.get(row.id);
+          const fresh = normalizeRoomRow(row);
+          if (prev && prev.id === state.activeRoomId) {
+            fresh.members = prev.members;
+            fresh.messages = prev.messages;
+          }
+          return fresh;
+        });
+        if (state.screen === 'lobby') render();
+      } catch (e) {
+        console.warn('loadRoomsFromDb exception:', e);
+      }
+    }
+
+    function subscribeLobbyRooms() {
+      if (!sb || lobbyRoomsChannel) return;
+      lobbyRoomsChannel = sb
+        .channel('lobby-rooms')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => {
+          loadRoomsFromDb();
+        })
+        .subscribe();
+    }
+
+    function formatArabicTime(iso) {
+      const d = iso ? new Date(iso) : new Date();
+      let h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    async function loadRoomMessages(roomId) {
+      if (!sb) return;
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      const { data, error } = await sb
+        .from('messages')
+        .select('*')
+        .eq('room_id', roomId)
+        .order('created_at', { ascending: true })
+        .limit(100);
+      if (error) {
+        console.warn('loadRoomMessages error:', error.message);
+        return;
+      }
+      room.messages = (data || []).map(row => ({
+        id: row.id,
+        senderId: row.sender_id === state.clientId ? 'me' : row.sender_id,
+        senderName: row.sender_name,
+        gender: row.gender || 'male',
+        avatar: row.avatar || '😎',
+        text: row.text,
+        time: formatArabicTime(row.created_at),
+        reactions: {},
+        replyTo: row.reply_to || null,
+        type: row.type || 'text'
+      }));
+      if (state.activeRoomId === roomId && state.screen === 'room') {
+        renderRoomChatMessages();
+        scrollChatBottom();
+      }
+    }
+
+    async function persistMessage(roomId, msg) {
+      if (!sb) return;
+      try {
+        await sb.from('messages').upsert({
+          id: msg.id,
+          room_id: roomId,
+          sender_id: msg.senderId === 'me' ? state.clientId : msg.senderId,
+          sender_name: msg.senderName,
+          gender: msg.gender || 'male',
+          avatar: msg.avatar || '😎',
+          text: msg.text,
+          type: msg.type || 'text',
+          reply_to: msg.replyTo || null
+        });
+      } catch (e) {
+        console.warn('persistMessage error:', e);
+      }
+    }
+
+    async function syncMyPresence() {
+      if (!activeRoomChannel || !state.activeRoomId) return;
+      const room = getActiveRoom();
+      if (!room) return;
+      try {
+        await activeRoomChannel.track({
+          id: state.clientId,
+          name: state.user.name || 'ضيف',
+          gender: state.user.gender || 'male',
+          avatar: state.user.gender === 'female' ? '👩' : '🧑',
+          host: room.host === state.user.name,
+          micOpen: state.micOpen,
+          speaking: false,
+          voiceMode: state.voiceMode
+        });
+      } catch (e) {}
+    }
+
+    function leaveActiveRoomChannel() {
+      if (activeRoomChannel && sb) {
+        try { sb.removeChannel(activeRoomChannel); } catch (e) {}
+      }
+      activeRoomChannel = null;
+    }
+
+    function subscribeActiveRoom(roomId) {
+      if (!sb) return;
+      leaveActiveRoomChannel();
+      activeRoomChannel = sb
+        .channel('room-' + roomId, { config: { presence: { key: state.clientId } } })
+        .on('presence', { event: 'sync' }, () => {
+          const room = getActiveRoom();
+          if (!room) return;
+          const presenceState = activeRoomChannel.presenceState();
+          const list = [];
+          Object.values(presenceState).forEach(arr => {
+            if (Array.isArray(arr) && arr[0]) {
+              const p = arr[0];
+              list.push({
+                id: p.id === state.clientId ? 'me' : p.id,
+                name: p.name,
+                gender: p.gender,
+                avatar: p.avatar,
+                host: p.host,
+                micOpen: !!p.micOpen,
+                speaking: !!p.speaking,
+                voiceMode: p.voiceMode || 'normal'
+              });
+            }
+          });
+          if (!list.some(m => m.id === 'bot-shafayef')) {
+            list.push({ id: 'bot-shafayef', name: 'شفه', gender: 'female', avatar: '💋', host: false, micOpen: true, speaking: false, voiceMode: 'normal' });
+          }
+          room.members = list;
+          if (state.screen === 'room') renderRoomVoiceSection();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
+          const row = payload.new;
+          const room = getActiveRoom();
+          if (!room || !row) return;
+          if (room.messages.some(m => m.id === row.id)) return;
+          room.messages.push({
+            id: row.id,
+            senderId: row.sender_id === state.clientId ? 'me' : row.sender_id,
+            senderName: row.sender_name,
+            gender: row.gender || 'male',
+            avatar: row.avatar || '😎',
+            text: row.text,
+            time: formatArabicTime(row.created_at),
+            reactions: {},
+            replyTo: row.reply_to || null,
+            type: row.type || 'text'
+          });
+          if (state.screen === 'room') {
+            renderRoomChatMessages();
+            scrollChatBottom();
+          }
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') {
+            await syncMyPresence();
+          }
+        });
+    }
+
+    // =========================================================
+    // 2) WEB AUDIO API: SFX + LIVE MIC ANALYZER + VOICE CHANGER
+    // =========================================================
+    let audioCtx = null;
+    let micStream = null;
+    let micSource = null;
+    let micAnalyser = null;
+    let micRafId = null;
+    let activeFxCleanup = null;
+    let speakingSimInterval = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(kind = 'click') {
+      if (!state.sfxEnabled || state.masterVolume <= 0) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const vol = 0.08 * state.masterVolume;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (kind === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.06);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.start(now); osc.stop(now + 0.075);
+      } else if (kind === 'pop') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
+        gain.gain.setValueAtTime(vol * 1.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now); osc.stop(now + 0.11);
+      } else if (kind === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.07);
+        osc.frequency.setValueAtTime(783.99, now + 0.14);
+        gain.gain.setValueAtTime(vol * 1.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now); osc.stop(now + 0.3);
+      } else if (kind === 'error') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(140, now + 0.18);
+        gain.gain.setValueAtTime(vol * 0.7, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.22);
+      } else if (kind === 'dice') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.setValueAtTime(480, now + 0.05);
+        osc.frequency.setValueAtTime(640, now + 0.1);
+        gain.gain.setValueAtTime(vol * 0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.start(now); osc.stop(now + 0.22);
+      }
+    }
+
+    function applyVoiceFx(ctx, sourceNode, mode) {
+      if (activeFxCleanup) {
+        try { activeFxCleanup(); } catch (e) {}
+        activeFxCleanup = null;
+      }
+      const outGain = ctx.createGain();
+      outGain.gain.value = 0; // Keep muted locally to prevent feedback whistle unless testing
+      if (mode === 'deep') {
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowshelf';
+        filter.frequency.value = 260;
+        filter.gain.value = 14;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 1200;
+        sourceNode.connect(filter); filter.connect(lp); lp.connect(outGain);
+        activeFxCleanup = () => { filter.disconnect(); lp.disconnect(); outGain.disconnect(); };
+      } else if (mode === 'girl') {
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 340;
+        const peak = ctx.createBiquadFilter();
+        peak.type = 'peaking';
+        peak.frequency.value = 2200;
+        peak.gain.value = 10;
+        sourceNode.connect(hp); hp.connect(peak); peak.connect(outGain);
+        activeFxCleanup = () => { hp.disconnect(); peak.disconnect(); outGain.disconnect(); };
+      } else if (mode === 'robot') {
+        const ring = ctx.createGain();
+        const osc = ctx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = 55;
+        osc.connect(ring.gain);
+        osc.start();
+        sourceNode.connect(ring); ring.connect(outGain);
+        activeFxCleanup = () => { try { osc.stop(); } catch(e){} osc.disconnect(); ring.disconnect(); outGain.disconnect(); };
+      } else if (mode === 'alien') {
+        const delay = ctx.createDelay();
+        delay.delayTime.value = 0.16;
+        const fb = ctx.createGain();
+        fb.gain.value = 0.45;
+        sourceNode.connect(delay); delay.connect(fb); fb.connect(delay); delay.connect(outGain);
+        activeFxCleanup = () => { delay.disconnect(); fb.disconnect(); outGain.disconnect(); };
+      } else {
+        sourceNode.connect(outGain);
+        activeFxCleanup = () => { outGain.disconnect(); };
+      }
+      return outGain;
+    }
+
+    async function startMicrophone() {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('الميك مش مدعوم في المتصفح ده — هنستخدم مؤشر محاكاة حي 🎙️', 'info');
+          return false;
+        }
+        const ctx = ensureAudioCtx();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micSource = ctx.createMediaStreamSource(micStream);
+        micAnalyser = ctx.createAnalyser();
+        micAnalyser.fftSize = 256;
+        micSource.connect(micAnalyser);
+        applyVoiceFx(ctx, micSource, state.voiceMode);
+        monitorMicLevel();
+        return true;
+      } catch (e) {
+        showToast('تعذر فتح الميك حالياً — شغّلنا مؤشر تجريبي تفاعلي 🎤', 'info');
+        return false;
+      }
+    }
+
+    function stopMicrophone() {
+      if (micRafId) { cancelAnimationFrame(micRafId); micRafId = null; }
+      if (activeFxCleanup) { try { activeFxCleanup(); } catch (e) {} activeFxCleanup = null; }
+      if (micSource) { try { micSource.disconnect(); } catch (e) {} micSource = null; }
+      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      micAnalyser = null;
+      const bar = document.getElementById('mic-test-bar');
+      if (bar) bar.style.width = '0%';
+      const lbl = document.getElementById('mic-test-label');
+      if (lbl) lbl.textContent = 'مغلق';
+    }
+
+    function monitorMicLevel() {
+      if (!micAnalyser) return;
+      const data = new Uint8Array(micAnalyser.frequencyBinCount);
+      function tick() {
+        if (!micAnalyser) return;
+        micAnalyser.getByteFrequencyData(data);
+        let sum = 0;
+        for (let i = 0; i < data.length; i++) sum += data[i];
+        const avg = sum / data.length;
+        const pct = Math.min(100, Math.round((avg / 128) * 100 * (state.micSensitivity / 60)));
+
+        const bar = document.getElementById('mic-test-bar');
+        if (bar) bar.style.width = pct + '%';
+        const lbl = document.getElementById('mic-test-label');
+        if (lbl) lbl.textContent = pct > 18 ? 'بيتكلم 🔊' : 'هادئ';
+
+        const isSpeakingNow = pct > 18;
+        const room = getActiveRoom();
+        if (room && state.micOpen) {
+          const me = room.members.find(m => m.id === 'me');
+          if (me && me.speaking !== isSpeakingNow) {
+            me.speaking = isSpeakingNow;
+            updateMemberRingDom('me', isSpeakingNow);
+          }
+        }
+        micRafId = requestAnimationFrame(tick);
+      }
+      tick();
+    }
+
+    function updateMemberRingDom(memberId, speaking) {
+      const el = document.querySelector(`[data-member-ring="${memberId}"]`);
+      if (!el) return;
+      if (speaking) el.classList.add('speaking');
+      else el.classList.remove('speaking');
+    }
+
+    async function toggleMicTest() {
+      playSound('click');
+      const btn = document.getElementById('mic-test-btn');
+      if (state.micTesting) {
+        state.micTesting = false;
+        if (!state.micOpen) stopMicrophone();
+        if (btn) btn.textContent = 'جرب الميك دلوقتي 🎧';
+      } else {
+        state.micTesting = true;
+        if (btn) btn.textContent = 'أوقف التجربة ⏹️';
+        const ok = await startMicrophone();
+        if (!ok) {
+          // Simulate bar smoothly if mic denied
+          const bar = document.getElementById('mic-test-bar');
+          const lbl = document.getElementById('mic-test-label');
+          if (lbl) lbl.textContent = 'تجريبي';
+          let ticks = 0;
+          const sim = setInterval(() => {
+            if (!state.micTesting || ticks++ > 40) {
+              clearInterval(sim);
+              if (bar) bar.style.width = '0%';
+              return;
+            }
+            if (bar) bar.style.width = (20 + Math.random() * 70) + '%';
+          }, 120);
+        }
+      }
+    }
+
+    function setMasterVolume(val) {
+      state.masterVolume = Number(val) / 100;
+      const lbl = document.getElementById('volume-val');
+      if (lbl) lbl.textContent = val + '%';
+      const audio = document.getElementById('room-local-audio');
+      if (audio) audio.volume = state.masterVolume;
+    }
+
+    function toggleSfx(checked) {
+      state.sfxEnabled = checked;
+      if (checked) playSound('pop');
+    }
+
+    function setMicSensitivity(val) {
+      state.micSensitivity = Number(val);
+      const lbl = document.getElementById('mic-sens-val');
+      if (lbl) lbl.textContent = val + '%';
+    }
+
+    function selectVoiceMode(mode) {
+      state.voiceMode = mode;
+      playSound('pop');
+      const room = getActiveRoom();
+      if (room) {
+        const me = room.members.find(m => m.id === 'me');
+        if (me) me.voiceMode = mode;
+      }
+      if (micSource && audioCtx) {
+        applyVoiceFx(audioCtx, micSource, mode);
+      }
+      renderVoiceChangerGrid();
+      const preset = VOICE_PRESETS.find(v => v.id === mode);
+      showToast(`تم تغيير صوتك إلى: ${preset.emoji} ${preset.label}`, 'success');
+      if (state.screen === 'room') {
+        state.roomPopover = null;
+        syncMyPresence();
+        renderRoomVoiceSection();
+        renderRoomPopovers();
+      }
+    }
+
+    function renderVoiceChangerGrid() {
+      const grid = document.getElementById('voice-changer-grid');
+      if (!grid) return;
+      grid.innerHTML = VOICE_PRESETS.map(p => {
+        const active = state.voiceMode === p.id;
+        return `
+          <button onclick="selectVoiceMode('${p.id}')" class="p-2.5 rounded-xl text-right border transition ${active ? 'border-pink-400 bg-pink-500/25 shadow-[0_0_16px_rgba(255,45,139,0.3)]' : 'border-white/10 bg-white/5 hover:bg-white/10'}">
+            <div class="text-lg leading-none mb-1">${p.emoji}</div>
+            <div class="text-xs font-extrabold text-white">${p.label}</div>
+            <div class="text-[10px] text-white/55">${p.desc}</div>
+          </button>`;
+      }).join('');
+    }
+
+    // Ripple effect on every button click
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button, a.btn-neon');
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const circle = document.createElement('span');
+      const d = Math.max(rect.width, rect.height);
+      circle.style.width = circle.style.height = `${d}px`;
+      circle.style.left = `${e.clientX - rect.left - d / 2}px`;
+      circle.style.top = `${e.clientY - rect.top - d / 2}px`;
+      circle.classList.add('ripple-effect');
+      if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative';
+      btn.style.overflow = 'hidden';
+      btn.appendChild(circle);
+      setTimeout(() => circle.remove(), 600);
+    });
+
+    // =========================================================
+    // 3) UI HELPERS: TOAST, LOGO, CUTE BUCKET SVG, ESCAPE
+    // =========================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      })[m]);
+    }
+
+    function showToast(msg, type = 'info') {
+      const c = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-emerald-400/50 bg-emerald-950/90 text-emerald-100',
+        error: 'border-rose-400/50 bg-rose-950/90 text-rose-100',
+        info: 'border-cyan-400/50 bg-slate-900/90 text-cyan-100',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border backdrop-blur-xl text-xs font-bold shadow-2xl text-center msg-pop ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+
+    function renderAnimatedLogo(sizeClass = 'w-32 h-32') {
+      return `
+        <div class="lips-stage ${sizeClass}">
+          <div class="lips-glow"></div>
+          <span class="sparkle-dot" style="top:8%; right:12%; animation-delay:0s;"></span>
+          <span class="sparkle-dot" style="bottom:18%; left:10%; animation-delay:0.8s; width:5px; height:5px;"></span>
+          <span class="sparkle-dot" style="top:24%; left:16%; animation-delay:1.4s; width:6px; height:6px; background:#ff9ed2;"></span>
+          <img src="${LOGO_SRC}" alt="شعار شفايف المتحرك" class="lips-anim w-full h-full object-contain select-none" draggable="false" />
+        </div>`;
+    }
+
+    function renderCuteBucketSvg() {
+      return `
+        <div class="flex justify-center my-2">
+          <svg class="bucket-bob w-28 h-28 drop-shadow-[0_10px_22px_rgba(34,211,238,0.45)]" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="جردل لطيف متحرك">
+            <!-- Handle -->
+            <path d="M30 48 C30 12, 110 12, 110 48" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" />
+            <circle cx="30" cy="48" r="5" fill="#ff2d8b" />
+            <circle cx="110" cy="48" r="5" fill="#ff2d8b" />
+            <!-- Splash drops -->
+            <circle cx="118" cy="30" r="4" fill="#38bdf8" opacity="0.85">
+              <animate attributeName="cy" values="34;18;34" dur="1.8s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.8s" repeatCount="indefinite" />
+            </circle>
+            <circle cx="24" cy="32" r="3.5" fill="#f472b6" opacity="0.9">
+              <animate attributeName="cy" values="36;20;36" dur="2.1s" repeatCount="indefinite" />
+            </circle>
+            <!-- Bucket Body -->
+            <defs>
+              <linearGradient id="bucketGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#a855f7" />
+                <stop offset="55%" stop-color="#ec4899" />
+                <stop offset="100%" stop-color="#06b6d4" />
+              </linearGradient>
+            </defs>
+            <path d="M26 52 L114 52 L102 120 C100.5 127 94 130 88 130 L52 130 C46 130 39.5 127 38 120 Z" fill="url(#bucketGrad)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
+            <!-- Top Rim -->
+            <rect x="20" y="45" width="100" height="14" rx="7" fill="#38bdf8" stroke="#ffffff" stroke-width="3" />
+            <!-- Shine stripe -->
+            <path d="M40 66 L47 116" stroke="rgba(255,255,255,0.45)" stroke-width="6" stroke-linecap="round" />
+            <!-- Cute Eyes -->
+            <g class="bucket-blink">
+              <circle cx="56" cy="86" r="7.5" fill="#140b24" />
+              <circle cx="58.5" cy="83.5" r="2.6" fill="#fff" />
+              <circle cx="84" cy="86" r="7.5" fill="#140b24" />
+              <circle cx="86.5" cy="83.5" r="2.6" fill="#fff" />
+            </g>
+            <!-- Rosy cheeks -->
+            <ellipse cx="45" cy="96" rx="6" ry="3.5" fill="#fda4af" opacity="0.75" />
+            <ellipse cx="95" cy="96" rx="6" ry="3.5" fill="#fda4af" opacity="0.75" />
+            <!-- Cute grin -->
+            <path d="M60 99 Q70 110 80 99" stroke="#140b24" stroke-width="4" stroke-linecap="round" fill="none" />
+            <!-- Tiny hands waving -->
+            <path d="M28 84 Q12 72 16 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M112 84 Q128 72 124 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>`;
+    }
+
+    function openSettings() {
+      playSound('pop');
+      const d = document.getElementById('settings-drawer');
+      const bg = document.getElementById('settings-backdrop');
+      const p = document.getElementById('settings-panel');
+      d.classList.remove('hidden');
+      renderVoiceChangerGrid();
+      renderSettingsUserCard();
+      requestAnimationFrame(() => {
+        bg.classList.remove('opacity-0');
+        bg.classList.add('opacity-100');
+        p.style.transform = 'translateX(0)';
+      });
+    }
+
+    function closeSettings() {
+      playSound('click');
+      const d = document.getElementById('settings-drawer');
+      const bg = document.getElementById('settings-backdrop');
+      const p = document.getElementById('settings-panel');
+      bg.classList.remove('opacity-100');
+      bg.classList.add('opacity-0');
+      p.style.transform = 'translateX(-100%)';
+      setTimeout(() => d.classList.add('hidden'), 300);
+    }
+
+    function renderSettingsUserCard() {
+      const card = document.getElementById('settings-user-card');
+      if (!card) return;
+      const gEmoji = state.user.gender === 'female' ? '👩' : '🧑';
+      const gText = state.user.gender === 'female' ? 'أنثى' : 'ذكر';
+      card.innerHTML = `
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-pink-500 to-cyan-500 flex items-center justify-center text-2xl shadow-lg">${gEmoji}</div>
+        <div>
+          <div class="font-extrabold text-sm text-white">${escapeHtml(state.user.name || 'ضيف شفايف')}</div>
+          <div class="text-[11px] text-white/60">${state.user.age ? state.user.age + ' سنة' : ''} • ${gText}</div>
+        </div>`;
+    }
+
+    function resetProfile() {
+      playSound('click');
+      try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+      stopMicrophone();
+      stopSpeakingSim();
+      state.user = { name: '', age: '', gender: '' };
+      state.followedClicked = false;
+      state.activeRoomId = null;
+      state.screen = 'age-gate';
+      closeSettings();
+      render();
+    }
+
+    function copyrightFooter() {
+      return `<footer class="text-center text-[11px] text-white/45 py-4 font-semibold tracking-wide">© Abdo — كل الحقوق محفوظة</footer>`;
+    }
+
+    // =========================================================
+    // 4) ENTRY FLOW HANDLERS (EXACT ORDER)
+    // =========================================================
+    function handleAgeYes() {
+      playSound('success');
+      state.screen = 'profile';
+      render();
+    }
+
+    function handleAgeNo() {
+      playSound('error');
+      state.screen = 'blocked';
+      render();
+    }
+
+    function backToAgeGate() {
+      playSound('click');
+      state.screen = 'age-gate';
+      render();
+    }
+
+    function submitProfile() {
+      const nameInput = document.getElementById('input-name');
+      const ageInput = document.getElementById('input-age');
+      const name = (nameInput?.value || '').trim();
+      const age = parseInt(ageInput?.value || '', 10);
+
+      if (!name || name.length < 2) {
+        playSound('error');
+        showToast('اكتب اسمك أو لقبك يا قمر (حرفين على الأقل) 😅', 'error');
+        return;
+      }
+      if (isNaN(age) || age < 18) {
+        playSound('error');
+        showToast('الموقع ده للكبار 18+ بس! لو أقل من 18 مش هتقدر تدخل 😎', 'error');
+        return;
+      }
+      if (age > 99) {
+        playSound('error');
+        showToast('ده سن ديناصورات! اكتب سنك الحقيقي 😂', 'error');
+        return;
+      }
+      state.user.name = name;
+      state.user.age = age;
+      playSound('pop');
+      state.screen = 'gender';
+      render();
+    }
+
+    function selectGender(g) {
+      state.user.gender = g;
+      playSound('success');
+      state.screen = 'follow';
+      render();
+    }
+
+    function clickedFollowLink() {
+      state.followedClicked = true;
+      playSound('pop');
+      showToast('تمام! ارجع اضغط "راجعت ✅" عشان تدخل على شفايف 💋', 'success');
+      const btn = document.getElementById('confirm-follow-btn');
+      if (btn) {
+        btn.classList.remove('opacity-60');
+        btn.classList.add('ring-2', 'ring-emerald-400', 'animate-pulse');
+      }
+    }
+
+    function confirmFollow() {
+      if (!state.followedClicked) {
+        playSound('error');
+        showToast('افتح صفحة صاحب الموقع الأول من الزرار فوق وبعدين اضغط راجعت 😅', 'error');
+        return;
+      }
+      playSound('success');
+      try {
+        localStorage.setItem('shafayef_user', JSON.stringify({ ...state.user, followed: true }));
+      } catch (e) {}
+      state.screen = 'lobby';
+      render();
+      loadRoomsFromDb().then(() => {
+        if (state.pendingInviteRoomId) {
+          const inv = state.pendingInviteRoomId;
+          state.pendingInviteRoomId = null;
+          if (state.rooms.some(r => r.id === inv)) attemptJoinRoom(inv);
+        }
+      });
+      showToast(`نورت شفايف يا ${state.user.name} 💋`, 'success');
+    }
+
+    // =========================================================
+    // 5) LOBBY & ROOM MANAGEMENT
+    // =========================================================
+    function setRoomFilter(f) {
+      playSound('click');
+      state.roomFilter = f;
+      render();
+    }
+
+    function openCreateRoomModal() {
+      playSound('pop');
+      const m = document.getElementById('create-room-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      selectRoomType('public');
+    }
+
+    function closeCreateRoomModal() {
+      playSound('click');
+      const m = document.getElementById('create-room-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function selectRoomType(t) {
+      state.newRoomType = t;
+      const pubBtn = document.getElementById('type-public-btn');
+      const privBtn = document.getElementById('type-private-btn');
+      const passWrap = document.getElementById('new-room-pass-wrap');
+      if (t === 'public') {
+        pubBtn.className = 'py-3 rounded-2xl text-sm font-bold border transition border-cyan-400 bg-cyan-500/20 text-cyan-200';
+        privBtn.className = 'py-3 rounded-2xl text-sm font-bold border transition border-white/15 bg-white/5 text-white/75';
+        passWrap.classList.add('hidden');
+      } else {
+        privBtn.className = 'py-3 rounded-2xl text-sm font-bold border transition border-pink-400 bg-pink-500/20 text-pink-200';
+        pubBtn.className = 'py-3 rounded-2xl text-sm font-bold border transition border-white/15 bg-white/5 text-white/75';
+        passWrap.classList.remove('hidden');
+      }
+    }
+
+    function createRoomSubmit() {
+      const name = (document.getElementById('new-room-name').value || '').trim();
+      const desc = (document.getElementById('new-room-desc').value || '').trim();
+      const password = (document.getElementById('new-room-pass').value || '').trim();
+      if (!name) {
+        playSound('error');
+        showToast('اكتب اسم الغرفة الأول!', 'error');
+        return;
+      }
+      if (state.newRoomType === 'private' && !password) {
+        playSound('error');
+        showToast('لازم تحدد باسورد للغرفة الخاصة 🔒', 'error');
+        return;
+      }
+      const newId = 'room-' + Date.now();
+      const avatar = state.user.gender === 'female' ? '👑' : '🔥';
+      const newRoom = {
+        id: newId,
+        name,
+        desc: desc || 'أحلى قعدة في شفايف 💋',
+        type: state.newRoomType,
+        password,
+        host: state.user.name,
+        members: [
+          { id: 'me', name: state.user.name, gender: state.user.gender, avatar, host: true, micOpen: false, speaking: false, voiceMode: state.voiceMode },
+          { id: 'bot-shafayef', name: 'شفه', gender: 'male', avatar: '💋', host: false, micOpen: true, speaking: false, voiceMode: 'robot' }
+        ],
+        messages: [
+          {
+            id: 'm-init-' + Date.now(), senderId: 'bot-shafayef', senderName: 'شفه', gender: 'male', avatar: '💋',
+            text: `مبروك الغرفة الجديدة يا ${state.user.name}! اضغط "🎯 تحدي" تحت عشان نبدأ لعبة تحدي المفتاح 🔥`,
+            time: getTimeNow(), reactions: { '🔥': 1 }, replyTo: null, type: 'ai'
+          }
+        ]
+      };
+      state.rooms.unshift(newRoom);
+      if (sb) {
+        sb.from('rooms').upsert({
+          id: newRoom.id,
+          name: newRoom.name,
+          description: newRoom.desc,
+          type: newRoom.type,
+          password: newRoom.password,
+          host: newRoom.host
+        }).then(() => {});
+      }
+      closeCreateRoomModal();
+      document.getElementById('new-room-name').value = '';
+      document.getElementById('new-room-desc').value = '';
+      document.getElementById('new-room-pass').value = '';
+      enterRoom(newId, true);
+    }
+
+    function attemptJoinRoom(roomId) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      if (room.type === 'private' && room.host !== state.user.name) {
+        playSound('pop');
+        state.pendingPrivateRoomId = roomId;
+        document.getElementById('pass-modal-room-name').textContent = room.name;
+        document.getElementById('pass-modal-hint').textContent = room.id === 'vip-secrets' ? 'تلميح للتجربة: الباسورد 1234' : '';
+        document.getElementById('join-room-pass-input').value = '';
+        const m = document.getElementById('password-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        return;
+      }
+      enterRoom(roomId, true);
+    }
+
+    function closePasswordModal() {
+      playSound('click');
+      const m = document.getElementById('password-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      state.pendingPrivateRoomId = null;
+    }
+
+    function confirmPrivateJoin() {
+      const room = state.rooms.find(r => r.id === state.pendingPrivateRoomId);
+      if (!room) return;
+      const typed = (document.getElementById('join-room-pass-input').value || '').trim();
+      if (typed !== room.password) {
+        playSound('error');
+        showToast('الباسورد غلط! اسأل صاحب الغرفة 😅', 'error');
+        return;
+      }
+      closePasswordModal();
+      enterRoom(room.id, true);
+    }
+
+    function getActiveRoom() {
+      return state.rooms.find(r => r.id === state.activeRoomId) || null;
+    }
+
+    function enterRoom(roomId, addSelf) {
+      const room = state.rooms.find(r => r.id === roomId);
+      if (!room) return;
+      playSound('success');
+      state.activeRoomId = roomId;
+      state.screen = 'room';
+      state.replyingTo = null;
+      state.game = { active: false, turnIndex: -1, currentPlayerId: null, phase: 'idle', usedTruths: [], usedDares: [], lastChoice: null };
+
+      if (addSelf && !room.members.some(m => m.id === 'me')) {
+        const avatar = state.user.gender === 'female' ? '👩' : '🧑';
+        room.members.unshift({
+          id: 'me', name: state.user.name, gender: state.user.gender, avatar,
+          host: room.host === state.user.name, micOpen: false, speaking: false, voiceMode: state.voiceMode
+        });
+        room.messages.push({
+          id: 'sys-' + Date.now(), senderId: 'sys', senderName: 'النظام', text: `${state.user.name} دخل الغرفة 💋`,
+          time: getTimeNow(), reactions: {}, replyTo: null, type: 'system'
+        });
+      }
+
+      try { window.location.hash = 'room=' + roomId; } catch (e) {}
+      loadRoomMessages(roomId);
+      subscribeActiveRoom(roomId);
+      render();
+      scrollChatBottom();
+    }
+
+    function leaveRoom() {
+      playSound('click');
+      stopMicrophone();
+      stopSpeakingSim();
+      leaveActiveRoomChannel();
+      loadRoomsFromDb();
+      state.micOpen = false;
+      const room = getActiveRoom();
+      if (room) {
+        room.members = room.members.filter(m => m.id !== 'me');
+      }
+      state.activeRoomId = null;
+      state.screen = 'lobby';
+      try { window.location.hash = ''; } catch (e) {}
+      render();
+    }
+
+    function startSpeakingSim() {
+      stopSpeakingSim();
+      speakingSimInterval = setInterval(() => {
+        const room = getActiveRoom();
+        if (!room || state.screen !== 'room') return;
+        const others = room.members.filter(m => m.id !== 'me' && m.micOpen);
+        if (!others.length) return;
+        const pick = others[Math.floor(Math.random() * others.length)];
+        const nextSpeak = Math.random() > 0.35;
+        pick.speaking = nextSpeak;
+        updateMemberRingDom(pick.id, nextSpeak);
+      }, 1800);
+    }
+
+    function stopSpeakingSim() {
+      if (speakingSimInterval) { clearInterval(speakingSimInterval); speakingSimInterval = null; }
+    }
+
+    async function toggleMyMic() {
+      playSound('pop');
+      const room = getActiveRoom();
+      if (!room) return;
+      const me = room.members.find(m => m.id === 'me');
+      if (!me) return;
+      state.micOpen = !state.micOpen;
+      me.micOpen = state.micOpen;
+      if (state.micOpen) {
+        const ok = await startMicrophone();
+        if (!ok) {
+          // Gentle visual speaking simulation when no real mic permission
+          me.speaking = true;
+        }
+        showToast('الميك اتفتح! اتكلم مع الغرفة 🎙️', 'success');
+      } else {
+        me.speaking = false;
+        if (!state.micTesting) stopMicrophone();
+        showToast('قفلت الميك 🔇', 'info');
+      }
+      renderRoomVoiceSection();
+    }
+
+    function toggleRoomPopover(name) {
+      playSound('pop');
+      state.roomPopover = state.roomPopover === name ? null : name;
+      renderRoomPopovers();
+    }
+
+    function closeRoomPopover() {
+      if (!state.roomPopover) return;
+      state.roomPopover = null;
+      renderRoomPopovers();
+    }
+
+    function clearMusicTrack() {
+      playSound('click');
+      if (state.music.localUrl) { try { URL.revokeObjectURL(state.music.localUrl); } catch (e) {} }
+      state.music = { mode: 'local', title: '', localUrl: null, embedUrl: '', embedType: '' };
+      renderMusicMiniBar();
+      renderRoomPopovers();
+    }
+
+    // Invite card
+    function openInviteModal() {
+      const room = getActiveRoom();
+      if (!room) return;
+      playSound('pop');
+      const base = window.location.href.split('#')[0];
+      const url = `${base}#room=${room.id}`;
+      document.getElementById('invite-room-title').textContent = room.name;
+      document.getElementById('invite-room-meta').textContent = `${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'} • ${room.members.length} موجودين`;
+      document.getElementById('invite-link-text').textContent = url;
+      const m = document.getElementById('invite-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeInviteModal() {
+      playSound('click');
+      const m = document.getElementById('invite-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function copyInviteLink() {
+      const text = document.getElementById('invite-link-text').textContent;
+      const done = () => { playSound('success'); showToast('اتنسخ لينك الدعوة! ابعته لصحابك 📋', 'success'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      cb();
+    }
+
+    function shareWhatsApp() {
+      const room = getActiveRoom();
+      if (!room) return;
+      playSound('pop');
+      const url = document.getElementById('invite-link-text').textContent;
+      const msg = `تعالى اقعد معانا في غرفة "${room.name}" على موقع شفايف 💋\nضحك وأغاني وتحدي المفتاح!\n${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================
+    // 6) MUSIC PLAYER (LOCAL FILE + YOUTUBE / SPOTIFY LINK)
+    // =========================================================
+    function handleLocalSongUpload(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      playSound('success');
+      if (state.music.localUrl) URL.revokeObjectURL(state.music.localUrl);
+      state.music.mode = 'local';
+      state.music.title = file.name.replace(/\.[^/.]+$/, '');
+      state.music.localUrl = URL.createObjectURL(file);
+      state.music.embedUrl = '';
+      showToast(`تم تشغيل الأغنية: ${state.music.title} 🎵`, 'success');
+      state.roomPopover = null;
+      renderMusicMiniBar();
+      renderRoomPopovers();
+      setTimeout(() => {
+        const audio = document.getElementById('room-local-audio');
+        if (audio) {
+          audio.volume = state.masterVolume;
+          audio.play().catch(() => {});
+        }
+      }, 100);
+    }
+
+    function loadMusicLink() {
+      const raw = (document.getElementById('music-link-input')?.value || '').trim();
+      if (!raw) {
+        playSound('error');
+        showToast('الصق لينك YouTube أو Spotify الأول!', 'error');
+        return;
+      }
+      let embed = '';
+      let type = '';
+      // YouTube
+      const ytMatch = raw.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (ytMatch) {
+        embed = `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+        type = 'YouTube';
+      }
+      // Spotify
+      const spMatch = raw.match(/open\.spotify\.com\/(track|playlist|album)\/([A-Za-z0-9]+)/);
+      if (spMatch) {
+        embed = `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator&theme=0`;
+        type = 'Spotify';
+      }
+      if (!embed) {
+        playSound('error');
+        showToast('اللينك مش من YouTube أو Spotify — تأكد من اللينك 😅', 'error');
+        return;
+      }
+      playSound('success');
+      state.music.mode = 'link';
+      state.music.embedUrl = embed;
+      state.music.embedType = type;
+      state.music.title = `تشغيل من ${type}`;
+      showToast(`جاهز! شغّلنا لينك ${type} للغرفة 🎶`, 'success');
+      state.roomPopover = null;
+      renderMusicMiniBar();
+      renderRoomPopovers();
+    }
+
+    // =========================================================
+    // 7) CHAT + REACTIONS + REPLIES + "تحدي المفتاح" AI GAME
+    // =========================================================
+    function getTimeNow() {
+      const d = new Date();
+      let h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, '0');
+      const ampm = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chat-input');
+      const text = (input?.value || '').trim();
+      const room = getActiveRoom();
+      if (!text || !room) return;
+
+      playSound('pop');
+      const avatar = state.user.gender === 'female' ? '👩' : '🧑';
+      const outMsg = {
+        id: 'm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        senderId: 'me',
+        senderName: state.user.name,
+        gender: state.user.gender,
+        avatar,
+        text,
+        time: getTimeNow(),
+        reactions: {},
+        replyTo: state.replyingTo ? { ...state.replyingTo } : null,
+        type: 'text'
+      };
+      room.messages.push(outMsg);
+      persistMessage(room.id, outMsg);
+      input.value = '';
+      state.replyingTo = null;
+      renderRoomChatMessages();
+      renderReplyPreview();
+      scrollChatBottom();
+
+      // Only reply in regular chat when explicitly mentioned with @شفه or @شفة
+      const mentionedShafah = /@شف[هة]/.test(text);
+      if (mentionedShafah) {
+        handleBotMention(room, text);
+      } else if (state.game.active && state.game.phase === 'answering' && state.game.currentPlayerId === 'me') {
+        triggerAiJudgment(state.user, text);
+      } else if (state.game.active && state.game.phase === 'dared' && state.game.currentPlayerId === 'me') {
+        triggerAiDareDone(state.user, text);
+      }
+    }
+
+    function toggleReaction(msgId, emoji) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const msg = room.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      playSound('click');
+      if (!msg.reactions) msg.reactions = {};
+      msg.reactions[emoji] = (msg.reactions[emoji] || 0) + 1;
+      renderRoomChatMessages();
+    }
+
+    function setReplyTo(msgId) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const msg = room.messages.find(m => m.id === msgId);
+      if (!msg) return;
+      playSound('click');
+      state.replyingTo = { senderName: msg.senderName, text: msg.text.slice(0, 70) };
+      renderReplyPreview();
+      const input = document.getElementById('chat-input');
+      if (input) input.focus();
+    }
+
+    function cancelReply() {
+      playSound('click');
+      state.replyingTo = null;
+      renderReplyPreview();
+    }
+
+    function scrollChatBottom() {
+      setTimeout(() => {
+        const box = document.getElementById('chat-messages-box');
+        if (box) box.scrollTop = box.scrollHeight;
+      }, 40);
+    }
+
+    function showBotTyping(on) {
+      state.typingUsers = on ? ['شفه 💋'] : [];
+      const el = document.getElementById('typing-indicator');
+      if (!el) return;
+      if (on) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+      scrollChatBottom();
+    }
+
+    function startChallengeGame() {
+      const room = getActiveRoom();
+      if (!room) return;
+      playSound('dice');
+      const eligible = room.members.filter(m => m.id !== 'bot-shafayef');
+      if (eligible.length === 0) return;
+
+      let chosen;
+      if (!state.game.active || state.game.turnIndex === -1) {
+        // First turn random!
+        state.game.turnIndex = Math.floor(Math.random() * eligible.length);
+        chosen = eligible[state.game.turnIndex];
+      } else {
+        // Next turn sequentially
+        state.game.turnIndex = (state.game.turnIndex + 1) % eligible.length;
+        chosen = eligible[state.game.turnIndex];
+      }
+      state.game.active = true;
+      state.game.currentPlayerId = chosen.id;
+      state.game.phase = 'choosing';
+
+      showBotTyping(true);
+      setTimeout(() => {
+        showBotTyping(false);
+        playSound('pop');
+        const readyWord = chosen.gender === 'female' ? 'جاهزة' : 'جاهز';
+        room.messages.push({
+          id: 'ai-turn-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          gender: 'male',
+          text: `🎯 دورك وقع بالحظ يا @${chosen.name}! ${readyWord}؟ اختار دلوقتي:`,
+          time: getTimeNow(),
+          reactions: {},
+          replyTo: null,
+          type: 'ai-choice',
+          targetId: chosen.id,
+          targetName: chosen.name,
+          targetGender: chosen.gender
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      }, 650);
+    }
+
+    
+    async function callLiveAi(payload) {
+      const res = await fetch('/api/challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.reply) {
+        throw new Error(data.error || 'تعذر الاتصال بـ OpenAI API');
+      }
+      return data.reply;
+    }
+
+    function getRecentChatHistory(room) {
+      return (room?.messages || [])
+        .filter(m => m.type !== 'system')
+        .slice(-25)
+        .map(m => ({ senderName: m.senderName, text: m.text }));
+    }
+
+    async function handleBotMention(room, userText) {
+      showBotTyping(true);
+      try {
+        const reply = await callLiveAi({
+          action: 'chat',
+          playerName: state.user.name,
+          gender: state.user.gender === 'female' ? 'female' : 'male',
+          message: userText,
+          chatHistory: getRecentChatHistory(room)
+        });
+        showBotTyping(false);
+        playSound('success');
+        room.messages.push({
+          id: 'ai-mention-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: reply,
+          time: getTimeNow(),
+          reactions: { '💋': 1 },
+          replyTo: { senderName: state.user.name, text: userText.slice(0, 70) },
+          type: 'ai'
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      } catch (err) {
+        showBotTyping(false);
+        playSound('error');
+        showToast(err.message || 'تأكد إن مفتاح OPENAI_API_KEY شغال وفيه رصيد على Vercel', 'error');
+      }
+    }
+
+    function pickFromPool(pool, used) {
+      let avail = pool.filter(x => !used.includes(x));
+      if (!avail.length) { used.length = 0; avail = pool.slice(); }
+      const item = avail[Math.floor(Math.random() * avail.length)];
+      used.push(item);
+      return item;
+    }
+
+    async function chooseChallengeOption(msgId, option) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const targetMsg = room.messages.find(m => m.id === msgId);
+      if (!targetMsg) return;
+      playSound('pop');
+
+      const player = room.members.find(m => m.id === targetMsg.targetId) || { name: targetMsg.targetName, gender: targetMsg.targetGender, id: targetMsg.targetId };
+      targetMsg.chosen = option;
+      renderRoomChatMessages();
+
+      showBotTyping(true);
+      try {
+        const isTruth = option === 'truth';
+        const usedList = isTruth ? state.game.usedTruths : state.game.usedDares;
+        const aiText = await callLiveAi({
+          action: isTruth ? 'truth' : 'dare',
+          playerName: player.name,
+          gender: player.gender === 'female' ? 'female' : 'male',
+          previousPrompts: usedList,
+          chatHistory: getRecentChatHistory(room)
+        });
+        showBotTyping(false);
+        usedList.push(aiText);
+        state.game.phase = isTruth ? 'answering' : 'dared';
+        playSound(isTruth ? 'success' : 'dice');
+        room.messages.push({
+          id: 'ai-p-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: isTruth
+            ? `✅ سؤال صراحة لـ @${player.name}:\n${aiText}`
+            : `🔞 تحدي عقابي لـ @${player.name}:\n${aiText}`,
+          time: getTimeNow(),
+          reactions: {},
+          replyTo: null,
+          type: 'ai-prompt',
+          promptType: isTruth ? 'truth' : 'dare',
+          targetId: player.id,
+          targetName: player.name,
+          targetGender: player.gender
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      } catch (err) {
+        showBotTyping(false);
+        playSound('error');
+        room.messages.push({
+          id: 'ai-err-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: `⚠️ مش قادرة أوصل لـ OpenAI دلوقتي: ${err.message}`,
+          time: getTimeNow(),
+          reactions: {},
+          replyTo: null,
+          type: 'ai'
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      }
+    }
+
+    function simulateBotMemberAnswer(player, kind) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const sampleTruth = player.gender === 'female'
+        ? 'بصراحة عملتها مرة واحدة عشان كنت مكسوفة أرد 😂'
+        : 'والله كانت غلطة مطبعية ومحدش شافها غير ربنا 😅';
+      const sampleDare = player.gender === 'female'
+        ? 'أنا حمارة والكل يشهد 🐴 خلاص نفذت التحدي!'
+        : 'أنا حمار والكل يشهد 🐴 يلا الدور اللي بعدي!';
+      room.messages.push({
+        id: 'sim-' + Date.now(),
+        senderId: player.id,
+        senderName: player.name,
+        gender: player.gender,
+        avatar: player.avatar || '😎',
+        text: kind === 'truth' ? sampleTruth : sampleDare,
+        time: getTimeNow(),
+        reactions: { '😂': 2 },
+        replyTo: null,
+        type: 'text'
+      });
+      renderRoomChatMessages();
+      scrollChatBottom();
+      if (kind === 'truth') triggerAiJudgment(player, sampleTruth);
+      else triggerAiDareDone(player);
+    }
+
+    async function triggerAiJudgment(player, answerText) {
+      const room = getActiveRoom();
+      if (!room) return;
+      state.game.phase = 'judged';
+      showBotTyping(true);
+      try {
+        const verdict = await callLiveAi({
+          action: 'judge',
+          playerName: player.name,
+          gender: player.gender === 'female' ? 'female' : 'male',
+          answer: answerText,
+          chatHistory: getRecentChatHistory(room)
+        });
+        showBotTyping(false);
+        const isLie = verdict.includes('كاذب');
+        playSound(isLie ? 'error' : 'success');
+        room.messages.push({
+          id: 'ai-j-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: `حكم شفه على @${player.name}:\n${verdict}`,
+          time: getTimeNow(),
+          reactions: isLie ? { '🙄': 1 } : { '🔥': 1 },
+          replyTo: null,
+          type: 'ai-verdict'
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      } catch (err) {
+        showBotTyping(false);
+        playSound('error');
+        showToast(err.message || 'تعذر الاتصال بـ OpenAI', 'error');
+      }
+    }
+
+    async function triggerAiDareDone(player, answerText = '') {
+      const room = getActiveRoom();
+      if (!room) return;
+      state.game.phase = 'judged';
+      showBotTyping(true);
+      try {
+        const reply = await callLiveAi({
+          action: 'judge',
+          playerName: player.name,
+          gender: player.gender === 'female' ? 'female' : 'male',
+          answer: `نفّذت التحدي وكتبت: ${answerText}`,
+          chatHistory: getRecentChatHistory(room)
+        });
+        showBotTyping(false);
+        playSound('success');
+        room.messages.push({
+          id: 'ai-dd-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: reply,
+          time: getTimeNow(),
+          reactions: { '🔥': 1 },
+          replyTo: null,
+          type: 'ai-verdict'
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      } catch (err) {
+        showBotTyping(false);
+        playSound('error');
+        showToast(err.message || 'تعذر الاتصال بـ OpenAI', 'error');
+      }
+    }
+
+    // =========================================================
+    // 8) RENDER FUNCTIONS
+    // =========================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (state.screen === 'age-gate') app.innerHTML = viewAgeGate();
+      else if (state.screen === 'blocked') app.innerHTML = viewBlocked();
+      else if (state.screen === 'profile') app.innerHTML = viewProfile();
+      else if (state.screen === 'gender') app.innerHTML = viewGender();
+      else if (state.screen === 'follow') app.innerHTML = viewFollow();
+      else if (state.screen === 'lobby') app.innerHTML = viewLobby();
+      else if (state.screen === 'room') {
+        app.innerHTML = viewRoom();
+        renderRoomVoiceSection();
+        renderRoomChatMessages();
+        renderReplyPreview();
+        renderMusicMiniBar();
+        renderRoomPopovers();
+      }
+    }
+
+    function viewAgeGate() {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+          <div class="glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 text-center screen-enter">
+            <div class="mb-2">${renderAnimatedLogo('w-28 h-28 sm:w-32 sm:h-32 mx-auto')}</div>
+            <h1 class="text-4xl font-black grad-text tracking-tight mb-1">شفايف</h1>
+            <p class="text-xs font-bold text-pink-200/80 mb-4">غرف صوت • مزيكا • شات • تحدي المفتاح</p>
+
+            ${renderCuteBucketSvg()}
+
+            <div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40 mb-6">
+              <p class="text-sm sm:text-base font-extrabold text-rose-100 leading-relaxed">
+                ⚠️ الموقع ده للكبار 18+ بس، لو عمرك أقل من 18 اطلع برا الموقع 😎
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="handleAgeYes()" class="btn-neon py-3.5 rounded-2xl font-black text-base text-white">
+                عندي 18+ ✅
+              </button>
+              <button onclick="handleAgeNo()" class="py-3.5 rounded-2xl font-extrabold text-sm glass-soft hover:bg-rose-500/25 border border-white/15 text-white/85 transition">
+                أنا صغير ❌
+              </button>
+            </div>
+          </div>
+          ${copyrightFooter()}
+        </main>`;
+    }
+
+    function viewBlocked() {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center p-4">
+          <div class="glass w-full max-w-md rounded-[2rem] p-8 text-center screen-enter">
+            <div class="text-6xl mb-4">🍼</div>
+            <h2 class="text-2xl font-black text-rose-300 mb-2">اطلع برا يا عسل!</h2>
+            <p class="text-sm text-white/75 leading-relaxed mb-6">
+              شفايف للكبار 18+ بس 😎 ارجع لنا لما تكبر شوية وتاخد البطاقة!
+            </p>
+            <button onclick="backToAgeGate()" class="px-6 py-2.5 rounded-xl glass-soft hover:bg-white/15 text-xs font-bold text-white/80 transition">
+              ضغطت بالغلط؟ ارجع للبداية
+            </button>
+          </div>
+          ${copyrightFooter()}
+        </main>`;
+    }
+
+    function viewProfile() {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center p-4">
+          <div class="glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 screen-enter">
+            <div class="flex justify-center mb-2">${renderAnimatedLogo('w-20 h-20')}</div>
+            <div class="flex items-center justify-center gap-2 mb-5">
+              <span class="h-1.5 w-10 rounded-full bg-gradient-to-l from-pink-500 to-cyan-400"></span>
+              <span class="h-1.5 w-6 rounded-full bg-white/15"></span>
+              <span class="h-1.5 w-6 rounded-full bg-white/15"></span>
+            </div>
+            <h2 class="text-2xl font-black text-center grad-text mb-1">عرفنا عليك الأول!</h2>
+            <p class="text-xs text-center text-white/65 mb-6">اكتب اسمك وسنك عشان نظبطلك تجربتك في الغرف</p>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-white/85 mb-1.5">اسمك أو لقبك إيه؟</label>
+                <input id="input-name" type="text" maxlength="20" value="${escapeHtml(state.user.name)}" placeholder="مثلاً: عبدو، سارة..." class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm font-bold text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-white/85 mb-1.5">سنك كام سنة؟ (لازم 18+)</label>
+                <input id="input-age" type="number" min="1" max="99" value="${escapeHtml(state.user.age)}" placeholder="مثلاً: 22" class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-pink-400 outline-none text-sm font-bold text-white" onkeydown="if(event.key==='Enter') submitProfile()" />
+              </div>
+              <button onclick="submitProfile()" class="btn-neon w-full py-3.5 rounded-2xl font-black text-base text-white mt-2">
+                كمل الخطوة الجاية 👈
+              </button>
+            </div>
+          </div>
+          ${copyrightFooter()}
+        </main>`;
+    }
+
+    function viewGender() {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center p-4">
+          <div class="glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 text-center screen-enter">
+            <div class="flex justify-center mb-2">${renderAnimatedLogo('w-20 h-20')}</div>
+            <div class="flex items-center justify-center gap-2 mb-5">
+              <span class="h-1.5 w-6 rounded-full bg-cyan-400"></span>
+              <span class="h-1.5 w-10 rounded-full bg-gradient-to-l from-pink-500 to-cyan-400"></span>
+              <span class="h-1.5 w-6 rounded-full bg-white/15"></span>
+            </div>
+            <h2 class="text-2xl font-black grad-text mb-1">أهلاً يا ${escapeHtml(state.user.name)}!</h2>
+            <p class="text-xs text-white/65 mb-6">اختار نوعك عشان لعبة تحدي المفتاح تكلمك صح 😎</p>
+
+            <div class="grid grid-cols-2 gap-4">
+              <button onclick="selectGender('male')" class="group p-6 rounded-3xl glass-soft hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400 transition transform hover:-translate-y-1">
+                <div class="text-5xl mb-3 group-hover:scale-110 transition">🧑</div>
+                <div class="text-lg font-black text-cyan-200">ذكر</div>
+              </button>
+              <button onclick="selectGender('female')" class="group p-6 rounded-3xl glass-soft hover:bg-pink-500/20 border border-white/15 hover:border-pink-400 transition transform hover:-translate-y-1">
+                <div class="text-5xl mb-3 group-hover:scale-110 transition">👩</div>
+                <div class="text-lg font-black text-pink-200">أنثى</div>
+              </button>
+            </div>
+          </div>
+          ${copyrightFooter()}
+        </main>`;
+    }
+
+    function viewFollow() {
+      return `
+        <main class="flex-1 flex flex-col items-center justify-center p-4">
+          <div class="glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 text-center screen-enter">
+            <div class="flex justify-center mb-2">${renderAnimatedLogo('w-24 h-24')}</div>
+            <div class="flex items-center justify-center gap-2 mb-5">
+              <span class="h-1.5 w-6 rounded-full bg-cyan-400"></span>
+              <span class="h-1.5 w-6 rounded-full bg-purple-400"></span>
+              <span class="h-1.5 w-10 rounded-full bg-gradient-to-l from-pink-500 to-cyan-400"></span>
+            </div>
+
+            <div class="rounded-2xl p-4 bg-purple-500/15 border border-purple-400/35 mb-6">
+              <p class="text-base sm:text-lg font-black text-white leading-relaxed">
+                هتلاقي تعليق حلو 😅 لازم تتابع صاحب الموقع الأول 👇
+              </p>
+            </div>
+
+            <a href="https://www.instagram.com/w.gza" target="_blank" rel="noopener noreferrer" onclick="clickedFollowLink()"
+               class="btn-neon w-full py-4 rounded-2xl font-black text-base text-white flex items-center justify-center gap-2.5 mb-4">
+              <span class="text-xl">📸</span>
+              <span>تابع @w.gza على إنستجرام</span>
+            </a>
+
+            <button id="confirm-follow-btn" onclick="confirmFollow()"
+                    class="w-full py-3.5 rounded-2xl font-black text-base bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 transition ${state.followedClicked ? 'ring-2 ring-emerald-400' : 'opacity-65'}">
+              راجعت ✅
+            </button>
+            <p class="text-[11px] text-white/50 mt-3">افتح اللينك في تاب جديد، تابع، وبعدين ارجع اضغط "راجعت ✅"</p>
+          </div>
+          ${copyrightFooter()}
+        </main>`;
+    }
+
+    function viewLobby() {
+      const filtered = state.rooms.filter(r => state.roomFilter === 'all' || r.type === state.roomFilter);
+      const userEmoji = state.user.gender === 'female' ? '👩' : '🧑';
+
+      return `
+        <header class="sticky top-0 z-40 glass border-b border-white/10">
+          <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderAnimatedLogo('w-11 h-11 shrink-0')}
+              <div class="truncate">
+                <h1 class="text-xl font-black grad-text leading-none">شفايف</h1>
+                <span class="text-[10px] font-bold text-cyan-300/80">لايف • صوت • تحديات</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full glass-soft text-xs font-bold">
+                <span>${userEmoji}</span>
+                <span>${escapeHtml(state.user.name)}</span>
+              </div>
+              <button onclick="openSettings()" class="w-10 h-10 rounded-2xl glass-soft hover:bg-white/15 border border-white/15 flex items-center justify-center text-xl transition" title="إعدادات الصوت والميك">
+                ⚙️
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 screen-enter">
+          <!-- Hero CTA -->
+          <div class="glass rounded-3xl p-5 sm:p-7 mb-6 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden">
+            <div class="text-center sm:text-right">
+              <h2 class="text-2xl sm:text-3xl font-black text-white mb-1.5">نورت يا <span class="grad-text">${escapeHtml(state.user.name)}</span> 💋</h2>
+              <p class="text-xs sm:text-sm text-white/70">اختار غرفة تدخلها أو افتح غرفتك الخاصة وولّع لعبة تحدي المفتاح!</p>
+            </div>
+            <button onclick="openCreateRoomModal()" class="btn-neon px-7 py-3.5 rounded-2xl font-black text-base text-white shrink-0 w-full sm:w-auto">
+              أنشئ غرفة 🎙️
+            </button>
+          </div>
+
+          <!-- Filters -->
+          <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
+            <div class="flex items-center gap-2">
+              <button onclick="setRoomFilter('all')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='all' ? 'border-purple-400 bg-purple-500/25 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">الكل (${state.rooms.length})</button>
+              <button onclick="setRoomFilter('public')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='public' ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🌍 عامة</button>
+              <button onclick="setRoomFilter('private')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='private' ? 'border-pink-400 bg-pink-500/25 text-pink-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🔒 خاصة</button>
+            </div>
+            <div class="text-[11px] font-bold text-white/55">اضغط على أي غرفة للدخول الفوري</div>
+          </div>
+
+          <!-- Rooms Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${filtered.map(r => `
+              <div class="glass rounded-3xl p-5 flex flex-col justify-between hover:border-pink-400/50 transition group">
+                <div>
+                  <div class="flex items-start justify-between gap-2 mb-3">
+                    <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${r.type==='private' ? 'bg-pink-500/20 text-pink-200 border border-pink-400/35' : 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35'}">
+                      ${r.type === 'private' ? '🔒 خاصة بباسورد' : '🌍 غرفة عامة'}
+                    </span>
+                    <div class="flex items-center gap-1 h-5">
+                      <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                    </div>
+                  </div>
+                  <h3 class="text-lg font-black text-white group-hover:text-pink-200 transition mb-1">${escapeHtml(r.name)}</h3>
+                  <p class="text-xs text-white/65 mb-4 line-clamp-2">${escapeHtml(r.desc)}</p>
+                </div>
+
+                <div>
+                  <div class="flex items-center justify-between mb-3.5">
+                    <div class="flex -space-x-2 space-x-reverse">
+                      ${r.members.slice(0, 4).map(m => `
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600/80 to-pink-500/80 border-2 border-[#120d26] flex items-center justify-center text-sm" title="${escapeHtml(m.name)}">${m.avatar}</div>
+                      `).join('')}
+                    </div>
+                    <span class="text-xs font-bold text-white/70">${r.members.length} موجودين • 👑 ${escapeHtml(r.host)}</span>
+                  </div>
+                  <button onclick="attemptJoinRoom('${r.id}')" class="w-full py-2.5 rounded-2xl text-sm font-black bg-white/10 hover:bg-gradient-to-l hover:from-pink-500 hover:to-cyan-500 border border-white/15 text-white transition">
+                    ادخل الغرفة ${r.type==='private' ? '🔑' : '🎧'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </main>
+        ${copyrightFooter()}`;
+    }
+
+    function viewRoom() {
+      const room = getActiveRoom();
+      if (!room) return viewLobby();
+
+      return `
+        <div class="h-screen max-h-screen flex flex-col overflow-hidden">
+          <!-- Compact Unified Header -->
+          <header class="shrink-0 z-40 glass border-b border-white/10">
+            <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <button onclick="leaveRoom()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-rose-500/25 border border-white/10 text-xs font-extrabold text-white shrink-0">
+                  ← خروج
+                </button>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-black text-white truncate leading-tight">${escapeHtml(room.name)}</h2>
+                  <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
+                    <span>${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'}</span>
+                    <span>•</span>
+                    <span>${room.members.length} موجودين</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="startChallengeGame()" class="px-2.5 py-1.5 rounded-xl btn-neon text-[11px] font-black text-white shrink-0">
+                  ${state.game.active ? 'الدور الجاي 🔄' : '🎯 تحدي'}
+                </button>
+                <button onclick="openInviteModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold transition" title="مشاركة الدعوة">
+                  دعوة 🔗
+                </button>
+                <button onclick="openSettings()" class="w-8 h-8 rounded-xl glass-soft hover:bg-white/15 border border-white/15 flex items-center justify-center text-base" title="إعدادات">
+                  ⚙️
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- Unified Room Chat Container (Everything in ONE place) -->
+          <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-0 sm:px-4 sm:py-3 flex flex-col">
+            <section class="flex-1 min-h-0 glass sm:rounded-3xl flex flex-col overflow-hidden relative">
+              <!-- Live Voice Strip (Always visible right above chat) -->
+              <div class="shrink-0 px-3 py-2.5 border-b border-white/10 bg-white/[0.03]">
+                <div id="room-voice-members" class="flex items-center gap-3 overflow-x-auto pb-0.5"></div>
+              </div>
+
+              <!-- Active Music Mini-Bar (Appears right inside chat when playing) -->
+              <div id="room-music-minibar" class="hidden shrink-0 px-3 py-2 border-b border-pink-400/25 bg-gradient-to-l from-pink-500/15 via-purple-500/15 to-cyan-500/15"></div>
+
+              <!-- Messages List -->
+              <div id="chat-messages-box" onclick="closeRoomPopover()" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
+
+              <!-- Typing indicator -->
+              <div id="typing-indicator" class="hidden shrink-0 px-4 py-1.5 items-center gap-2 text-[11px] font-bold text-purple-200">
+                <span>شفه بيكتب</span>
+                <span class="inline-flex gap-1"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span></span>
+              </div>
+
+              <!-- Reply preview -->
+              <div id="reply-preview-bar" class="hidden shrink-0 px-4 py-2 bg-purple-500/15 border-t border-white/10 items-center justify-between gap-2"></div>
+
+              <!-- Floating Popover Menu inside Chat (Music / Voice Changer) -->
+              <div id="room-popover-wrap" class="hidden shrink-0 relative z-30"></div>
+
+              <!-- Unified Bottom Toolbar (Mic + Voice Changer + Music + Game + Chat Input) -->
+              <div class="shrink-0 p-2.5 sm:p-3 border-t border-white/10 bg-black/35">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                  <div id="room-mic-btn-slot" class="shrink-0"></div>
+                  <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="w-10 h-10 rounded-2xl glass-soft hover:bg-purple-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 transition">
+                    🎭
+                  </button>
+                  <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="w-10 h-10 rounded-2xl glass-soft hover:bg-pink-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 transition">
+                    🎵
+                  </button>
+                  <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-lg shrink-0 transition">
+                    🎯
+                  </button>
+                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو @شفه عشان ترد عليك..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                  <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
+                    ➤
+                  </button>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>`;
+    }
+
+    function renderRoomVoiceSection() {
+      const room = getActiveRoom();
+      const box = document.getElementById('room-voice-members');
+      const micSlot = document.getElementById('room-mic-btn-slot');
+      const voiceBtn = document.getElementById('room-voice-pop-btn');
+      if (!room || !box) return;
+
+      box.innerHTML = room.members.map(m => {
+        const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
+        const vObj = VOICE_PRESETS.find(v => v.id === m.voiceMode) || VOICE_PRESETS[0];
+        return `
+          <div class="flex flex-col items-center shrink-0 min-w-[60px] ${isCurrentTurn ? 'scale-105' : ''} transition">
+            <div data-member-ring="${m.id}" class="voice-ring ${m.speaking ? 'speaking' : ''} mb-1">
+              <div class="w-11 h-11 rounded-full bg-gradient-to-br ${m.gender==='female' ? 'from-pink-500 to-purple-500' : 'from-cyan-500 to-purple-600'} flex items-center justify-center text-xl border-2 ${isCurrentTurn ? 'border-pink-300 shadow-[0_0_16px_rgba(255,45,139,0.55)]' : 'border-white/35'}">
+                ${m.avatar}
+              </div>
+              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] border border-white/25 ${m.micOpen ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500/90 text-white'}">
+                ${m.micOpen ? '🎤' : '🔇'}
+              </span>
+              ${m.voiceMode !== 'normal' ? `<span class="absolute -top-1 -left-1 text-[10px] bg-black/70 rounded-full px-0.5" title="${vObj.label}">${vObj.emoji}</span>` : ''}
+            </div>
+            <div class="text-[10px] font-extrabold text-white truncate max-w-[64px] flex items-center gap-0.5">
+              ${m.host ? '<span>👑</span>' : ''}
+              <span>${escapeHtml(m.name)}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (micSlot) {
+        micSlot.innerHTML = `
+          <button onclick="toggleMyMic()" title="${state.micOpen ? 'اقفل الميك' : 'افتح الميك'}" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg transition ${state.micOpen ? 'bg-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(16,185,129,0.55)]' : 'glass-soft hover:bg-white/15 border border-white/15 text-white'}">
+            ${state.micOpen ? '🎙️' : '🔇'}
+          </button>`;
+      }
+      if (voiceBtn) {
+        const curVoice = VOICE_PRESETS.find(v => v.id === state.voiceMode) || VOICE_PRESETS[0];
+        voiceBtn.textContent = curVoice.id === 'normal' ? '🎭' : curVoice.emoji;
+      }
+    }
+
+    function renderMusicMiniBar() {
+      const bar = document.getElementById('room-music-minibar');
+      if (!bar) return;
+      const hasLocal = state.music.mode === 'local' && state.music.localUrl;
+      const hasLink = state.music.mode === 'link' && state.music.embedUrl;
+      if (!hasLocal && !hasLink) {
+        bar.classList.add('hidden');
+        bar.innerHTML = '';
+        return;
+      }
+      bar.classList.remove('hidden');
+      if (hasLocal) {
+        bar.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+            <div class="text-xs font-extrabold text-white truncate flex-1">${escapeHtml(state.music.title)}</div>
+            <audio id="room-local-audio" src="${state.music.localUrl}" controls class="h-7 w-40 sm:w-56 shrink-0"></audio>
+            <button onclick="clearMusicTrack()" class="w-7 h-7 rounded-full glass-soft hover:bg-rose-500/30 text-xs flex items-center justify-center shrink-0" title="إيقاف">✕</button>
+          </div>`;
+      } else {
+        bar.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+                <span class="text-xs font-extrabold text-cyan-200 truncate">🎶 شغّال من ${escapeHtml(state.music.embedType)}</span>
+              </div>
+              <button onclick="clearMusicTrack()" class="px-2 py-0.5 rounded-full glass-soft hover:bg-rose-500/30 text-[10px] font-bold text-rose-200 shrink-0">إغلاق ✕</button>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-cyan-400/25 bg-black/50">
+              <iframe src="${state.music.embedUrl}" class="w-full ${state.music.embedType==='Spotify' ? 'h-20' : 'h-36'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+          </div>`;
+      }
+    }
+
+    function renderRoomPopovers() {
+      const wrap = document.getElementById('room-popover-wrap');
+      const vBtn = document.getElementById('room-voice-pop-btn');
+      const mBtn = document.getElementById('room-music-pop-btn');
+      if (vBtn) vBtn.classList.toggle('border-purple-400', state.roomPopover === 'voice');
+      if (mBtn) mBtn.classList.toggle('border-pink-400', state.roomPopover === 'music');
+      if (!wrap) return;
+
+      if (!state.roomPopover) {
+        wrap.classList.add('hidden');
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.classList.remove('hidden');
+
+      if (state.roomPopover === 'voice') {
+        wrap.innerHTML = `
+          <div class="p-3 border-t border-purple-400/35 bg-[#120b29]/95 backdrop-blur-xl msg-pop">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-black text-purple-200">🎭 اختار تأثير صوتك فوراً</span>
+              <button onclick="closeRoomPopover()" class="text-xs text-white/60 hover:text-white px-1.5">✕</button>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              ${VOICE_PRESETS.map(p => {
+                const active = state.voiceMode === p.id;
+                return `
+                  <button onclick="selectVoiceMode('${p.id}')" class="shrink-0 px-3 py-2 rounded-2xl border text-center transition min-w-[78px] ${active ? 'border-pink-400 bg-pink-500/25 text-white shadow-[0_0_14px_rgba(255,45,139,0.35)]' : 'border-white/10 bg-white/5 hover:bg-white/10 text-white/80'}">
+                    <div class="text-xl leading-none mb-1">${p.emoji}</div>
+                    <div class="text-[11px] font-extrabold">${p.label}</div>
+                  </button>`;
+              }).join('')}
+            </div>
+          </div>`;
+      } else if (state.roomPopover === 'music') {
+        wrap.innerHTML = `
+          <div class="p-3 border-t border-pink-400/35 bg-[#120b29]/95 backdrop-blur-xl msg-pop space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-pink-200">🎵 شغّل أغنية للغرفة</span>
+              <button onclick="closeRoomPopover()" class="text-xs text-white/60 hover:text-white px-1.5">✕</button>
+            </div>
+            <div class="flex gap-2">
+              <input id="music-link-input" type="text" placeholder="الصق لينك YouTube أو Spotify..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-black/45 border border-white/15 focus:border-cyan-400 outline-none text-xs text-white" onkeydown="if(event.key==='Enter') loadMusicLink()" />
+              <button onclick="loadMusicLink()" class="px-3.5 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/40 text-cyan-100 text-xs font-extrabold shrink-0">شغّل ▶</button>
+            </div>
+            <label class="flex items-center justify-center gap-2 w-full py-2 rounded-xl border border-dashed border-pink-400/45 bg-pink-500/10 hover:bg-pink-500/20 cursor-pointer text-xs font-bold text-pink-200 transition">
+              <span>📁 أو ارفع ملف أغنية من موبايلك / جهازك</span>
+              <input type="file" accept="audio/*" class="hidden" onchange="handleLocalSongUpload(this)" />
+            </label>
+          </div>`;
+      }
+    }
+
+    function renderRoomChatMessages() {
+      const room = getActiveRoom();
+      const box = document.getElementById('chat-messages-box');
+      if (!room || !box) return;
+
+      box.innerHTML = room.messages.map(m => {
+        if (m.type === 'system') {
+          return `<div class="text-center text-[11px] font-bold text-cyan-200/80 py-1 msg-pop">${escapeHtml(m.text)}</div>`;
+        }
+        const isMe = m.senderId === 'me';
+        const isAi = m.senderId === 'bot-shafayef';
+        const bubbleClass = isMe
+          ? 'bg-gradient-to-l from-pink-500/80 to-purple-600/80 border-pink-300/30 text-white rounded-br-sm'
+          : isAi
+            ? 'bg-gradient-to-l from-cyan-500/20 to-purple-500/25 border-cyan-400/45 text-white rounded-bl-sm shadow-[0_0_24px_rgba(34,211,238,0.12)]'
+            : 'glass-soft border-white/10 text-white rounded-bl-sm';
+
+        const reactionsHtml = Object.entries(m.reactions || {}).map(([em, count]) =>
+          `<button onclick="toggleReaction('${m.id}', '${em}')" class="px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold border border-white/10 transition">${em} ${count}</button>`
+        ).join('');
+
+        let aiActions = '';
+        if (m.type === 'ai-choice' && !m.chosen) {
+          aiActions = `
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="chooseChallengeOption('${m.id}', 'truth')" class="py-2.5 px-3 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/45 border border-emerald-400/50 text-emerald-100 text-xs font-black transition">
+                ✅ إجابة
+              </button>
+              <button onclick="chooseChallengeOption('${m.id}', 'dare')" class="py-2.5 px-3 rounded-xl bg-rose-500/25 hover:bg-rose-500/45 border border-rose-400/50 text-rose-100 text-xs font-black transition">
+                🔞 تحدي
+              </button>
+            </div>`;
+        } else if (m.type === 'ai-choice' && m.chosen) {
+          aiActions = `<div class="mt-2 text-[11px] font-bold text-cyan-200">${m.chosen === 'truth' ? 'تم اختيار: ✅ إجابة صريحة' : 'تم اختيار: 🔞 تحدي عقابي'}</div>`;
+        }
+
+        return `
+          <div class="flex items-end gap-2 msg-pop ${isMe ? 'flex-row-reverse' : 'flex-row'}">
+            <div class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm border border-white/20 ${isAi ? 'bg-gradient-to-br from-cyan-400 to-purple-500' : 'bg-white/10'}">${m.avatar || '😎'}</div>
+            <div class="max-w-[82%] sm:max-w-[74%] flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div class="flex items-center gap-2 text-[10px] font-bold text-white/60 mb-1 px-1">
+                <span class="${isAi ? 'text-cyan-300' : ''}">${escapeHtml(m.senderName)}</span>
+                <span>${m.time}</span>
+              </div>
+              <div class="p-3 rounded-2xl border text-xs sm:text-sm leading-relaxed whitespace-pre-line ${bubbleClass}">
+                ${m.replyTo ? `
+                  <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-black/25 border-r-2 border-cyan-400 text-[11px] text-white/75">
+                    <span class="font-extrabold text-cyan-300">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}
+                  </div>` : ''}
+                ${escapeHtml(m.text)}
+                ${aiActions}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap mt-1 px-1">
+                ${reactionsHtml}
+                <div class="inline-flex items-center gap-0.5 opacity-60 hover:opacity-100 transition">
+                  ${['😂','🔥','💋','🙄'].map(em => `<button onclick="toggleReaction('${m.id}','${em}')" class="text-[11px] hover:scale-125 transition px-0.5" title="تفاعل">${em}</button>`).join('')}
+                  <button onclick="setReplyTo('${m.id}')" class="text-[10px] font-bold text-cyan-300 hover:underline mr-1">رد ↩</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderReplyPreview() {
+      const bar = document.getElementById('reply-preview-bar');
+      if (!bar) return;
+      if (!state.replyingTo) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      bar.innerHTML = `
+        <div class="text-xs text-white/80 truncate">
+          <span class="font-extrabold text-cyan-300">بترد على ${escapeHtml(state.replyingTo.senderName)}:</span> ${escapeHtml(state.replyingTo.text)}
+        </div>
+        <button onclick="cancelReply()" class="text-xs font-bold text-rose-300 hover:text-rose-200 px-2">✕</button>`;
+    }
+
+    // Handle invite hash link & Supabase real rooms on load
+    window.addEventListener('DOMContentLoaded', async () => {
+      render();
+      await loadRoomsFromDb();
+      subscribeLobbyRooms();
+      const hash = window.location.hash || '';
+      const m = hash.match(/^#room=([A-Za-z0-9_-]+)$/);
+      if (m) {
+        if (state.screen === 'lobby') {
+          const exists = state.rooms.some(r => r.id === m[1]);
+          if (exists) attemptJoinRoom(m[1]);
+          else showToast('الغرفة مش موجودة أو اتقفلت 😅', 'error');
+        } else {
+          state.pendingInviteRoomId = m[1];
+        }
+      }
+    });
+  </script>
+</body>
+</html>
