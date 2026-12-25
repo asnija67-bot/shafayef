@@ -2234,7 +2234,7 @@
       if (!room) return viewLobby();
 
       return `
-        <div class="h-screen max-h-screen flex flex-col overflow-hidden">
+        <div class="fixed inset-0 flex flex-col overflow-hidden" style="height:100dvh;">
           <!-- Compact Unified Header -->
           <header class="shrink-0 z-40 glass border-b border-white/10">
             <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
@@ -2277,7 +2277,7 @@
               <div id="room-music-minibar" class="hidden shrink-0 px-3 py-2 border-b border-pink-400/25 bg-gradient-to-l from-pink-500/15 via-purple-500/15 to-cyan-500/15"></div>
 
               <!-- Messages List -->
-              <div id="chat-messages-box" onclick="closeRoomPopover()" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3"></div>
+              <div id="chat-messages-box" onclick="closeRoomPopover()" class="flex-1 min-h-0 overflow-y-auto px-3 py-2 space-y-2"></div>
 
               <!-- Typing indicator -->
               <div id="typing-indicator" class="hidden shrink-0 px-4 py-1.5 items-center gap-2 text-[11px] font-bold text-purple-200">
@@ -2487,12 +2487,9 @@
                 <span class="${isAi ? 'text-cyan-300' : ''}">${escapeHtml(m.senderName)}</span>
                 <span>${m.time}</span>
               </div>
-              <div class="p-3 rounded-2xl border text-xs sm:text-sm leading-relaxed whitespace-pre-line ${bubbleClass}">
-                ${m.replyTo ? `
-                  <div class="mb-2 px-2.5 py-1.5 rounded-xl bg-black/25 border-r-2 border-cyan-400 text-[11px] text-white/75">
-                    <span class="font-extrabold text-cyan-300">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}
-                  </div>` : ''}
-                ${escapeHtml(m.text)}
+              <div class="px-3.5 py-2 rounded-2xl border text-xs sm:text-sm leading-relaxed ${bubbleClass}">
+                ${m.replyTo ? `<div class="mb-1.5 px-2.5 py-1 rounded-xl bg-black/25 border-r-2 border-cyan-400 text-[11px] text-white/75"><span class="font-extrabold text-cyan-300">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}</div>` : ''}
+                <div class="whitespace-pre-line">${escapeHtml(m.text).trim()}</div>
                 ${aiActions}
               </div>
               <div class="flex items-center gap-1 flex-wrap mt-1 px-1">
