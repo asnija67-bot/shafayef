@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export const runtime = "nodejs";
+export const maxDuration = 25;
 
 // =====================================================================
 // 👇 اكتب هنا براحتك عايز "شفه" يتصرف إزاي ويقول أسئلة وتحديات زي إيه بالظبط 👇
@@ -9,11 +10,11 @@ export const runtime = "nodejs";
 const SHAFEH_CUSTOM_RULES = `
 - خلي الأسئلة جريئة ومضحكة عن الكراش، الرسايل القديمة، الغيرة، والمواقف المحرجة.
 - خلي التحديات خفيفة وسريعة وتتنفذ فوراً في الشات أو الميك.
-- اكتب أي قواعد تانية أو أمثلة لأسئلة وتحديات هنا...
+- في حالة العقاب (لما حد يرفض السؤال أو التحدي): خليه عقاب كوميدي محرج زي إنه يكتب "أنا حمار والكل يشهد" أو يقولها في الميك أو يبعت جملة مضحكة قدام الكل.
 `;
 // =====================================================================
 
-type ChallengeAction = "truth" | "dare" | "judge" | "chat";
+type ChallengeAction = "truth" | "dare" | "punish" | "judge" | "chat";
 
 interface ChatLine {
   senderName: string;
@@ -58,10 +59,10 @@ export async function POST(req: NextRequest) {
   } = body;
 
   const isFemale = gender === "female";
-  const model = (process.env.GEMINI_MODEL || "gemini-3.8-flash").trim();
+  const model = (process.env.GEMINI_MODEL || "gemini-3.5-flash-lite").trim();
   const cleanName = (playerName || "صديق").trim();
   const customBlock = SHAFEH_CUSTOM_RULES.trim()
-    ? `\n\nتوجيهات صاحب الموقع (التزم بيها بدقة في أسلوبك ونوع الأسئلة والتحديات):\n${SHAFEH_CUSTOM_RULES.trim()}`
+    ? `\n\nتوجيهات صاحب الموقع (التزم بيها بدقة):\n${SHAFEH_CUSTOM_RULES.trim()}`
     : "";
 
   const historyText = chatHistory
@@ -78,8 +79,8 @@ export async function POST(req: NextRequest) {
 - اتكلم مصري عامي أصيل 100%، دمك خفيف، شقي، وجريء (ممنوع الفصحى نهائياً).
 - مهم جداً: كل رسالة في سجل الشات مكتوب جنبها اسم صاحبها الحقيقي. ميّز كل شخص بالاسم وما تخلطش كلام شخصين على إنهم نفس الشخص أبداً!
 - الشخص اللي بيكلمك أو عليه الدور دلوقتي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}). خاطبه هو بس باسمه وبصيغة ${isFemale ? "المؤنث (انتي / جاهزة / قولي / حمارة / جريئة)" : "المذكر (انت / جاهز / قول / حمار / جريء)"}.
-- بترد في الشات العادي فقط لما حد يناديك بكلمة "شفه" أو "شفة" (حتى بدون @) أو في أدوار لعبة "تحدي المفتاح".
-- في أسئلة وتحديات اللعبة: خليك جريء، محرج، ومضحك جداً (أسرار، كدبات، كراش، علاقات، مواقف محرجة، خيانات، رسايل قديمة) بروح سهرات الصحاب 18+، بدون أي محتوى جنسي صريح أو غير قانوني أو مؤذي.
+- بترد في الشات العادي فقط لما حد يناديك بكلمة "شفه" أو "شفة" أو في أدوار لعبة "تحدي المفتاح".
+- في أسئلة وتحديات اللعبة: خليك جريء، محرج، ومضحك جداً بروح سهرات الصحاب 18+، بدون أي محتوى جنسي صريح أو غير قانوني أو مؤذي.
 - متكررش أي سؤال أو تحدي اتقال قبل كده أبداً.
 - ردودك سريعة ومرحة وقصيرة (سطر لـ 3 سطور) مع إيموجي مناسب.${customBlock}`;
 
@@ -93,13 +94,16 @@ ${historyText || "(لا توجد رسائل سابقة)"}
 
 رد على "${cleanName}" باللهجة المصرية، وميّزه عن باقي الأشخاص بالاسم!`;
   } else if (action === "truth") {
-    userPrompt = `اللاعب اللي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}) اختار "✅ إجابة" في لعبة تحدي المفتاح.
+    userPrompt = `اللاعب اللي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}) اختار "❓ سؤال" في لعبة تحدي المفتاح.
 طلّعله سؤال صراحة جريء ومحرج جداً ومضحك باللهجة المصرية (جديد ومختلف تماماً، وملتزم بتوجيهات صاحب الموقع فوق).
 ممنوع تكرر أي حاجة من دول: ${previousPrompts.slice(-15).join(" | ") || "لا يوجد"}`;
   } else if (action === "dare") {
-    userPrompt = `اللاعب اللي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}) انسحب من السؤال واختار "🔞 تحدي".
-طلّعله تحدي عقابي مضحك وسهل التنفيذ فوراً عبر الموقع أو الشات أو الميك (مثلاً: ${isFemale ? 'قولي "أنا حمارة والكل يشهد"، أو غيري لقبك، أو ابعتي جملة مضحكة' : 'قول "أنا حمار والكل يشهد"، أو غير لقبك، أو ابعت جملة مضحكة'}) — وملتزم بتوجيهات صاحب الموقع فوق.
+    userPrompt = `اللاعب اللي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}) اختار "🔥 تحدي" في لعبة تحدي المفتاح.
+طلّعله تحدي مضحك وسهل التنفيذ فوراً في الشات أو الميك (جديد ومختلف تماماً، وملتزم بتوجيهات صاحب الموقع فوق).
 ممنوع تكرر أي حاجة من دول: ${previousPrompts.slice(-15).join(" | ") || "لا يوجد"}`;
+  } else if (action === "punish") {
+    userPrompt = `اللاعب اللي اسمه "${cleanName}" (${isFemale ? "بنت" : "ولد"}) رفض السؤال/التحدي وهرب!
+اكتبله عقوبة مضحكة ومحترمة ومحرجة في الشات أو الميك (مثلاً: ${isFemale ? 'اكتبي في الشات "أنا حمارة والكل يشهد 🐴" أو قوليها في الميك' : 'اكتب في الشات "أنا حمار والكل يشهد 🐴" أو قولها في الميك'}) وعلّق عليه بسخرية مصرية لطيفة!`;
   } else if (action === "judge") {
     userPrompt = `آخر سياق في الشات (كل سطر باسم صاحبه):
 ${historyText || "(لا يوجد)"}
@@ -113,9 +117,12 @@ ${historyText || "(لا يوجد)"}
   }
 
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14000);
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const res = await fetch(url, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey,
@@ -123,9 +130,10 @@ ${historyText || "(لا يوجد)"}
       body: JSON.stringify({
         system_instruction: { parts: [{ text: systemPrompt }] },
         contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-        generationConfig: { temperature: 0.95, maxOutputTokens: 320 },
+        generationConfig: { maxOutputTokens: 600 },
       }),
     });
+    clearTimeout(timer);
 
     if (!res.ok) {
       const errText = await res.text();
@@ -133,7 +141,7 @@ ${historyText || "(لا يوجد)"}
       if (res.status === 400 || res.status === 403) {
         msg = `مفتاح GEMINI_API_KEY غير صحيح أو مرفوض (${res.status}). تأكد إنك نسخته كامل بدون مسافات.`;
       } else if (res.status === 404) {
-        msg = `الموديل ${model} غير متاح (${res.status}) — جرب تضيف GEMINI_MODEL=gemini-3.5-flash-lite في Vercel.`;
+        msg = `الموديل ${model} غير متاح (${res.status}) — جرب تغير GEMINI_MODEL في Vercel.`;
       } else if (res.status === 429) {
         msg = "عدّيت حد الطلبات المجاني دلوقتي (429) — استنى ثواني وجرب تاني.";
       }
@@ -144,20 +152,30 @@ ${historyText || "(لا يوجد)"}
     }
 
     const data = await res.json();
-    const parts: Array<{ text?: string }> =
+    const parts: Array<{ text?: string; thought?: boolean }> =
       data?.candidates?.[0]?.content?.parts || [];
-    const reply = parts.map((p) => p?.text || "").join("").trim();
+    const reply = parts
+      .filter((p) => !p?.thought && typeof p?.text === "string")
+      .map((p) => p.text)
+      .join("")
+      .trim();
+
     if (!reply) {
       return NextResponse.json(
-        { error: "Gemini مرجّعش رد (ممكن الفلتر وقّف الرد) — جرب سؤال تاني." },
+        { error: "Gemini مرجّعش رد (ممكن الفلتر وقّف الرد أو التوكنز خلصت) — جرب تاني." },
         { status: 502 }
       );
     }
     return NextResponse.json({ reply });
-  } catch {
+  } catch (err: unknown) {
+    const isAbort = err instanceof Error && err.name === "AbortError";
     return NextResponse.json(
-      { error: "حصل خطأ في السيرفر أثناء الاتصال بـ Gemini." },
-      { status: 500 }
+      {
+        error: isAbort
+          ? "الاتصال بـ Gemini أخد وقت طويل (Timeout) — جرب تبعت تاني."
+          : "حصل خطأ في السيرفر أثناء الاتصال بـ Gemini.",
+      },
+      { status: 504 }
     );
   }
 }
