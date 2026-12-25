@@ -1912,6 +1912,34 @@
       }
     }
 
+    function acceptChallenge(msgId) {
+      const room = getActiveRoom();
+      if (!room) return;
+      const targetMsg = room.messages.find(m => m.id === msgId);
+      if (!targetMsg || targetMsg.accepted || targetMsg.refused) return;
+      targetMsg.accepted = true;
+      playSound('success');
+      const isTruth = targetMsg.promptType === 'truth';
+      state.game.phase = isTruth ? 'answering' : 'dared';
+      room.messages.push({
+        id: 'ai-acc-' + Date.now(),
+        senderId: 'bot-shafayef',
+        senderName: 'شفه',
+        avatar: '💋',
+        text: isTruth
+          ? `جامد يا @${targetMsg.targetName}! يلا اكتب إجابتك في الشات بصراحة 👀`
+          : `عاش يا @${targetMsg.targetName}! نفّذ التحدي ولما تخلص اكتب "تم" في الشات 🔥`,
+        time: getTimeNow(),
+        reactions: { '🔥': 1 },
+        replyTo: null,
+        type: 'ai'
+      });
+      renderRoomChatMessages();
+      scrollChatBottom();
+      const input = document.getElementById('chat-input');
+      if (input) input.focus();
+    }
+
     async function refuseChallenge(msgId) {
       const room = getActiveRoom();
       if (!room) return;
@@ -2554,15 +2582,21 @@
             </div>`;
         } else if (m.type === 'ai-choice' && m.chosen) {
           aiActions = `<div class="mt-2 text-[11px] font-bold text-cyan-200">${m.chosen === 'truth' ? 'تم اختيار: ❓ سؤال' : 'تم اختيار: 🔥 تحدي'}</div>`;
-        } else if (m.type === 'ai-prompt' && !m.refused) {
+        } else if (m.type === 'ai-prompt' && !m.refused && !m.accepted) {
+          const isTruthP = m.promptType === 'truth';
           aiActions = `
-            <div class="mt-2.5 flex justify-end">
-              <button onclick="refuseChallenge('${m.id}')" class="py-1.5 px-3 rounded-xl bg-red-500/25 hover:bg-red-500/45 border border-red-400/50 text-red-100 text-[11px] font-black transition">
-                🚫 رفض (عقاب)
+            <div class="grid grid-cols-2 gap-2 mt-3">
+              <button onclick="acceptChallenge('${m.id}')" class="py-2 px-3 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/45 border border-emerald-400/50 text-emerald-100 text-xs font-black transition">
+                ${isTruthP ? '✅ أجاوب' : '🔥 أقبل'}
+              </button>
+              <button onclick="refuseChallenge('${m.id}')" class="py-2 px-3 rounded-xl bg-rose-500/25 hover:bg-rose-500/45 border border-rose-400/50 text-rose-100 text-xs font-black transition">
+                😈 أتعاقب
               </button>
             </div>`;
+        } else if (m.type === 'ai-prompt' && m.accepted) {
+          aiActions = `<div class="mt-2 text-[11px] font-bold text-emerald-300">${m.promptType === 'truth' ? 'اختار: ✅ أجاوب' : 'اختار: 🔥 أقبل'}</div>`;
         } else if (m.type === 'ai-prompt' && m.refused) {
-          aiActions = `<div class="mt-2 text-[11px] font-bold text-rose-300">تم الرفض — جاري تطبيق العقوبة 😈</div>`;
+          aiActions = `<div class="mt-2 text-[11px] font-bold text-rose-300">اختار: 😈 أتعاقب</div>`;
         }
 
         return `
