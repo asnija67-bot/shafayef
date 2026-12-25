@@ -111,10 +111,10 @@ ${historyText || "(لا يوجد)"}
 
     if (!res.ok) {
       const errText = await res.text();
-      return NextResponse.json(
-        { error: "OpenAI API رفض الطلب — تأكد من المفتاح والرصيد.", details: errText.slice(0, 220) },
-        { status: 502 }
-      );
+      let msg = `خطأ من OpenAI (كود ${res.status})`;
+      if (res.status === 401) msg = "خطأ 401: المفتاح غير صحيح أو ناقصه sk- في الأول أو فيه مسافة.";
+      else if (res.status === 429) msg = "خطأ 429: رصيد OpenAI API خلصان أو مفيش Billing مفعّل.";
+      return NextResponse.json({ error: msg, status: res.status, details: errText.slice(0, 220) }, { status: 502 });
     }
 
     const data = await res.json();
