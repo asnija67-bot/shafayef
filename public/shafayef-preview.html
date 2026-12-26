@@ -756,8 +756,8 @@
         const room = getActiveRoom();
         const others = room ? room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef') : [];
         if (others.length > 0) {
-          el.textContent = '• 🟡 في انتظار ربط الصوت...';
-          el.className = 'mr-1.5 text-[10px] font-bold text-amber-300';
+          el.textContent = '• 🟡 ربط...';
+          el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-amber-300';
         } else {
           el.textContent = '';
         }
@@ -765,14 +765,14 @@
       }
       const states = [...rtcPeers.values()].map(e => e.pc.connectionState || e.pc.iceConnectionState || 'new');
       if (states.includes('connected') || states.includes('completed')) {
-        el.textContent = '• 🟢 صوت متصل';
-        el.className = 'mr-1.5 text-[10px] font-bold text-emerald-300';
+        el.textContent = '• 🟢 صوت';
+        el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-emerald-300';
       } else if (states.includes('failed')) {
-        el.textContent = '• 🔴 فشل ربط الصوت';
-        el.className = 'mr-1.5 text-[10px] font-bold text-rose-300';
+        el.textContent = '• 🔴 فشل';
+        el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-rose-300';
       } else {
-        el.textContent = '• 🟡 جاري ربط الصوت...';
-        el.className = 'mr-1.5 text-[10px] font-bold text-amber-300';
+        el.textContent = '• 🟡 ربط...';
+        el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-amber-300';
       }
     }
 
@@ -958,6 +958,7 @@
     }
 
     function closeAllRtcPeers() {
+      if (rtcRetryTimer) { clearInterval(rtcRetryTimer); rtcRetryTimer = null; }
       Array.from(rtcPeers.keys()).forEach(id => closeRtcPeer(id));
     }
 
@@ -1006,23 +1007,29 @@
     async function handleRtcSignal(payload) {
       if (!payload || payload.to !== state.clientId || !payload.from) return;
       const remoteId = payload.from;
-      const entry = getOrCreateRtcPeer(remoteId);
-      const { pc } = entry;
-      try {
-        if (payload.type === 'hello') {
-          if (!rtcPeers.has(remoteId)) {
-            initiateRtcOffer(remoteId);
-          } else {
-            const existing = rtcPeers.get(remoteId);
-            if (existing && existing.pc.signalingState === 'stable') {
+      if (payload.type === 'hello') {
+        if (!rtcPeers.has(remoteId)) {
+          await initiateRtcOffer(remoteId);
+        } else {
+          const existing = rtcPeers.get(remoteId);
+          if (existing && existing.pc.signalingState === 'stable' && existing.pc.connectionState !== 'connected') {
+            try {
               const offer = await existing.pc.createOffer({ offerToReceiveAudio: true });
               await existing.pc.setLocalDescription(offer);
               sendRoomBroadcast('rtc-signal', { to: remoteId, from: state.clientId, type: 'offer', sdp: existing.pc.localDescription });
-            }
+            } catch (e) {}
           }
-          return;
         }
+        return;
+      }
+      const entry = getOrCreateRtcPeer(remoteId);
+      const { pc } = entry;
+      try {
         if (payload.type === 'offer') {
+          if (pc.signalingState === 'have-local-offer') {
+            if (state.clientId < remoteId) return;
+            await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+          }
           await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
           for (const c of entry.pendingIce) {
             await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
@@ -1069,18 +1076,39 @@
       } catch (e) {}
     }
 
+    let rtcRetryTimer = null;
     function syncRtcWithPresence(realRemoteIds) {
       const activeSet = new Set(realRemoteIds);
-      // Remove departed peers
-      Array.from(rtcPeers.keys()).forEach(id => {
-        if (!activeSet.has(id)) closeRtcPeer(id);
-      });
-      // Deterministic polite offerer: smaller clientId sends the offer
+      Array.from(rtcPeers.keys()).forEach(id => { if (!activeSet.has(id)) closeRtcPeer(id); });
       realRemoteIds.forEach(remoteId => {
-        if (state.clientId < remoteId && !rtcPeers.has(remoteId)) {
-          initiateRtcOffer(remoteId);
+        if (!rtcPeers.has(remoteId)) {
+          if (state.clientId < remoteId) {
+            initiateRtcOffer(remoteId);
+          } else {
+            sendRoomBroadcast('rtc-signal', { to: remoteId, from: state.clientId, type: 'hello' });
+          }
         }
       });
+      updateRtcStatusBadge();
+      if (realRemoteIds.length > 0 && !rtcRetryTimer) {
+        rtcRetryTimer = setInterval(() => {
+          const room = getActiveRoom();
+          if (!room || state.screen !== 'room') {
+            clearInterval(rtcRetryTimer); rtcRetryTimer = null; return;
+          }
+          const others = room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef').map(m => m.id);
+          if (!others.length) { clearInterval(rtcRetryTimer); rtcRetryTimer = null; return; }
+          others.forEach(rid => {
+            const e = rtcPeers.get(rid);
+            if (!e) {
+              initiateRtcOffer(rid);
+            } else if (e.pc.connectionState !== 'connected' && e.pc.signalingState === 'stable') {
+              sendRoomBroadcast('rtc-signal', { to: rid, from: state.clientId, type: 'hello' });
+            }
+          });
+          updateRtcStatusBadge();
+        }, 3000);
+      }
     }
 
     function handleMusicSyncBroadcast(payload) {
@@ -2873,7 +2901,7 @@
                   <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
                     <span>${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'}</span>
                     <span>•</span>
-                    <span id="room-member-count">${room.members.length} موجودين</span><span id="rtc-status-badge" class="mr-1.5 text-[10px] font-bold text-white/55"></span>
+                    <span id="room-member-count">${room.members.length} موجودين</span><span id="rtc-status-badge" class="mr-1 text-[10px] font-bold whitespace-nowrap text-white/55"></span>
                   </div>
                 </div>
               </div>
