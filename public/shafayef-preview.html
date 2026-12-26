@@ -553,7 +553,10 @@
     }
 
     async function loadRoomsFromDb() {
-      if (!sb) return;
+      if (!sb) {
+        showToast('الاتصال بقاعدة البيانات (Supabase) مش متاح حالياً', 'error');
+        return;
+      }
       try {
         const { data, error } = await sb
           .from('rooms')
@@ -562,6 +565,7 @@
           .limit(50);
         if (error) {
           console.warn('loadRoomsFromDb error:', error.message);
+          showToast('خطأ في تحميل الغرف: ' + error.message, 'error');
           return;
         }
         const existingMap = new Map(state.rooms.map(r => [r.id, r]));
@@ -1301,7 +1305,7 @@
       }
     }
 
-    function createRoomSubmit() {
+    async function createRoomSubmit() {
       const name = (document.getElementById('new-room-name').value || '').trim();
       const desc = (document.getElementById('new-room-desc').value || '').trim();
       const password = (document.getElementById('new-room-pass').value || '').trim();
@@ -1338,14 +1342,25 @@
       };
       state.rooms.unshift(newRoom);
       if (sb) {
-        sb.from('rooms').upsert({
-          id: newRoom.id,
-          name: newRoom.name,
-          description: newRoom.desc,
-          type: newRoom.type,
-          password: newRoom.password,
-          host: newRoom.host
-        }).then(() => {});
+        try {
+          const { error: upErr } = await sb.from('rooms').upsert({
+            id: newRoom.id,
+            name: newRoom.name,
+            description: newRoom.desc,
+            type: newRoom.type,
+            password: newRoom.password,
+            host: newRoom.host
+          });
+          if (upErr) {
+            playSound('error');
+            showToast('الغرفة محفظتش على السيرفر: ' + upErr.message, 'error');
+            return;
+          }
+        } catch (e) {
+          playSound('error');
+          showToast('تعذر حفظ الغرفة — تأكد من النت وSupabase', 'error');
+          return;
+        }
       }
       closeCreateRoomModal();
       document.getElementById('new-room-name').value = '';
@@ -1508,8 +1523,7 @@
       const room = getActiveRoom();
       if (!room) return;
       playSound('pop');
-      const base = window.location.href.split('#')[0];
-      const url = `${base}#room=${room.id}`;
+      const url = `${window.location.origin}/shafayef-preview.html#room=${room.id}`;
       document.getElementById('invite-room-title').textContent = room.name;
       document.getElementById('invite-room-meta').textContent = `${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'} • ${room.members.length} موجودين`;
       document.getElementById('invite-link-text').textContent = url;
@@ -2657,7 +2671,16 @@
       const m = hash.match(/^#room=([A-Za-z0-9_-]+)$/);
       if (m) {
         if (state.screen === 'lobby') {
-          const exists = state.rooms.some(r => r.id === m[1]);
+          let exists = state.rooms.some(r => r.id === m[1]);
+          if (!exists && sb) {
+            try {
+              const { data: rRow } = await sb.from('rooms').select('*').eq('id', m[1]).maybeSingle();
+              if (rRow) {
+                state.rooms.unshift(normalizeRoomRow(rRow));
+                exists = true;
+              }
+            } catch (e) {}
+          }
           if (exists) attemptJoinRoom(m[1]);
           else showToast('الغرفة مش موجودة أو اتقفلت 😅', 'error');
         } else {
