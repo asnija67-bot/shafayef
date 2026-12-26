@@ -718,7 +718,12 @@
             list.push({ id: 'bot-shafayef', name: 'شفه', gender: 'female', avatar: '💋', host: false, micOpen: true, speaking: false, voiceMode: 'normal' });
           }
           room.members = list;
-          if (state.screen === 'room') renderRoomVoiceSection();
+          if (state.screen === 'room') {
+            renderRoomVoiceSection();
+            const mc = document.getElementById('room-member-count');
+            if (mc) mc.textContent = room.members.length + ' موجودين';
+            updateRtcStatusBadge();
+          }
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
@@ -2377,7 +2382,7 @@
                   <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
                     <span>${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'}</span>
                     <span>•</span>
-                    <span>${room.members.length} موجودين</span>
+                    <span id="room-member-count">${room.members.length} موجودين</span><span id="rtc-status-badge" class="mr-1.5 text-[10px] font-bold text-white/55"></span>
                   </div>
                 </div>
               </div>
@@ -2498,7 +2503,7 @@
       }
       if (!hasLocal && !hasLink && hasRemote) {
         bar.classList.remove('hidden');
-        bar.innerHTML = `<div class="flex items-center gap-2"><span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span><span class="text-xs font-extrabold text-cyan-200 truncate flex-1">${escapeHtml(state.music.remoteBanner)}</span></div>`;
+        bar.innerHTML = `<div class="flex items-center gap-2"><span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span><span class="text-xs font-extrabold text-cyan-200 truncate flex-1">${escapeHtml(state.music.remoteBanner)}</span><button onclick="clearMusicTrack(true)" class="w-7 h-7 rounded-full glass-soft hover:bg-rose-500/30 text-xs flex items-center justify-center shrink-0" title="إخفاء">✕</button></div>`;
         return;
       }
       bar.classList.remove('hidden');
