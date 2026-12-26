@@ -299,6 +299,7 @@
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
+  <script src="https://unpkg.com/@daily-co/daily-js" crossorigin="anonymous"></script>
 </head>
 <body class="relative selection:bg-pink-500/40 selection:text-white">
   <!-- Ambient Background -->
@@ -720,59 +721,44 @@
     }
 
     // =========================================================
-    // 1.5) REAL-TIME WEBRTC VOICE + SYNCED MUSIC (Supabase Broadcast)
+    // 1.5) REAL-TIME VOICE + LOCAL MUSIC (Daily.co SFU)
     // =========================================================
-    const RTC_ICE = {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:openrelay.metered.ca:80' },
-        {
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turns:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
-      ],
-      iceCandidatePoolSize: 4
-    };
-    const rtcPeers = new Map(); // remoteId -> { pc, pendingIce: [] }
+    let dailyCall = null;
+    let dailyRoomId = '';
+    let dailyState = 'idle'; // idle | joining | connected | error
+    let dailyJoining = false;
     let rtcDestNode = null;
     let rtcOutStream = null;
+    let localMusicStream = null;
+    let localMusicTrack = null;
+    let localMusicSourceNode = null;
+    let localMusicSourceEl = null;
+    let musicMixDest = null;
+    let musicMixMicGain = null;
+    let musicMixSongGain = null;
+    let isLocalMusicPlaying = false;
 
-    function updateRtcStatusBadge() {
+    function getSafeMasterVolume() {
+      const v = Number(state.masterVolume);
+      if (Number.isNaN(v)) return 0.85;
+      return Math.max(0, Math.min(1, v > 1 ? v / 100 : v));
+    }
+
+    function updateRtcStatusBadge(overrideState) {
       const el = document.getElementById('rtc-status-badge');
       if (!el) return;
-      if (rtcPeers.size === 0) {
-        const room = getActiveRoom();
-        const others = room ? room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef') : [];
-        if (others.length > 0) {
-          el.textContent = '• 🟡 ربط...';
-          el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-amber-300';
-        } else {
-          el.textContent = '';
-        }
-        return;
-      }
-      const states = [...rtcPeers.values()].map(e => e.pc.connectionState || e.pc.iceConnectionState || 'new');
-      if (states.includes('connected') || states.includes('completed')) {
+      const st = overrideState || dailyState;
+      if (st === 'connected') {
         el.textContent = '• 🟢 صوت';
         el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-emerald-300';
-      } else if (states.includes('failed')) {
+      } else if (st === 'joining') {
+        el.textContent = '• 🟡 ربط...';
+        el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-amber-300';
+      } else if (st === 'error') {
         el.textContent = '• 🔴 فشل';
         el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-rose-300';
       } else {
-        el.textContent = '• 🟡 ربط...';
-        el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-amber-300';
+        el.textContent = '';
       }
     }
 
@@ -794,12 +780,68 @@
       } catch (e) {}
     }
 
-    function getLocalBroadcastTrack() {
-      if (state.voiceMode === 'normal' && micStream) {
-        const t = micStream.getAudioTracks()[0];
-        if (t && t.readyState === 'live') return t;
+    function unlockRemoteAudio() {
+      const vol = getSafeMasterVolume();
+      document.querySelectorAll('#remote-audio-container audio').forEach(a => {
+        a.muted = false;
+        a.volume = vol;
+        a.play().catch(() => {});
+      });
+    }
+
+    function attachDailyAudioTrack(sessionId, track) {
+      if (!track || track.kind !== 'audio') return;
+      const box = getRtcAudioContainer();
+      const elId = 'daily-audio-' + sessionId;
+      let audio = document.getElementById(elId);
+      if (!audio) {
+        audio = document.createElement('audio');
+        audio.id = elId;
+        audio.dataset.peerId = sessionId;
+        audio.autoplay = true;
+        audio.playsInline = true;
+        box.appendChild(audio);
       }
-      if (rtcOutStream) {
+      audio.srcObject = new MediaStream([track]);
+      audio.volume = getSafeMasterVolume();
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          showToast('🔊 اضغط في أي مكان على الشاشة عشان تسمع الصوت!', 'info');
+          const resume = () => { unlockRemoteAudio(); document.removeEventListener('click', resume); };
+          document.addEventListener('click', resume, { once: true });
+        });
+      }
+    }
+
+    function removeDailyAudioTrack(sessionId) {
+      const el = document.getElementById('daily-audio-' + sessionId);
+      if (el) el.remove();
+      document.querySelectorAll(`[data-peer-id="${sessionId}"]`).forEach(x => x.remove());
+    }
+
+    function clearAllDailyAudio() {
+      document.querySelectorAll('#remote-audio-container audio').forEach(x => x.remove());
+    }
+
+    function loadDailySdkIfNeeded() {
+      if (window.DailyIframe) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://unpkg.com/@daily-co/daily-js';
+        sc.crossOrigin = 'anonymous';
+        sc.onload = () => resolve(!!window.DailyIframe);
+        sc.onerror = () => resolve(false);
+        document.head.appendChild(sc);
+      });
+    }
+
+    function getLocalBroadcastTrack() {
+      if (isLocalMusicPlaying && musicMixDest && musicMixDest.stream) {
+        const mt = musicMixDest.stream.getAudioTracks()[0];
+        if (mt && mt.readyState === 'live') return mt;
+      }
+      if (state.voiceMode !== 'normal' && rtcOutStream) {
         const t = rtcOutStream.getAudioTracks()[0];
         if (t && t.readyState === 'live') return t;
       }
@@ -810,78 +852,75 @@
       return null;
     }
 
-    function unlockRemoteAudio() {
-      document.querySelectorAll('#remote-audio-container audio').forEach(a => {
-        a.muted = false;
-        a.volume = Math.max(0, Math.min(1, (state.masterVolume || 80) / 100));
-        a.play().catch(() => {});
-      });
-    }
-
-    function updateAllRtcSenders() {
-      const track = getLocalBroadcastTrack();
-      const stream = (state.voiceMode === 'normal' && micStream) ? micStream : (rtcOutStream || micStream);
-      rtcPeers.forEach((entry, remoteId) => {
-        const { pc } = entry;
-        const sender = pc.getSenders().find(sd => sd !== entry.musicSender && ((sd.track && sd.track.kind === 'audio') || sd === entry.micSender));
-        if (sender) {
-          sender.replaceTrack(track).catch(() => {});
-          entry.micSender = sender;
-        } else if (track && stream) {
-          try {
-            entry.micSender = pc.addTrack(track, stream);
-            if (pc.signalingState === 'stable') {
-              pc.createOffer({ offerToReceiveAudio: true })
-                .then(offer => pc.setLocalDescription(offer))
-                .then(() => {
-                  sendRoomBroadcast('rtc-signal', {
-                    to: remoteId,
-                    from: state.clientId,
-                    type: 'offer',
-                    sdp: pc.localDescription
-                  });
-                }).catch(() => {});
-            }
-          } catch (e) {}
-        }
-      });
-    }
-
-    let localMusicStream = null;
-    let localMusicTrack = null;
-
-    function attachLocalMusicTrackToPeer(remoteId, entry) {
-      if (!localMusicTrack || localMusicTrack.readyState !== 'live') return;
-      if (entry.musicSender) {
-        entry.musicSender.replaceTrack(localMusicTrack).catch(() => {});
-        return;
-      }
+    async function updateAllRtcSenders() {
+      if (!dailyCall) return;
       try {
-        entry.musicSender = entry.pc.addTrack(localMusicTrack, localMusicStream);
-        if (entry.pc.signalingState === 'stable') {
-          entry.pc.createOffer({ offerToReceiveAudio: true })
-            .then(offer => entry.pc.setLocalDescription(offer))
-            .then(() => {
-              sendRoomBroadcast('rtc-signal', {
-                to: remoteId,
-                from: state.clientId,
-                type: 'offer',
-                sdp: entry.pc.localDescription
-              });
-            }).catch(() => {});
+        if (isLocalMusicPlaying && musicMixDest) {
+          if (musicMixMicGain) musicMixMicGain.gain.value = state.micOpen ? 1 : 0;
+          const mt = musicMixDest.stream.getAudioTracks()[0];
+          if (mt && mt.readyState === 'live') {
+            await dailyCall.setInputDevicesAsync({ audioSource: mt }).catch(() => {});
+            await dailyCall.setLocalAudio(true).catch(() => {});
+            return;
+          }
         }
+        if (state.micOpen && state.voiceMode !== 'normal' && rtcOutStream) {
+          const ft = rtcOutStream.getAudioTracks()[0];
+          if (ft && ft.readyState === 'live') {
+            await dailyCall.setInputDevicesAsync({ audioSource: ft }).catch(() => {});
+            await dailyCall.setLocalAudio(true).catch(() => {});
+            return;
+          }
+        }
+        await dailyCall.setInputDevicesAsync({ audioSource: true }).catch(() => {});
+        await dailyCall.setLocalAudio(!!state.micOpen).catch(() => {});
       } catch (e) {}
     }
 
-    function detachLocalMusicFromPeers() {
-      rtcPeers.forEach((entry) => {
-        if (entry.musicSender) {
-          try { entry.pc.removeTrack(entry.musicSender); } catch (e) {}
-          entry.musicSender = null;
+    async function ensureMusicMixAndPlay() {
+      const el = document.getElementById('room-local-audio');
+      if (!el) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
+      }
+      if (!musicMixDest) {
+        musicMixDest = ctx.createMediaStreamDestination();
+        musicMixSongGain = ctx.createGain();
+        musicMixSongGain.gain.value = 0.85;
+        musicMixSongGain.connect(musicMixDest);
+        musicMixSongGain.connect(ctx.destination);
+        musicMixMicGain = ctx.createGain();
+        musicMixMicGain.gain.value = state.micOpen ? 1 : 0;
+        musicMixMicGain.connect(musicMixDest);
+      }
+      if (localMusicSourceEl !== el) {
+        try {
+          if (localMusicSourceNode) localMusicSourceNode.disconnect();
+        } catch (e) {}
+        try {
+          localMusicSourceNode = ctx.createMediaElementSource(el);
+          localMusicSourceNode.connect(musicMixSongGain);
+          localMusicSourceEl = el;
+        } catch (e) {
+          // Element may already be connected; ignore cleanly
         }
-      });
+      }
+      if (micSource && musicMixMicGain) {
+        try { micSource.connect(musicMixMicGain); } catch (e) {}
+      }
+      isLocalMusicPlaying = true;
+      localMusicStream = musicMixDest.stream;
+      localMusicTrack = musicMixDest.stream.getAudioTracks()[0] || null;
+      await updateAllRtcSenders();
+    }
+
+    function detachLocalMusicFromPeers() {
+      isLocalMusicPlaying = false;
       localMusicTrack = null;
       localMusicStream = null;
+      updateAllRtcSenders();
     }
 
     function bindLocalMusicStreamHandlers() {
@@ -890,15 +929,7 @@
       el.dataset.rtcBound = '1';
 
       el.addEventListener('play', () => {
-        try {
-          const cap = el.captureStream ? el.captureStream() : (el.mozCaptureStream ? el.mozCaptureStream() : null);
-          if (cap && cap.getAudioTracks().length) {
-            localMusicStream = cap;
-            localMusicTrack = cap.getAudioTracks()[0];
-            localMusicTrack.enabled = true;
-            rtcPeers.forEach((entry, remoteId) => attachLocalMusicTrackToPeer(remoteId, entry));
-          }
-        } catch (e) {}
+        ensureMusicMixAndPlay().catch(() => {});
         sendRoomBroadcast('music-sync', {
           from: state.clientId,
           action: 'local-play',
@@ -908,7 +939,8 @@
       });
 
       el.addEventListener('pause', () => {
-        if (localMusicTrack) localMusicTrack.enabled = false;
+        isLocalMusicPlaying = false;
+        updateAllRtcSenders();
         sendRoomBroadcast('music-sync', {
           from: state.clientId,
           action: 'local-pause',
@@ -917,198 +949,10 @@
       });
 
       el.addEventListener('ended', () => {
-        if (localMusicTrack) localMusicTrack.enabled = false;
+        isLocalMusicPlaying = false;
+        updateAllRtcSenders();
         sendRoomBroadcast('music-sync', { from: state.clientId, action: 'stop' });
       });
-    }
-
-    function createRemoteAudioEl(remoteId, stream, trackId) {
-      const box = getRtcAudioContainer();
-      const elId = 'rtc-audio-' + remoteId + (trackId ? '-' + trackId : '');
-      let audio = document.getElementById(elId);
-      if (!audio) {
-        audio = document.createElement('audio');
-        audio.id = elId;
-        audio.dataset.peerId = remoteId;
-        audio.autoplay = true;
-        audio.playsInline = true;
-        box.appendChild(audio);
-      }
-      audio.srcObject = stream;
-      audio.volume = Math.max(0, Math.min(1, (state.masterVolume || 80) / 100));
-      const playPromise = audio.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          showToast('🔊 اضغط في أي مكان على الشاشة عشان تسمع الصوت!', 'info');
-          const resume = () => { unlockRemoteAudio(); document.removeEventListener('click', resume); };
-          document.addEventListener('click', resume, { once: true });
-        });
-      }
-    }
-
-    function closeRtcPeer(remoteId) {
-      const entry = rtcPeers.get(remoteId);
-      if (entry) {
-        try { entry.pc.close(); } catch (e) {}
-        rtcPeers.delete(remoteId);
-      }
-      document.querySelectorAll(`[data-peer-id="${remoteId}"]`).forEach(el => el.remove());
-      const audio = document.getElementById('rtc-audio-' + remoteId);
-      if (audio) audio.remove();
-    }
-
-    function closeAllRtcPeers() {
-      if (rtcRetryTimer) { clearInterval(rtcRetryTimer); rtcRetryTimer = null; }
-      Array.from(rtcPeers.keys()).forEach(id => closeRtcPeer(id));
-    }
-
-    function getOrCreateRtcPeer(remoteId) {
-      if (rtcPeers.has(remoteId)) return rtcPeers.get(remoteId);
-      const pc = new RTCPeerConnection(RTC_ICE);
-      const entry = { pc, pendingIce: [] };
-      rtcPeers.set(remoteId, entry);
-
-      // Always add a recvonly transceiver fallback so we can hear peers even before opening our mic
-      const localTrack = getLocalBroadcastTrack();
-      if (localTrack) {
-        try { pc.addTrack(localTrack, rtcOutStream || micStream); } catch (e) {}
-      } else {
-        try { pc.addTransceiver('audio', { direction: 'sendrecv' }); } catch (e) {}
-      }
-
-      pc.onicecandidate = (ev) => {
-        if (ev.candidate) {
-          sendRoomBroadcast('rtc-signal', {
-            to: remoteId,
-            from: state.clientId,
-            type: 'ice',
-            candidate: ev.candidate
-          });
-        }
-      };
-
-      pc.ontrack = (ev) => {
-        const stream = new MediaStream([ev.track]);
-        createRemoteAudioEl(remoteId, stream, ev.track.id);
-      };
-
-      pc.onconnectionstatechange = () => {
-        updateRtcStatusBadge();
-        if (pc.connectionState === 'failed') {
-          showToast('🔴 تعذر ربط الصوت بسبب الشبكة — جرب نفس الـ Wi-Fi أو اقفل وافتح الغرفة', 'error');
-        }
-        if (pc.connectionState === 'closed') closeRtcPeer(remoteId);
-      };
-      pc.oniceconnectionstatechange = () => { updateRtcStatusBadge(); };
-
-      return entry;
-    }
-
-    async function handleRtcSignal(payload) {
-      if (!payload || payload.to !== state.clientId || !payload.from) return;
-      const remoteId = payload.from;
-      if (payload.type === 'hello') {
-        if (!rtcPeers.has(remoteId)) {
-          await initiateRtcOffer(remoteId);
-        } else {
-          const existing = rtcPeers.get(remoteId);
-          if (existing && existing.pc.signalingState === 'stable' && existing.pc.connectionState !== 'connected') {
-            try {
-              const offer = await existing.pc.createOffer({ offerToReceiveAudio: true });
-              await existing.pc.setLocalDescription(offer);
-              sendRoomBroadcast('rtc-signal', { to: remoteId, from: state.clientId, type: 'offer', sdp: existing.pc.localDescription });
-            } catch (e) {}
-          }
-        }
-        return;
-      }
-      const entry = getOrCreateRtcPeer(remoteId);
-      const { pc } = entry;
-      try {
-        if (payload.type === 'offer') {
-          if (pc.signalingState === 'have-local-offer') {
-            if (state.clientId < remoteId) return;
-            await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
-          }
-          await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-          for (const c of entry.pendingIce) {
-            await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-          }
-          entry.pendingIce = [];
-          const answer = await pc.createAnswer();
-          await pc.setLocalDescription(answer);
-          sendRoomBroadcast('rtc-signal', {
-            to: remoteId,
-            from: state.clientId,
-            type: 'answer',
-            sdp: pc.localDescription
-          });
-        } else if (payload.type === 'answer') {
-          if (pc.signalingState === 'have-local-offer') {
-            await pc.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-            for (const c of entry.pendingIce) {
-              await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
-            }
-            entry.pendingIce = [];
-          }
-        } else if (payload.type === 'ice' && payload.candidate) {
-          if (pc.remoteDescription && pc.remoteDescription.type) {
-            await pc.addIceCandidate(new RTCIceCandidate(payload.candidate)).catch(() => {});
-          } else {
-            entry.pendingIce.push(payload.candidate);
-          }
-        }
-      } catch (e) {}
-    }
-
-    async function initiateRtcOffer(remoteId) {
-      if (rtcPeers.has(remoteId)) return;
-      const entry = getOrCreateRtcPeer(remoteId);
-      try {
-        const offer = await entry.pc.createOffer({ offerToReceiveAudio: true });
-        await entry.pc.setLocalDescription(offer);
-        sendRoomBroadcast('rtc-signal', {
-          to: remoteId,
-          from: state.clientId,
-          type: 'offer',
-          sdp: entry.pc.localDescription
-        });
-      } catch (e) {}
-    }
-
-    let rtcRetryTimer = null;
-    function syncRtcWithPresence(realRemoteIds) {
-      const activeSet = new Set(realRemoteIds);
-      Array.from(rtcPeers.keys()).forEach(id => { if (!activeSet.has(id)) closeRtcPeer(id); });
-      realRemoteIds.forEach(remoteId => {
-        if (!rtcPeers.has(remoteId)) {
-          if (state.clientId < remoteId) {
-            initiateRtcOffer(remoteId);
-          } else {
-            sendRoomBroadcast('rtc-signal', { to: remoteId, from: state.clientId, type: 'hello' });
-          }
-        }
-      });
-      updateRtcStatusBadge();
-      if (realRemoteIds.length > 0 && !rtcRetryTimer) {
-        rtcRetryTimer = setInterval(() => {
-          const room = getActiveRoom();
-          if (!room || state.screen !== 'room') {
-            clearInterval(rtcRetryTimer); rtcRetryTimer = null; return;
-          }
-          const others = room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef').map(m => m.id);
-          if (!others.length) { clearInterval(rtcRetryTimer); rtcRetryTimer = null; return; }
-          others.forEach(rid => {
-            const e = rtcPeers.get(rid);
-            if (!e) {
-              initiateRtcOffer(rid);
-            } else if (e.pc.connectionState !== 'connected' && e.pc.signalingState === 'stable') {
-              sendRoomBroadcast('rtc-signal', { to: rid, from: state.clientId, type: 'hello' });
-            }
-          });
-          updateRtcStatusBadge();
-        }, 3000);
-      }
     }
 
     function handleMusicSyncBroadcast(payload) {
@@ -1124,6 +968,7 @@
         if (state.screen === 'room') renderMusicMiniBar();
         showToast(`🎵 ${payload.senderName || 'صاحبك'} شغّل أغنية للغرفة!`, 'info');
       } else if (payload.action === 'local-play') {
+        state.dismissedRemoteBanner = '';
         state.music.remoteBanner = `🎶 ${payload.senderName || 'صاحبك'} بيشغّل: ${payload.title || 'أغنية'}`;
         if (state.screen === 'room') renderMusicMiniBar();
         showToast(state.music.remoteBanner, 'info');
@@ -1136,8 +981,111 @@
       }
     }
 
+    async function joinDailyRoom(roomId) {
+      if (!roomId || dailyJoining) return;
+      if (dailyCall && dailyRoomId === roomId && dailyState === 'connected') return;
+      dailyJoining = true;
+      dailyState = 'joining';
+      updateRtcStatusBadge('joining');
+
+      try {
+        await leaveDailyRoom(true);
+        dailyRoomId = roomId;
+        const sdkOk = await loadDailySdkIfNeeded();
+        if (!sdkOk || !window.DailyIframe) {
+          throw new Error('تعذر تحميل مكتبة الصوت (Daily)');
+        }
+
+        const res = await fetch('/api/voice-room', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ roomId })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.url) {
+          throw new Error(data.error || 'تعذر إنشاء غرفة الصوت على السيرفر');
+        }
+
+        dailyCall = window.DailyIframe.createCallObject({
+          audioSource: true,
+          videoSource: false
+        });
+
+        dailyCall.on('joined-meeting', () => {
+          dailyState = 'connected';
+          updateRtcStatusBadge('connected');
+          try {
+            const parts = dailyCall.participants() || {};
+            Object.values(parts).forEach(part => {
+              if (!part.local && part.tracks && part.tracks.audio && part.tracks.audio.persistentTrack) {
+                attachDailyAudioTrack(part.session_id, part.tracks.audio.persistentTrack);
+              }
+            });
+          } catch (e) {}
+          updateAllRtcSenders();
+        });
+
+        dailyCall.on('track-started', (ev) => {
+          if (ev && ev.participant && !ev.participant.local && ev.track && ev.track.kind === 'audio') {
+            attachDailyAudioTrack(ev.participant.session_id, ev.track);
+          }
+        });
+
+        dailyCall.on('track-stopped', (ev) => {
+          if (ev && ev.participant && !ev.participant.local && ev.track && ev.track.kind === 'audio') {
+            removeDailyAudioTrack(ev.participant.session_id);
+          }
+        });
+
+        dailyCall.on('participant-left', (ev) => {
+          if (ev && ev.participant) {
+            removeDailyAudioTrack(ev.participant.session_id);
+          }
+        });
+
+        dailyCall.on('error', (ev) => {
+          dailyState = 'error';
+          updateRtcStatusBadge('error');
+          const msg = (ev && (ev.errorMsg || ev.error)) || 'حصل خطأ في اتصال الصوت';
+          showToast('🔴 ' + msg, 'error');
+        });
+
+        dailyCall.on('left-meeting', () => {
+          clearAllDailyAudio();
+        });
+
+        await dailyCall.join({
+          url: data.url,
+          startAudioOff: !state.micOpen,
+          startVideoOff: true,
+          userName: (state.user && state.user.name) || 'ضيف'
+        });
+      } catch (e) {
+        dailyState = 'error';
+        updateRtcStatusBadge('error');
+        showToast('🔴 ' + (e && e.message ? e.message : 'فشل ربط الصوت'), 'error');
+      } finally {
+        dailyJoining = false;
+      }
+    }
+
+    async function leaveDailyRoom(silent) {
+      clearAllDailyAudio();
+      if (dailyCall) {
+        const old = dailyCall;
+        dailyCall = null;
+        try { await old.leave(); } catch (e) {}
+        try { old.destroy(); } catch (e) {}
+      }
+      dailyRoomId = '';
+      if (!silent) {
+        dailyState = 'idle';
+        updateRtcStatusBadge('idle');
+      }
+    }
+
     function leaveActiveRoomChannel() {
-      closeAllRtcPeers();
+      leaveDailyRoom(false);
       if (activeRoomChannel && sb) {
         try { sb.removeChannel(activeRoomChannel); } catch (e) {}
       }
@@ -1148,6 +1096,7 @@
       if (!sb) return;
       if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
       leaveActiveRoomChannel();
+      joinDailyRoom(roomId);
       activeRoomChannel = sb
         .channel('room-' + roomId, { config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } } })
         .on('presence', { event: 'sync' }, () => {
@@ -1184,7 +1133,6 @@
           const remoteRealIds = list
             .filter(m => m.id !== 'me' && m.id !== 'bot-shafayef')
             .map(m => m.id);
-          syncRtcWithPresence(remoteRealIds);
           // Sync live YouTube/Spotify/local music banner from presence state
           const remoteWithMusic = list.find(m => m.id !== 'me' && m.id !== 'bot-shafayef' && m.activeMusic);
           if (remoteWithMusic && !(state.music.mode === 'link' && state.music.embedUrl && state.music.playedBy === state.user.name) && !(state.music.mode === 'local' && state.music.localUrl)) {
@@ -1205,7 +1153,6 @@
             }
           }
         })
-        .on('broadcast', { event: 'rtc-signal' }, ({ payload }) => handleRtcSignal(payload))
         .on('broadcast', { event: 'music-sync' }, ({ payload }) => handleMusicSyncBroadcast(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
@@ -1377,6 +1324,7 @@
           fxOut.connect(rtcDestNode);
           rtcOutStream = rtcDestNode.stream;
         } catch (e) { rtcOutStream = null; }
+        if (micSource && musicMixMicGain) { try { micSource.connect(musicMixMicGain); } catch (e) {} }
         updateAllRtcSenders();
         monitorMicLevel();
         return true;
@@ -1472,6 +1420,7 @@
       if (lbl) lbl.textContent = val + '%';
       const audio = document.getElementById('room-local-audio');
       if (audio) audio.volume = state.masterVolume;
+      document.querySelectorAll('#remote-audio-container audio').forEach(a => { a.volume = getSafeMasterVolume(); });
     }
 
     function toggleSfx(checked) {
@@ -1993,10 +1942,13 @@
           // Gentle visual speaking simulation when no real mic permission
           me.speaking = true;
         }
+        unlockRemoteAudio();
+        updateAllRtcSenders();
         showToast('الميك اتفتح! اتكلم مع الغرفة 🎙️', 'success');
       } else {
         me.speaking = false;
         if (!state.micTesting) stopMicrophone();
+        updateAllRtcSenders();
         showToast('قفلت الميك 🔇', 'info');
       }
       renderRoomVoiceSection();
