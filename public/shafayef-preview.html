@@ -584,14 +584,35 @@
       }
     }
 
+    let lobbyPresenceMap = {};
+
+    async function syncLobbyPresence(roomIdOrNull) {
+      if (!lobbyRoomsChannel) return;
+      try { await lobbyRoomsChannel.track({ clientId: state.clientId, roomId: roomIdOrNull || '' }); } catch (e) {}
+    }
+
     function subscribeLobbyRooms() {
       if (!sb || lobbyRoomsChannel) return;
       lobbyRoomsChannel = sb
-        .channel('lobby-rooms')
+        .channel('lobby-rooms', { config: { presence: { key: state.clientId } } })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms' }, () => {
           loadRoomsFromDb();
         })
-        .subscribe();
+        .on('presence', { event: 'sync' }, () => {
+          const ps = lobbyRoomsChannel.presenceState();
+          const counts = {};
+          Object.values(ps).forEach(arr => {
+            if (Array.isArray(arr) && arr[0] && arr[0].roomId) {
+              const rid = arr[0].roomId;
+              counts[rid] = (counts[rid] || 0) + 1;
+            }
+          });
+          lobbyPresenceMap = counts;
+          if (state.screen === 'lobby') render();
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED') await syncLobbyPresence(state.activeRoomId || '');
+        });
     }
 
     function formatArabicTime(iso) {
@@ -696,6 +717,7 @@
 
     function subscribeActiveRoom(roomId) {
       if (!sb) return;
+      if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
       leaveActiveRoomChannel();
       activeRoomChannel = sb
         .channel('room-' + roomId, { config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } } })
@@ -1643,6 +1665,8 @@
       }
       playSound('success');
       state.music.mode = 'link';
+      state.dismissedMusicUrl = '';
+      state.dismissedRemoteBanner = '';
       state.music.embedUrl = embed;
       state.music.embedType = type;
       state.music.title = `تشغيل من ${type}`;
@@ -2358,7 +2382,7 @@
                         <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-600/80 to-pink-500/80 border-2 border-[#120d26] flex items-center justify-center text-sm" title="${escapeHtml(m.name)}">${m.avatar}</div>
                       `).join('')}
                     </div>
-                    <span class="text-xs font-bold text-white/70">${r.members.length} موجودين • 👑 ${escapeHtml(r.host)}</span>
+                    <span class="text-xs font-bold text-white/70">${(lobbyPresenceMap[r.id] || r.members.length || 0)} موجودين • 👑 ${escapeHtml(r.host)}</span>
                   </div>
                   <button onclick="attemptJoinRoom('${r.id}')" class="w-full py-2.5 rounded-2xl text-sm font-black bg-white/10 hover:bg-gradient-to-l hover:from-pink-500 hover:to-cyan-500 border border-white/15 text-white transition">
                     ادخل الغرفة ${r.type==='private' ? '🔑' : '🎧'}
