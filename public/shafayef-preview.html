@@ -677,7 +677,12 @@
           host: room.host === state.user.name,
           micOpen: state.micOpen,
           speaking: false,
-          voiceMode: state.voiceMode
+          voiceMode: state.voiceMode,
+          activeMusic: (state.music.mode === 'link' && state.music.embedUrl)
+            ? { mode: 'link', embedUrl: state.music.embedUrl, embedType: state.music.embedType, title: state.music.title, playedBy: state.music.playedBy || state.user.name }
+            : ((state.music.mode === 'local' && state.music.localUrl)
+              ? { mode: 'local', title: state.music.title, playedBy: state.user.name }
+              : null)
         });
       } catch (e) {}
     }
@@ -693,7 +698,7 @@
       if (!sb) return;
       leaveActiveRoomChannel();
       activeRoomChannel = sb
-        .channel('room-' + roomId, { config: { presence: { key: state.clientId } } })
+        .channel('room-' + roomId, { config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } } })
         .on('presence', { event: 'sync' }, () => {
           const room = getActiveRoom();
           if (!room) return;
@@ -710,7 +715,8 @@
                 host: p.host,
                 micOpen: !!p.micOpen,
                 speaking: !!p.speaking,
-                voiceMode: p.voiceMode || 'normal'
+                voiceMode: p.voiceMode || 'normal',
+                activeMusic: p.activeMusic || null
               });
             }
           });
@@ -1510,6 +1516,7 @@
         showToast('قفلت الميك 🔇', 'info');
       }
       renderRoomVoiceSection();
+      syncMyPresence();
     }
 
     function toggleRoomPopover(name) {
@@ -2521,7 +2528,7 @@
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-                <span class="text-xs font-extrabold text-cyan-200 truncate">🎶 شغّال من ${escapeHtml(state.music.embedType)}</span>
+                <span class="text-xs font-extrabold text-cyan-200 truncate">🎶 ${escapeHtml(state.music.playedBy || state.user.name || 'عضو')} مشغّل ${escapeHtml(state.music.embedType)}</span>
               </div>
               <button onclick="clearMusicTrack()" class="px-2 py-0.5 rounded-full glass-soft hover:bg-rose-500/30 text-[10px] font-bold text-rose-200 shrink-0">إغلاق ✕</button>
             </div>
