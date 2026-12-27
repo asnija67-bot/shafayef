@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'xmas2027_v2';
+      window.__SHAFAYEF_APP_VERSION = 'v13_images_timers_1';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3360,23 +3360,23 @@
 
               <!-- Unified Bottom Toolbar (Mic + Voice Changer + Music + Game + Chat Input) -->
               <div class="shrink-0 p-2.5 sm:p-3 border-t border-white/10 bg-black/35">
-                <div class="flex items-center gap-1.5 sm:gap-2">
+                <div class="flex items-center gap-1 sm:gap-2">
                   <div id="room-mic-btn-slot" class="shrink-0"></div>
-                  <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="w-10 h-10 rounded-2xl glass-soft hover:bg-purple-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 transition">
+                  <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl glass-soft hover:bg-purple-500/25 border border-white/15 flex items-center justify-center text-base sm:text-lg shrink-0 transition">
                     🎭
                   </button>
-                  <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="w-10 h-10 rounded-2xl glass-soft hover:bg-pink-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 transition">
+                  <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl glass-soft hover:bg-pink-500/25 border border-white/15 flex items-center justify-center text-base sm:text-lg shrink-0 transition">
                     🎵
                   </button>
-                  <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-lg shrink-0 transition">
+                  <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-base sm:text-lg shrink-0 transition">
                     🎯
                   </button>
-                  <label title="إرسال صورة" class="w-10 h-10 rounded-2xl glass-soft hover:bg-cyan-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 cursor-pointer transition">
+                  <label title="إرسال صورة" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 flex items-center justify-center text-base sm:text-lg shrink-0 cursor-pointer transition">
                     📷
                     <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(this)" />
                   </label>
-                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو قول شفه... 🎄" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-                  <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
+                  <input id="chat-input" type="text" placeholder="اكتب رسالتك..." class="flex-1 min-w-0 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                  <button onclick="sendChatMessage()" class="btn-neon w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-sm sm:text-base shrink-0" title="إرسال">
                     ➤
                   </button>
                 </div>
@@ -3745,7 +3745,7 @@
           try { localStorage.removeItem('shafayef_user'); } catch (e) {}
           try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
           try { localStorage.setItem('shafayef_theme_v', data.v); } catch (e) {}
-          window.location.href = window.location.origin + '/shafayef-preview.html';
+          window.location.href = window.location.origin + '/shafayef-preview.html?v=' + encodeURIComponent(data.v);
         }
       } catch (e) {}
     }
