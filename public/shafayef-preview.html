@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v13_images_timers_2';
+      window.__SHAFAYEF_APP_VERSION = 'v14_images_fix';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3653,7 +3653,7 @@
               </div>
               <div class="px-3.5 py-2 rounded-2xl border text-xs sm:text-sm leading-relaxed ${bubbleClass}">
                 ${m.replyTo ? `<div class="mb-1.5 px-2.5 py-1 rounded-xl bg-black/25 border-r-2 border-cyan-400 text-[11px] text-white/75"><span class="font-extrabold text-cyan-300">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}</div>` : ''}
-                ${m.imageData ? `<a href="${m.imageData}" target="_blank" rel="noopener"><img src="${m.imageData}" alt="صورة" class="max-w-[220px] sm:max-w-[260px] max-h-64 rounded-xl border border-white/15 mb-1.5 object-cover" /></a>` : ''}${m.text ? `<div class="whitespace-pre-line">${escapeHtml(m.text).trim()}</div>` : ''}
+                ${m.imageData ? `<img src="${m.imageData}" alt="صورة" onclick="openImageLightbox('${m.id}')" class="cursor-pointer max-w-[220px] sm:max-w-[260px] max-h-64 rounded-xl border border-white/15 mb-1.5 object-cover hover:opacity-95 transition" />` : ''}${m.text ? `<div class="whitespace-pre-line">${escapeHtml(m.text).trim()}</div>` : ''}
                 ${aiActions}
               </div>
               <div class="flex items-center gap-1 flex-wrap mt-1 px-1">
@@ -3865,25 +3865,72 @@
       if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
     }
 
-    function handleChatImageUpload(inputEl) {
-      const file = inputEl && inputEl.files && inputEl.files[0];
-      if (!file) return;
-      inputEl.value = '';
+    function openImageLightbox(msgId) {
       const room = getActiveRoom();
       if (!room) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          const maxW = 720;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const cw = Math.round(img.width * scale);
-          const ch = Math.round(img.height * scale);
+      const msg = room.messages.find(m => m.id === msgId);
+      if (!msg || !msg.imageData) return;
+      let ov = document.getElementById('img-lightbox-ov');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'img-lightbox-ov';
+      ov.className = 'fixed inset-0 z-[9999] bg-black/90 flex items-center justify-center p-4';
+      ov.onclick = () => ov.remove();
+      ov.innerHTML = `<img src="${msg.imageData}" class="max-w-full max-h-[90vh] rounded-2xl border border-white/20 shadow-2xl object-contain" />
+        <button onclick="document.getElementById('img-lightbox-ov')?.remove()" class="absolute top-4 left-4 w-10 h-10 rounded-full bg-white/15 text-white text-xl font-black flex items-center justify-center">✕</button>`;
+      document.body.appendChild(ov);
+    }
+
+    function handleChatImageUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) {
+        showToast('⚠️ لم يتم اختيار صورة', 'error');
+        return;
+      }
+      const room = getActiveRoom();
+      if (!room) {
+        try { inputEl.value = ''; } catch (e) {}
+        return;
+      }
+
+      showToast('📤 جاري إرسال الصورة...', 'info');
+      let objectUrl = '';
+      let cleaned = false;
+      const cleanupInput = () => {
+        if (cleaned) return;
+        cleaned = true;
+        try { inputEl.value = ''; } catch (e) {}
+        if (objectUrl) {
+          try { URL.revokeObjectURL(objectUrl); } catch (e) {}
+        }
+      };
+
+      try {
+        objectUrl = URL.createObjectURL(file);
+      } catch (e) {
+        objectUrl = '';
+      }
+
+      const processImage = async (img) => {
+        try {
+          const maxW = 520;
+          const nw = img.naturalWidth || img.width || 520;
+          const nh = img.naturalHeight || img.height || 520;
+          const scale = nw > maxW ? (maxW / nw) : 1;
+          const cw = Math.max(1, Math.round(nw * scale));
+          const ch = Math.max(1, Math.round(nh * scale));
           const canvas = document.createElement('canvas');
-          canvas.width = cw; canvas.height = ch;
-          canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          canvas.width = cw;
+          canvas.height = ch;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
           const b64 = dataUrl.split(',')[1] || '';
+
+          if (!b64 || dataUrl.length < 50) {
+            showToast('⚠️ تعذر ضغط الصورة — جرب صورة تانية', 'error');
+            return;
+          }
 
           const msgObj = {
             id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -3899,6 +3946,14 @@
             type: 'image'
           };
           room.messages.push(msgObj);
+          const wasReplyingToShafah = !!(msgObj.replyTo && msgObj.replyTo.senderName && msgObj.replyTo.senderName.trim() === 'شفه');
+          const myActiveDare = state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName);
+          state.replyingTo = null;
+          renderRoomChatMessages();
+          renderReplyPreview();
+          scrollChatBottom();
+
+          // Broadcast to other users in the room
           sendRoomBroadcast('image-msg', {
             from: state.clientId,
             id: msgObj.id,
@@ -3908,12 +3963,6 @@
             text: '',
             replyTo: msgObj.replyTo
           });
-          const wasReplyingToShafah = !!(msgObj.replyTo && msgObj.replyTo.senderName && msgObj.replyTo.senderName.trim() === 'شفه');
-          const myActiveDare = state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName);
-          state.replyingTo = null;
-          renderRoomChatMessages();
-          renderReplyPreview();
-          scrollChatBottom();
 
           if (wasReplyingToShafah || myActiveDare) {
             stopGameTimer();
@@ -3951,10 +4000,39 @@
               showToast('⚠️ ' + ((err && err.message) || 'تعذر فحص الصورة'), 'error');
             }
           }
-        };
-        img.src = reader.result;
+        } catch (err) {
+          showToast('⚠️ خطأ في إرسال الصورة: ' + ((err && err.message) || ''), 'error');
+        } finally {
+          cleanupInput();
+        }
       };
-      reader.readAsDataURL(file);
+
+      const img = new Image();
+      img.onload = () => processImage(img);
+      img.onerror = () => {
+        // Fallback to FileReader if ObjectURL fails
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img2 = new Image();
+          img2.onload = () => processImage(img2);
+          img2.onerror = () => {
+            showToast('⚠️ الموبايل منع قراءة الصورة — جرب صورة تانية', 'error');
+            cleanupInput();
+          };
+          img2.src = reader.result;
+        };
+        reader.onerror = () => {
+          showToast('⚠️ فشل قراءة ملف الصورة', 'error');
+          cleanupInput();
+        };
+        reader.readAsDataURL(file);
+      };
+
+      if (objectUrl) {
+        img.src = objectUrl;
+      } else {
+        img.onerror();
+      }
     }
 
   </script>
