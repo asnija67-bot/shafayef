@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v18_unlock_round';
+      window.__SHAFAYEF_APP_VERSION = 'v19_music_broadcast_fix';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -935,6 +935,7 @@
       audio.playsInline = true;
       audio.volume = getSafeMasterVolume();
       box.appendChild(audio);
+      audio.muted = false;
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
@@ -1044,26 +1045,42 @@
       const track = musicMixDest.stream.getAudioTracks()[0];
       if (!track || track.readyState !== 'live') return;
       try {
-        if (lkMusicPub && lkMusicPub.track) {
-          return; // already published
+        // Check if existing pub is still genuinely live and matching this track
+        if (lkMusicPub && lkMusicPub.track && lkMusicPub.track.mediaStreamTrack === track && lkMusicPub.track.mediaStreamTrack.readyState === 'live') {
+          try { if (lkMusicPub.isMuted) await lkMusicPub.unmute(); } catch (e) {}
+          return;
         }
+        await unpublishLocalMusicTrack();
+        const src = (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source && window.LivekitClient.Track.Source.ScreenShareAudio)
+          ? window.LivekitClient.Track.Source.ScreenShareAudio
+          : window.LivekitClient.Track.Source.Unknown;
         lkMusicPub = await lkRoom.localParticipant.publishTrack(track, {
           name: 'room-music',
-          source: window.LivekitClient.Track.Source.Unknown,
+          source: src,
           dtx: false,
           red: true
         });
-      } catch (e) {}
+        showToast('🎶 الكل في الغرفة بيسمع الأغنية دلوقتي!', 'success');
+      } catch (e) {
+        console.warn('publishLocalMusicTrack error:', e);
+        showToast('⚠️ تعذر بث الأغنية للغرفة — جرّب تقفل وتشغلها تاني', 'error');
+      }
     }
 
     async function unpublishLocalMusicTrack() {
+      if (lkRoom && lkRoom.localParticipant && lkRoom.localParticipant.audioTrackPublications) {
+        for (const pub of lkRoom.localParticipant.audioTrackPublications.values()) {
+          if (pub && pub.trackName === 'room-music' && pub.track) {
+            try { await lkRoom.localParticipant.unpublishTrack(pub.track, false); } catch (e) {}
+          }
+        }
+      }
       if (lkRoom && lkMusicPub && lkMusicPub.track) {
         try {
           await lkRoom.localParticipant.unpublishTrack(lkMusicPub.track, false);
         } catch (e) {}
       }
       lkMusicPub = null;
-      lkFxPub = null;
     }
 
     async function ensureMusicMixAndPlay() {
@@ -1093,6 +1110,13 @@
           el.muted = false;
           el.volume = 1;
         } catch (e) {}
+      }
+      if (musicMixSongGain) {
+        const curVol = (typeof state.musicVolume === 'number' && !Number.isNaN(state.musicVolume)) ? Math.max(0, Math.min(1, state.musicVolume / 100)) : 0.85;
+        musicMixSongGain.gain.value = curVol;
+      }
+      if (ctx.state === 'suspended') {
+        await ctx.resume().catch(() => {});
       }
       isLocalMusicPlaying = true;
       localMusicStream = musicMixDest.stream;
