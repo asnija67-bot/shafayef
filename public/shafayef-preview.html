@@ -441,6 +441,10 @@
           <span>أصوات النقرات والتنبيهات الناعمة</span>
           <input id="sfx-toggle" type="checkbox" checked onchange="toggleSfx(this.checked)" class="w-4 h-4 accent-pink-500" />
         </label>
+        <label class="flex items-center justify-between mt-2.5 pt-2.5 border-t border-white/10 cursor-pointer text-xs text-emerald-200/90">
+          <span>🎄 موسيقى الكريسماس الهادئة</span>
+          <input id="xmas-music-toggle" type="checkbox" checked onchange="toggleXmasMusic(this.checked)" class="w-4 h-4 accent-emerald-400" />
+        </label>
       </div>
 
       <!-- Mic Sensitivity -->
@@ -587,6 +591,7 @@
       followedClicked: false,
       masterVolume: 0.8,
       sfxEnabled: true,
+      xmasMusicEnabled: (function(){ try { const v = localStorage.getItem('shafayef_xmas_music'); return v === null ? true : v === '1'; } catch(e) { return true; } })(),
       micSensitivity: 65,
       voiceMode: 'normal',
       roomFilter: 'all',
@@ -1658,6 +1663,143 @@
       if (checked) playSound('pop');
     }
 
+    // =========================================================
+    // COZY CHRISTMAS AMBIENT MUSIC BOX (Web Audio, zero external files)
+    // =========================================================
+    let xmasTimer = null;
+    let xmasNoteIdx = 0;
+    let xmasUnlocked = false;
+    let xmasPausedForSong = false;
+
+    // Gentle music-box melody: [freqHz, durationMs] (0 = soft rest)
+    const XMAS_MELODY = [
+      // We Wish You a Merry Christmas (soft music-box motif)
+      [392.00, 520], [523.25, 520], [523.25, 280], [587.33, 280], [523.25, 280], [493.88, 280],
+      [440.00, 520], [440.00, 520], [440.00, 520],
+      [587.33, 520], [587.33, 280], [659.25, 280], [587.33, 280], [523.25, 280],
+      [493.88, 520], [392.00, 520], [392.00, 520],
+      [659.25, 520], [659.25, 280], [698.46, 280], [659.25, 280], [587.33, 280],
+      [523.25, 520], [440.00, 520], [392.00, 320], [392.00, 320],
+      [440.00, 520], [587.33, 520], [493.88, 520], [523.25, 1050],
+      [0, 600],
+      // Soft Silent Night phrase
+      [392.00, 760], [440.00, 300], [392.00, 540], [329.63, 1200],
+      [392.00, 760], [440.00, 300], [392.00, 540], [329.63, 1200],
+      [587.33, 980], [587.33, 520], [493.88, 1200],
+      [523.25, 980], [523.25, 520], [392.00, 1250],
+      [0, 900]
+    ];
+
+    function isAnyRoomSongActive() {
+      if (state.music && state.music.mode === 'link' && state.music.embedUrl) return true;
+      const localEl = document.getElementById('room-local-audio');
+      if (localEl && !localEl.paused && !localEl.ended && state.music && state.music.localUrl) return true;
+      if (state.music && state.music.remoteBanner && !state.music.remoteBanner.includes('وقّف')) return true;
+      return false;
+    }
+
+    function playXmasBellNote(freq, durMs) {
+      if (!freq || !state.xmasMusicEnabled || xmasPausedForSong) return;
+      const master = getSafeMasterVolume();
+      if (master <= 0.01) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const dur = Math.max(0.45, durMs / 1000);
+      const gainVal = Math.min(0.11, master * 0.11);
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc1.type = 'sine';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.45);
+
+      const overtoneGain = ctx.createGain();
+      overtoneGain.gain.value = 0.18;
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + dur * 1.5);
+      osc2.stop(now + dur * 1.5);
+    }
+
+    function stopXmasMusicLoop() {
+      if (xmasTimer) { clearTimeout(xmasTimer); xmasTimer = null; }
+    }
+
+    function tickXmasMusic() {
+      if (!state.xmasMusicEnabled || xmasPausedForSong || !xmasUnlocked) {
+        stopXmasMusicLoop();
+        return;
+      }
+      if (isAnyRoomSongActive()) {
+        xmasPausedForSong = true;
+        stopXmasMusicLoop();
+        return;
+      }
+      const [freq, dur] = XMAS_MELODY[xmasNoteIdx % XMAS_MELODY.length];
+      xmasNoteIdx = (xmasNoteIdx + 1) % XMAS_MELODY.length;
+      playXmasBellNote(freq, dur);
+      xmasTimer = setTimeout(tickXmasMusic, dur);
+    }
+
+    function syncXmasMusicState() {
+      const cb = document.getElementById('xmas-music-toggle');
+      if (cb) cb.checked = !!state.xmasMusicEnabled;
+      const songPlaying = isAnyRoomSongActive();
+      if (!state.xmasMusicEnabled) {
+        xmasPausedForSong = false;
+        stopXmasMusicLoop();
+        return;
+      }
+      if (songPlaying) {
+        xmasPausedForSong = true;
+        stopXmasMusicLoop();
+        return;
+      }
+      // Resume automatically when song ends/cancels if user still has it enabled
+      xmasPausedForSong = false;
+      if (xmasUnlocked && !xmasTimer) {
+        tickXmasMusic();
+      }
+    }
+
+    function toggleXmasMusic(checked) {
+      state.xmasMusicEnabled = !!checked;
+      try { localStorage.setItem('shafayef_xmas_music', checked ? '1' : '0'); } catch (e) {}
+      if (checked) {
+        xmasUnlocked = true;
+        ensureAudioCtx();
+        playSound('pop');
+        syncXmasMusicState();
+        showToast(isAnyRoomSongActive() ? '🎄 اتفعّلت — هتشتغل تلقائي أول ما الأغنية تخلص' : '🎄 تم تشغيل موسيقى الكريسماس الهادئة', 'success');
+      } else {
+        stopXmasMusicLoop();
+        showToast('🔇 اتقفلت موسيقى الكريسماس', 'info');
+      }
+    }
+
+    // Unlock ambient Christmas music on first user gesture
+    function unlockXmasMusicOnce() {
+      if (xmasUnlocked) return;
+      xmasUnlocked = true;
+      ensureAudioCtx();
+      syncXmasMusicState();
+      document.removeEventListener('pointerdown', unlockXmasMusicOnce);
+    }
+    document.addEventListener('pointerdown', unlockXmasMusicOnce, { passive: true });
+
     function setMicSensitivity(val) {
       state.micSensitivity = Number(val);
       const lbl = document.getElementById('mic-sens-val');
@@ -2206,6 +2348,7 @@
       try { renderMusicMiniBar(); } catch (e) {}
       try { renderRoomPopovers(); } catch (e) {}
       try { syncMyPresence(); } catch (e) {}
+      try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
       playSound('click');
     }
 
@@ -3247,6 +3390,7 @@
       if (!hasLocal && !hasLink && !hasRemote) {
         bar.classList.add('hidden');
         bar.innerHTML = '';
+        if (typeof syncXmasMusicState === 'function') syncXmasMusicState();
         return;
       }
       if (!hasLocal && !hasLink && hasRemote) {
@@ -3255,6 +3399,7 @@
         return;
       }
       bar.classList.remove('hidden');
+      if (typeof syncXmasMusicState === 'function') syncXmasMusicState();
       if (hasLocal) {
         const mv = typeof state.musicVolume === 'number' ? state.musicVolume : 85;
         bar.innerHTML = `
@@ -3275,7 +3420,7 @@
               <input id="music-vol-bar" type="range" min="0" max="100" value="${mv}" class="w-28 sm:w-36 h-1.5 accent-cyan-400 cursor-pointer" oninput="setLocalMusicVolume(this.value)" />
               <span id="music-vol-pct" class="text-[10px] font-bold text-cyan-200">${mv}%</span>
             </div>
-            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi();" onpause="updateLocalMusicUi();" ontimeupdate="updateLocalMusicUi();"></audio>
+            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi();"></audio>
           </div>`;
       } else {
         const ytSrc = state.music.embedType === 'YouTube' && !state.music.embedUrl.includes('enablejsapi=')
