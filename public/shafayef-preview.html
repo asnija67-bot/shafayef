@@ -298,10 +298,111 @@
     .drawer-panel {
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    /* ===== CHRISTMAS & NEW YEAR 2027 THEME ===== */
+    body {
+      background:
+        radial-gradient(900px 520px at 12% 8%, rgba(220, 38, 38, 0.24), transparent 60%),
+        radial-gradient(850px 520px at 88% 12%, rgba(16, 185, 129, 0.22), transparent 60%),
+        radial-gradient(700px 480px at 50% 95%, rgba(245, 158, 11, 0.16), transparent 65%),
+        linear-gradient(160deg, #07111e 0%, #110b22 48%, #071a16 100%) !important;
+    }
+    #xmas-lights {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 18px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 90;
+      overflow: hidden;
+    }
+    #xmas-lights::before {
+      content: '';
+      position: absolute;
+      top: 2px; left: 0; right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .xmas-bulb {
+      width: 8px;
+      height: 11px;
+      border-radius: 50% 50% 60% 60%;
+      margin-top: 2px;
+      animation: xmasTwinkle 2.2s ease-in-out infinite alternate;
+      opacity: 0.9;
+    }
+    .xmas-bulb:nth-child(4n+1) { background: #ef4444; box-shadow: 0 0 8px #ef4444; animation-delay: 0s; }
+    .xmas-bulb:nth-child(4n+2) { background: #10b981; box-shadow: 0 0 8px #10b981; animation-delay: 0.55s; }
+    .xmas-bulb:nth-child(4n+3) { background: #fbbf24; box-shadow: 0 0 8px #fbbf24; animation-delay: 1.1s; }
+    .xmas-bulb:nth-child(4n+4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 1.65s; }
+    @keyframes xmasTwinkle {
+      0% { opacity: 0.45; transform: scale(0.9); }
+      100% { opacity: 1; transform: scale(1.1); }
+    }
+    #xmas-snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+      overflow: hidden;
+    }
+    .snow-flake {
+      position: absolute;
+      top: -12px;
+      color: rgba(255, 255, 255, 0.58);
+      font-size: 11px;
+      line-height: 1;
+      user-select: none;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+      10% { opacity: 0.65; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(105vh) translateX(26px) rotate(180deg); opacity: 0; }
+    }
+    .santa-animated {
+      display: inline-block;
+      font-size: 46px;
+      line-height: 1;
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.55));
+      animation: santaDance 1.8s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes santaDance {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-7px) rotate(6deg) scale(1.08); }
+    }
+    .year-2027-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fef3c7;
+      background: linear-gradient(90deg, rgba(220,38,38,0.45), rgba(245,158,11,0.45), rgba(16,185,129,0.45));
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.28);
+    }
+    #chat-messages-box {
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(239, 68, 68, 0.05), transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.06), transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ctext x='14' y='34' font-size='18' opacity='0.08'%3E%F0%9F%8E%84%3C/text%3E%3Ctext x='72' y='88' font-size='16' opacity='0.08'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='76' y='28' font-size='13' opacity='0.08'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3Ctext x='18' y='96' font-size='13' opacity='0.07'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");
+      background-repeat: repeat;
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="relative selection:bg-pink-500/40 selection:text-white">
+  <div id="xmas-lights" aria-hidden="true"><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span><span class="xmas-bulb"></span></div>
+  <div id="xmas-snow" aria-hidden="true"><span class="snow-flake" style="left:0%;font-size:9px;animation-duration:7.0s;animation-delay:-0.0s;">❄</span><span class="snow-flake" style="left:37%;font-size:11px;animation-duration:8.8s;animation-delay:-1.3s;">❄</span><span class="snow-flake" style="left:74%;font-size:13px;animation-duration:10.6s;animation-delay:-2.6s;">❄</span><span class="snow-flake" style="left:11%;font-size:15px;animation-duration:12.4s;animation-delay:-3.9s;">❄</span><span class="snow-flake" style="left:48%;font-size:17px;animation-duration:14.2s;animation-delay:-5.2s;">❄</span><span class="snow-flake" style="left:85%;font-size:9px;animation-duration:16.0s;animation-delay:-6.5s;">❄</span><span class="snow-flake" style="left:22%;font-size:11px;animation-duration:7.0s;animation-delay:-7.8s;">❄</span><span class="snow-flake" style="left:59%;font-size:13px;animation-duration:8.8s;animation-delay:-9.1s;">❄</span><span class="snow-flake" style="left:96%;font-size:15px;animation-duration:10.6s;animation-delay:-0.4s;">❄</span><span class="snow-flake" style="left:33%;font-size:17px;animation-duration:12.4s;animation-delay:-1.7s;">❄</span><span class="snow-flake" style="left:70%;font-size:9px;animation-duration:14.2s;animation-delay:-3.0s;">❄</span><span class="snow-flake" style="left:7%;font-size:11px;animation-duration:16.0s;animation-delay:-4.3s;">❄</span><span class="snow-flake" style="left:44%;font-size:13px;animation-duration:7.0s;animation-delay:-5.6s;">❄</span><span class="snow-flake" style="left:81%;font-size:15px;animation-duration:8.8s;animation-delay:-6.9s;">❄</span><span class="snow-flake" style="left:18%;font-size:17px;animation-duration:10.6s;animation-delay:-8.2s;">❄</span><span class="snow-flake" style="left:55%;font-size:9px;animation-duration:12.4s;animation-delay:-9.5s;">❄</span><span class="snow-flake" style="left:92%;font-size:11px;animation-duration:14.2s;animation-delay:-0.8s;">❄</span><span class="snow-flake" style="left:29%;font-size:13px;animation-duration:16.0s;animation-delay:-2.1s;">❄</span><span class="snow-flake" style="left:66%;font-size:15px;animation-duration:7.0s;animation-delay:-3.4s;">❄</span><span class="snow-flake" style="left:3%;font-size:17px;animation-duration:8.8s;animation-delay:-4.7s;">❄</span><span class="snow-flake" style="left:40%;font-size:9px;animation-duration:10.6s;animation-delay:-6.0s;">❄</span><span class="snow-flake" style="left:77%;font-size:11px;animation-duration:12.4s;animation-delay:-7.3s;">❄</span><span class="snow-flake" style="left:14%;font-size:13px;animation-duration:14.2s;animation-delay:-8.6s;">❄</span><span class="snow-flake" style="left:51%;font-size:15px;animation-duration:16.0s;animation-delay:-9.9s;">❄</span></div>
+
   <!-- Ambient Background -->
   <div class="bg-aurora">
     <div class="blob blob-1"></div>
@@ -517,6 +618,10 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
+      if (localStorage.getItem('shafayef_theme_v') !== 'xmas2027') {
+        localStorage.removeItem('shafayef_user');
+        localStorage.setItem('shafayef_theme_v', 'xmas2027');
+      }
       const saved = localStorage.getItem('shafayef_user');
       if (saved) {
         const parsed = JSON.parse(saved);
@@ -1160,6 +1265,54 @@
       joinLiveKitRoom(roomId);
       activeRoomChannel = sb
         .channel('room-' + roomId, { config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } } })
+        .on('presence', { event: 'join' }, ({ newPresences }) => {
+          const room = getActiveRoom();
+          if (!room || !Array.isArray(newPresences)) return;
+          if (!window.__shafayefJoinCooldown) window.__shafayefJoinCooldown = new Map();
+          const now = Date.now();
+          newPresences.forEach(p => {
+            if (!p || !p.id || p.id === state.clientId || p.id === 'bot-shafayef') return;
+            const key = 'j:' + p.id;
+            const last = window.__shafayefJoinCooldown.get(key) || 0;
+            if (now - last < 15000) return;
+            window.__shafayefJoinCooldown.set(key, now);
+            const nm = p.name || 'ضيف';
+            room.messages.push({
+              id: 'sys-join-' + p.id + '-' + now,
+              senderId: 'system',
+              senderName: 'النظام',
+              text: `🎄 ${nm} انضم للغرفة 🍪`,
+              type: 'system',
+              time: formatArabicTime(new Date().toISOString()),
+              reactions: {}
+            });
+            if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
+          });
+        })
+        .on('presence', { event: 'leave' }, ({ leftPresences }) => {
+          const room = getActiveRoom();
+          if (!room || !Array.isArray(leftPresences)) return;
+          if (!window.__shafayefJoinCooldown) window.__shafayefJoinCooldown = new Map();
+          const now = Date.now();
+          leftPresences.forEach(p => {
+            if (!p || !p.id || p.id === state.clientId || p.id === 'bot-shafayef') return;
+            const key = 'l:' + p.id;
+            const last = window.__shafayefJoinCooldown.get(key) || 0;
+            if (now - last < 15000) return;
+            window.__shafayefJoinCooldown.set(key, now);
+            const nm = p.name || 'ضيف';
+            room.messages.push({
+              id: 'sys-leave-' + p.id + '-' + now,
+              senderId: 'system',
+              senderName: 'النظام',
+              text: `❄️ ${nm} خرج من الغرفة`,
+              type: 'system',
+              time: formatArabicTime(new Date().toISOString()),
+              reactions: {}
+            });
+            if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
+          });
+        })
         .on('presence', { event: 'sync' }, () => {
           const room = getActiveRoom();
           if (!room) return;
@@ -2724,7 +2877,9 @@
 
             <div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40 mb-6">
               <p class="text-sm sm:text-base font-extrabold text-rose-100 leading-relaxed">
-                ⚠️ الموقع ده للكبار 18+ بس، لو عمرك أقل من 18 اطلع برا الموقع 😎
+                <div class="mb-2 flex items-center justify-center gap-2"><span class="santa-animated" aria-label="بابا نويل">🎅</span></div>
+                <div class="mb-2"><span class="year-2027-pill">🎄 كريسماس وسنة جديدة 2027 🍪</span></div>
+                ⚠️ الموقع ده للكبار 18+ بس، لو عمرك أقل من 18 اطلع برا الموقع 🎅❄️
               </p>
             </div>
 
@@ -2774,11 +2929,11 @@
             <div class="space-y-4">
               <div>
                 <label class="block text-xs font-bold text-white/85 mb-1.5">اسمك أو لقبك إيه؟</label>
-                <input id="input-name" type="text" maxlength="20" value="${escapeHtml(state.user.name)}" placeholder="مثلاً: عبدو، سارة..." class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm font-bold text-white" />
+                <input id="input-name" type="text" maxlength="20" value="${escapeHtml(state.user.name)}" placeholder="اكتب اسمك" class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-sm font-bold text-white" />
               </div>
               <div>
                 <label class="block text-xs font-bold text-white/85 mb-1.5">سنك كام سنة؟ (لازم 18+)</label>
-                <input id="input-age" type="number" min="1" max="99" value="${escapeHtml(state.user.age)}" placeholder="مثلاً: 22" class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-pink-400 outline-none text-sm font-bold text-white" onkeydown="if(event.key==='Enter') submitProfile()" />
+                <input id="input-age" type="number" min="1" max="99" value="${escapeHtml(state.user.age)}" placeholder="اكتب عمرك" class="w-full px-4 py-3.5 rounded-2xl bg-black/40 border border-white/15 focus:border-pink-400 outline-none text-sm font-bold text-white" onkeydown="if(event.key==='Enter') submitProfile()" />
               </div>
               <button onclick="submitProfile()" class="btn-neon w-full py-3.5 rounded-2xl font-black text-base text-white mt-2">
                 كمل الخطوة الجاية 👈
@@ -3017,7 +3172,7 @@
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-lg shrink-0 transition">
                     🎯
                   </button>
-                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو قول شفه..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                  <input id="chat-input" type="text" placeholder="اكتب رسالتك أو قول شفه... 🎄" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
                   <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
                     ➤
                   </button>
