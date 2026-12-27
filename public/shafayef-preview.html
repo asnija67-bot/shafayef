@@ -851,10 +851,44 @@
       });
     }
 
+    let lkFxPub = null;
+
+    async function unpublishFxMicTrack() {
+      if (lkRoom && lkFxPub && lkFxPub.track) {
+        try { await lkRoom.localParticipant.unpublishTrack(lkFxPub.track, false); } catch (e) {}
+      }
+      lkFxPub = null;
+    }
+
     async function updateAllRtcSenders() {
       if (!lkRoom || lkState !== 'connected') return;
       try {
-        await lkRoom.localParticipant.setMicrophoneEnabled(!!state.micOpen);
+        updateMediaSessionForRoom();
+        if (!state.micOpen) {
+          await unpublishFxMicTrack();
+          await lkRoom.localParticipant.setMicrophoneEnabled(false);
+          return;
+        }
+        // Voice Changer mode: publish Web Audio FX track instead of raw mic!
+        if (state.voiceMode && state.voiceMode !== 'normal' && rtcOutStream) {
+          const fxTrack = rtcOutStream.getAudioTracks()[0];
+          if (fxTrack && fxTrack.readyState === 'live') {
+            await lkRoom.localParticipant.setMicrophoneEnabled(false).catch(() => {});
+            if (!lkFxPub || lkFxPub.track?.mediaStreamTrack !== fxTrack) {
+              await unpublishFxMicTrack();
+              lkFxPub = await lkRoom.localParticipant.publishTrack(fxTrack, {
+                name: 'mic-fx',
+                source: window.LivekitClient.Track.Source.Microphone,
+                dtx: true,
+                red: true
+              });
+            }
+            return;
+          }
+        }
+        // Normal voice mode: use LiveKit clean native mic
+        await unpublishFxMicTrack();
+        await lkRoom.localParticipant.setMicrophoneEnabled(true);
       } catch (e) {
         try {
           if (state.micOpen) {
@@ -863,6 +897,25 @@
         } catch (_) {}
       }
     }
+
+    function updateMediaSessionForRoom() {
+      try {
+        if (!('mediaSession' in navigator)) return;
+        const room = getActiveRoom();
+        if (!room || state.screen !== 'room') {
+          navigator.mediaSession.playbackState = 'none';
+          return;
+        }
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: room.name || 'غرفة صوتية',
+          artist: 'شفايف • بث صوتي حي',
+          album: 'shafayef.vercel.app'
+        });
+        navigator.mediaSession.playbackState = 'playing';
+      } catch (e) {}
+    }
+
+    let lastSeenMembersMap = new Map(); // id -> { member, ts }
 
     async function publishLocalMusicTrack() {
       if (!lkRoom || lkState !== 'connected' || !musicMixDest || !musicMixDest.stream) return;
@@ -888,6 +941,7 @@
         } catch (e) {}
       }
       lkMusicPub = null;
+      lkFxPub = null;
     }
 
     async function ensureMusicMixAndPlay() {
@@ -1125,6 +1179,20 @@
                 voiceMode: p.voiceMode || 'normal',
                 activeMusic: p.activeMusic || null
               });
+            }
+          });
+          const pNow = Date.now();
+          list.forEach(m => {
+            if (m.id !== 'me' && m.id !== 'bot-shafayef') {
+              lastSeenMembersMap.set(m.id, { member: m, ts: pNow });
+            }
+          });
+          // Keep briefly disconnected friends visible for 12s so mobile tab switches don't flicker them away
+          lastSeenMembersMap.forEach((entry, id) => {
+            if (!list.some(m => m.id === id) && (pNow - entry.ts < 12000)) {
+              list.push(entry.member);
+            } else if (pNow - entry.ts >= 12000) {
+              lastSeenMembersMap.delete(id);
             }
           });
           if (!list.some(m => m.id === 'bot-shafayef')) {
@@ -1450,7 +1518,15 @@
         if (me) me.voiceMode = mode;
       }
       if (micSource && audioCtx) {
-        applyVoiceFx(audioCtx, micSource, mode);
+        const fxOut = applyVoiceFx(audioCtx, micSource, mode);
+        try {
+          if (!rtcDestNode) rtcDestNode = audioCtx.createMediaStreamDestination();
+          if (fxOut && fxOut.connect) fxOut.connect(rtcDestNode);
+          rtcOutStream = rtcDestNode.stream;
+        } catch (e) {}
+      }
+      if (state.micOpen && typeof updateAllRtcSenders === 'function') {
+        updateAllRtcSenders();
       }
       renderVoiceChangerGrid();
       const preset = VOICE_PRESETS.find(v => v.id === mode);
@@ -1893,27 +1969,44 @@
         });
       }
 
-      try { window.location.hash = 'room=' + roomId; } catch (e) {}
+      try { window.location.hash = 'room=' + roomId; sessionStorage.setItem('shafayef_active_room', roomId); } catch (e) {}
+      lastSeenMembersMap.clear();
+      updateMediaSessionForRoom();
       loadRoomMessages(roomId);
       subscribeActiveRoom(roomId);
       render();
       scrollChatBottom();
     }
 
+    async function cleanupRoomIfEmpty(roomId, othersCount) {
+      if (!sb || !roomId || othersCount > 0) return;
+      try { await sb.from('messages').delete().eq('room_id', roomId); } catch (e) {}
+      try { await sb.from('rooms').delete().eq('id', roomId); } catch (e) {}
+    }
+
     function leaveRoom() {
       playSound('click');
+      const leavingRoomId = state.activeRoomId;
+      const room = getActiveRoom();
+      const othersCount = room ? room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef').length : 0;
+      try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
+      lastSeenMembersMap.clear();
       stopMicrophone();
       stopSpeakingSim();
       leaveActiveRoomChannel();
-      loadRoomsFromDb();
       state.micOpen = false;
-      const room = getActiveRoom();
       if (room) {
         room.members = room.members.filter(m => m.id !== 'me');
       }
       state.activeRoomId = null;
       state.screen = 'lobby';
       try { window.location.hash = ''; } catch (e) {}
+      updateMediaSessionForRoom();
+      if (othersCount === 0 && leavingRoomId) {
+        cleanupRoomIfEmpty(leavingRoomId, 0).then(() => loadRoomsFromDb());
+      } else {
+        loadRoomsFromDb();
+      }
       render();
     }
 
@@ -2758,7 +2851,14 @@
     }
 
     function viewLobby() {
-      const filtered = state.rooms.filter(r => state.roomFilter === 'all' || r.type === state.roomFilter);
+      const nowMs = Date.now();
+      const filtered = state.rooms.filter(r => {
+        if (state.roomFilter !== 'all' && r.type !== state.roomFilter) return false;
+        const liveCount = lobbyPresenceMap[r.id] || 0;
+        if (liveCount > 0) return true;
+        const createdMs = r.createdAt ? new Date(r.createdAt).getTime() : 0;
+        return createdMs && (nowMs - createdMs < 120000);
+      });
       const userEmoji = state.user.gender === 'female' ? '👩' : '🧑';
 
       return `
@@ -2968,6 +3068,58 @@
       }
     }
 
+    function formatSecToTime(sec) {
+      const n = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(n / 60);
+      const r = n % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function toggleLocalMusicPlayPause() {
+      const el = document.getElementById('room-local-audio');
+      if (!el) return;
+      if (el.paused) {
+        el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+      updateLocalMusicUi();
+    }
+
+    function seekLocalMusic(val) {
+      const el = document.getElementById('room-local-audio');
+      if (!el || !el.duration || !isFinite(el.duration)) return;
+      el.currentTime = (Number(val) / 1000) * el.duration;
+      updateLocalMusicUi();
+    }
+
+    function setLocalMusicVolume(val) {
+      const v = Math.max(0, Math.min(1, Number(val) / 100));
+      state.musicVolume = Math.round(v * 100);
+      const el = document.getElementById('room-local-audio');
+      if (el) el.volume = v;
+      if (musicMixSongGain) {
+        try { musicMixSongGain.gain.value = v; } catch (e) {}
+      }
+      const lbl = document.getElementById('music-vol-pct');
+      if (lbl) lbl.textContent = state.musicVolume + '%';
+    }
+
+    function updateLocalMusicUi() {
+      const el = document.getElementById('room-local-audio');
+      if (!el) return;
+      const playBtn = document.getElementById('music-play-btn');
+      if (playBtn) playBtn.textContent = el.paused ? '▶️' : '⏸️';
+      const seek = document.getElementById('music-seek-bar');
+      const curLbl = document.getElementById('music-cur-time');
+      const durLbl = document.getElementById('music-dur-time');
+      if (curLbl) curLbl.textContent = formatSecToTime(el.currentTime);
+      if (durLbl && el.duration && isFinite(el.duration)) durLbl.textContent = formatSecToTime(el.duration);
+      if (seek && el.duration && isFinite(el.duration) && !seek.dataset.dragging) {
+        seek.value = Math.round((el.currentTime / el.duration) * 1000);
+      }
+    }
+
     function renderMusicMiniBar() {
       const bar = document.getElementById('room-music-minibar');
       if (!bar) return;
@@ -2986,14 +3138,31 @@
       }
       bar.classList.remove('hidden');
       if (hasLocal) {
+        const mv = typeof state.musicVolume === 'number' ? state.musicVolume : 85;
         bar.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
-            <div class="text-xs font-extrabold text-white truncate flex-1">${escapeHtml(state.music.title)}</div>
-            <audio id="room-local-audio" src="${state.music.localUrl}" controls class="h-7 w-40 sm:w-56 shrink-0" onloadedmetadata="bindLocalMusicStreamHandlers()" onplay="bindLocalMusicStreamHandlers()"></audio>
-            <button onclick="clearMusicTrack()" class="w-7 h-7 rounded-full glass-soft hover:bg-rose-500/30 text-xs flex items-center justify-center shrink-0" title="إيقاف">✕</button>
+          <div class="space-y-2">
+            <div class="flex items-center gap-2">
+              <button id="music-play-btn" onclick="toggleLocalMusicPlayPause()" class="w-8 h-8 rounded-full bg-pink-500/30 hover:bg-pink-500/50 border border-pink-400/50 text-xs flex items-center justify-center shrink-0">▶️</button>
+              <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+              <div class="text-xs font-extrabold text-white truncate flex-1">${escapeHtml(state.music.title)}</div>
+              <button onclick="clearMusicTrack()" class="w-7 h-7 rounded-full glass-soft hover:bg-rose-500/30 text-xs flex items-center justify-center shrink-0" title="إيقاف">✕</button>
+            </div>
+            <div class="flex items-center gap-2" dir="ltr">
+              <span id="music-cur-time" class="text-[10px] font-bold text-white/70 w-8 text-right shrink-0">0:00</span>
+              <input id="music-seek-bar" type="range" min="0" max="1000" value="0" class="flex-1 h-1.5 accent-pink-500 cursor-pointer" onpointerdown="this.dataset.dragging='1'" onpointerup="delete this.dataset.dragging; seekLocalMusic(this.value)" onchange="delete this.dataset.dragging; seekLocalMusic(this.value)" />
+              <span id="music-dur-time" class="text-[10px] font-bold text-white/70 w-8 shrink-0">0:00</span>
+            </div>
+            <div class="flex items-center gap-2" dir="ltr">
+              <span class="text-xs">🔊</span>
+              <input id="music-vol-bar" type="range" min="0" max="100" value="${mv}" class="w-28 sm:w-36 h-1.5 accent-cyan-400 cursor-pointer" oninput="setLocalMusicVolume(this.value)" />
+              <span id="music-vol-pct" class="text-[10px] font-bold text-cyan-200">${mv}%</span>
+            </div>
+            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi();" onpause="updateLocalMusicUi();" ontimeupdate="updateLocalMusicUi();"></audio>
           </div>`;
       } else {
+        const ytSrc = state.music.embedType === 'YouTube' && !state.music.embedUrl.includes('enablejsapi=')
+          ? state.music.embedUrl + (state.music.embedUrl.includes('?') ? '&' : '?') + 'enablejsapi=1&rel=0'
+          : state.music.embedUrl;
         bar.innerHTML = `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -3004,7 +3173,7 @@
               <button onclick="clearMusicTrack()" class="px-2 py-0.5 rounded-full glass-soft hover:bg-rose-500/30 text-[10px] font-bold text-rose-200 shrink-0">إغلاق ✕</button>
             </div>
             <div class="rounded-xl overflow-hidden border border-cyan-400/25 bg-black/50">
-              <iframe src="${state.music.embedUrl}" class="w-full ${state.music.embedType==='Spotify' ? 'h-20' : 'h-36'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+              <iframe src="${ytSrc}" class="w-full ${state.music.embedType==='Spotify' ? 'h-20' : 'h-44'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
             </div>
           </div>`;
       }
@@ -3058,6 +3227,7 @@
               <span>📁 أو ارفع ملف أغنية من موبايلك / جهازك</span>
               <input type="file" accept="audio/*" class="hidden" onchange="handleLocalSongUpload(this)" />
             </label>
+            <div class="text-[10px] text-amber-200/80 text-center leading-relaxed">💡 روابط Spotify بتشغّل 30 ثانية بس (ده قانون Spotify نفسه) — للأغاني كاملة بالتقديم والترجيع استخدم <b>YouTube</b> أو <b>ملف MP3</b> من تليفونك.</div>
           </div>`;
       }
     }
@@ -3181,6 +3351,28 @@
         }
       }
     });
+
+    // Auto-resync presence, messages, and voice when returning from Instagram / other apps
+    function handleReturnToApp() {
+      if (state.screen === 'room' && state.activeRoomId) {
+        try { syncMyPresence(); } catch (e) {}
+        try { loadRoomMessages(state.activeRoomId); } catch (e) {}
+        try { unlockRemoteAudio(); } catch (e) {}
+        try { updateMediaSessionForRoom(); } catch (e) {}
+        try {
+          if (lkState !== 'connected' && !lkJoining) {
+            joinLiveKitRoom(state.activeRoomId);
+          }
+        } catch (e) {}
+      } else if (state.screen === 'lobby') {
+        try { loadRoomsFromDb(); } catch (e) {}
+      }
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') handleReturnToApp();
+    });
+    window.addEventListener('focus', handleReturnToApp);
+    window.addEventListener('online', handleReturnToApp);
   </script>
   <div id="remote-audio-container" class="hidden"></div>
 </body>
