@@ -363,13 +363,14 @@
       85% { opacity: 0.55; }
       100% { transform: translateY(105vh) translateX(26px) rotate(180deg); opacity: 0; }
     }
-    .santa-animated {
-      display: inline-block;
-      font-size: 46px;
-      line-height: 1;
-      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.55));
-      animation: santaDance 1.8s ease-in-out infinite;
+    .santa-guard-anim {
+      filter: drop-shadow(0 12px 24px rgba(239, 68, 68, 0.45)) drop-shadow(0 0 14px rgba(251, 191, 36, 0.25));
+      animation: santaGuardFloat 2.8s ease-in-out infinite;
       transform-origin: center bottom;
+    }
+    @keyframes santaGuardFloat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) scale(1.04) rotate(1.5deg); }
     }
     @keyframes santaDance {
       0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
@@ -391,9 +392,10 @@
     }
     #chat-messages-box {
       background-image:
-        radial-gradient(circle at 20% 20%, rgba(239, 68, 68, 0.05), transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.06), transparent 45%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ctext x='14' y='34' font-size='18' opacity='0.08'%3E%F0%9F%8E%84%3C/text%3E%3Ctext x='72' y='88' font-size='16' opacity='0.08'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='76' y='28' font-size='13' opacity='0.08'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3Ctext x='18' y='96' font-size='13' opacity='0.07'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E");
+        radial-gradient(circle at 18% 18%, rgba(239, 68, 68, 0.06), transparent 42%),
+        radial-gradient(circle at 82% 68%, rgba(16, 185, 129, 0.07), transparent 46%),
+        radial-gradient(circle at 50% 45%, rgba(251, 191, 36, 0.04), transparent 50%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Ctext x='16' y='38' font-size='20' opacity='0.08'%3E%F0%9F%8E%84%3C/text%3E%3Ctext x='108' y='34' font-size='15' font-weight='900' font-family='sans-serif' fill='%23fbbf24' opacity='0.09'%3E2027%3C/text%3E%3Ctext x='176' y='52' font-size='17' opacity='0.08'%3E%F0%9F%8E%81%3C/text%3E%3Ctext x='52' y='98' font-size='17' opacity='0.08'%3E%F0%9F%8D%AA%3C/text%3E%3Ctext x='138' y='104' font-size='16' opacity='0.07'%3E%F0%9F%94%94%3C/text%3E%3Ctext x='18' y='158' font-size='16' opacity='0.07'%3E%F0%9F%8D%AC%3C/text%3E%3Ctext x='92' y='168' font-size='18' opacity='0.08'%3E%E2%98%83%EF%B8%8F%3C/text%3E%3Ctext x='166' y='156' font-size='15' opacity='0.08'%3E%E2%9D%84%EF%B8%8F%3C/text%3E%3Ctext x='42' y='204' font-size='14' opacity='0.07'%3E%E2%AD%90%3C/text%3E%3Ctext x='146' y='208' font-size='13' font-weight='900' font-family='sans-serif' fill='%2334d399' opacity='0.08'%3E2027%3C/text%3E%3C/svg%3E");
       background-repeat: repeat;
     }
   </style>
@@ -1764,49 +1766,11 @@
 
     function renderCuteBucketSvg() {
       return `
-        <div class="flex justify-center my-2">
-          <svg class="bucket-bob w-28 h-28 drop-shadow-[0_10px_22px_rgba(34,211,238,0.45)]" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="جردل لطيف متحرك">
-            <!-- Handle -->
-            <path d="M30 48 C30 12, 110 12, 110 48" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" />
-            <circle cx="30" cy="48" r="5" fill="#ff2d8b" />
-            <circle cx="110" cy="48" r="5" fill="#ff2d8b" />
-            <!-- Splash drops -->
-            <circle cx="118" cy="30" r="4" fill="#38bdf8" opacity="0.85">
-              <animate attributeName="cy" values="34;18;34" dur="1.8s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.9;0.2;0.9" dur="1.8s" repeatCount="indefinite" />
-            </circle>
-            <circle cx="24" cy="32" r="3.5" fill="#f472b6" opacity="0.9">
-              <animate attributeName="cy" values="36;20;36" dur="2.1s" repeatCount="indefinite" />
-            </circle>
-            <!-- Bucket Body -->
-            <defs>
-              <linearGradient id="bucketGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#a855f7" />
-                <stop offset="55%" stop-color="#ec4899" />
-                <stop offset="100%" stop-color="#06b6d4" />
-              </linearGradient>
-            </defs>
-            <path d="M26 52 L114 52 L102 120 C100.5 127 94 130 88 130 L52 130 C46 130 39.5 127 38 120 Z" fill="url(#bucketGrad)" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round" />
-            <!-- Top Rim -->
-            <rect x="20" y="45" width="100" height="14" rx="7" fill="#38bdf8" stroke="#ffffff" stroke-width="3" />
-            <!-- Shine stripe -->
-            <path d="M40 66 L47 116" stroke="rgba(255,255,255,0.45)" stroke-width="6" stroke-linecap="round" />
-            <!-- Cute Eyes -->
-            <g class="bucket-blink">
-              <circle cx="56" cy="86" r="7.5" fill="#140b24" />
-              <circle cx="58.5" cy="83.5" r="2.6" fill="#fff" />
-              <circle cx="84" cy="86" r="7.5" fill="#140b24" />
-              <circle cx="86.5" cy="83.5" r="2.6" fill="#fff" />
-            </g>
-            <!-- Rosy cheeks -->
-            <ellipse cx="45" cy="96" rx="6" ry="3.5" fill="#fda4af" opacity="0.75" />
-            <ellipse cx="95" cy="96" rx="6" ry="3.5" fill="#fda4af" opacity="0.75" />
-            <!-- Cute grin -->
-            <path d="M60 99 Q70 110 80 99" stroke="#140b24" stroke-width="4" stroke-linecap="round" fill="none" />
-            <!-- Tiny hands waving -->
-            <path d="M28 84 Q12 72 16 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" />
-            <path d="M112 84 Q128 72 124 62" stroke="#fff" stroke-width="4.5" stroke-linecap="round" fill="none" />
-          </svg>
+        <div class="flex justify-center my-1 relative">
+          <div class="relative inline-flex items-center justify-center">
+            <div class="absolute inset-2 rounded-full bg-gradient-to-tr from-red-500/35 via-amber-400/25 to-emerald-500/35 blur-2xl pointer-events-none"></div>
+            <img src="/santa-2027.png" alt="بابا نويل حارس شفايف" class="relative w-36 h-36 sm:w-40 sm:h-40 object-contain santa-guard-anim select-none pointer-events-none" />
+          </div>
         </div>`;
     }
 
@@ -2877,9 +2841,8 @@
 
             <div class="rounded-2xl p-4 bg-rose-500/15 border border-rose-400/40 mb-6">
               <p class="text-sm sm:text-base font-extrabold text-rose-100 leading-relaxed">
-                <div class="mb-2 flex items-center justify-center gap-2"><span class="santa-animated" aria-label="بابا نويل">🎅</span></div>
                 <div class="mb-2"><span class="year-2027-pill">🎄 كريسماس وسنة جديدة 2027 🍪</span></div>
-                ⚠️ الموقع ده للكبار 18+ بس، لو عمرك أقل من 18 اطلع برا الموقع 🎅❄️
+                ⚠️ الموقع ده للكبار 18+ بس، لو عمرك أقل من 18 اطلع برا الموقع ❄️
               </p>
             </div>
 
