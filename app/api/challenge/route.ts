@@ -238,7 +238,7 @@ export async function POST(req: NextRequest) {
     .map((m) => {
       const g =
         m.gender === "female" ? " (بنت)" : m.gender === "male" ? " (ولد)" : "";
-      return `- ${m.senderName \vert{}\vert{} "مجهول"}${g}: ${m.text}`; }) .join("\n");  const avoidList = previousPrompts.slice(-30).filter(Boolean).join(" \vert{} ") \vert{}\vert{} "لا يوجد";  const systemPrompt = `${SHAFEH_PERSONALITY_0.trim()}
+      return `- ${m.senderName || "مجهول"}${g}: ${m.text}`; }) .join("\n");  const avoidList = previousPrompts.slice(-30).filter(Boolean).join(" | ") || "لا يوجد";  const systemPrompt = `${SHAFEH_PERSONALITY_0.trim()}
 
 معلومات إلزامية عن اللاعب اللي بتكلمه دلوقتي:
 - اسمه: "${cleanName}" (ناديه باسمه زي "يا ${cleanName}" لو مناسب، ومعاه كلام تشجيع طبيعي ومتنوع زي "${cheerWord}" بس بدون مبالغة أو تكرار ألقاب ثابتة).
