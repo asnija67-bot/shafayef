@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v14_img_full';
+      window.__SHAFAYEF_APP_VERSION = 'v15_cam_gallery';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3371,10 +3371,21 @@
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-base sm:text-lg shrink-0 transition">
                     🎯
                   </button>
-                  <label title="إرسال صورة" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 flex items-center justify-center text-base sm:text-lg shrink-0 cursor-pointer transition">
-                    📷
-                    <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(this)" />
-                  </label>
+                  <div class="relative shrink-0">
+                    <button type="button" onclick="toggleImgSourceMenu(event)" title="كاميرا أو معرض" class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 flex items-center justify-center text-base sm:text-lg shrink-0 cursor-pointer transition">
+                      📷
+                    </button>
+                    <div id="img-source-menu" class="hidden absolute bottom-12 right-0 z-50 w-40 rounded-2xl glass border border-white/20 shadow-2xl p-1.5 flex flex-col gap-1">
+                      <label onclick="closeImgSourceMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-cyan-500/25 text-xs font-extrabold text-white cursor-pointer transition whitespace-nowrap">
+                        <span>📸</span><span>كاميرا (تصوّر)</span>
+                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatImageUpload(this)" />
+                      </label>
+                      <label onclick="closeImgSourceMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-purple-500/25 text-xs font-extrabold text-white cursor-pointer transition whitespace-nowrap">
+                        <span>🖼️</span><span>معرض الصور</span>
+                        <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(this)" />
+                      </label>
+                    </div>
+                  </div>
                   <input id="chat-input" type="text" placeholder="اكتب رسالتك..." class="flex-1 min-w-0 px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
                   <button onclick="sendChatMessage()" class="btn-neon w-9 h-9 sm:w-10 sm:h-10 rounded-2xl flex items-center justify-center text-sm sm:text-base shrink-0" title="إرسال">
                     ➤
@@ -3864,6 +3875,23 @@
       });
       if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
     }
+
+    function toggleImgSourceMenu(e) {
+      if (e) e.stopPropagation();
+      const m = document.getElementById('img-source-menu');
+      if (!m) return;
+      m.classList.toggle('hidden');
+    }
+    function closeImgSourceMenu() {
+      const m = document.getElementById('img-source-menu');
+      if (m) m.classList.add('hidden');
+    }
+    document.addEventListener('click', (e) => {
+      const m = document.getElementById('img-source-menu');
+      if (m && !m.classList.contains('hidden') && !m.parentElement.contains(e.target)) {
+        m.classList.add('hidden');
+      }
+    });
 
     function openImageLightbox(msgId) {
       const room = getActiveRoom();
