@@ -299,7 +299,7 @@
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
-  <script src="https://unpkg.com/@daily-co/daily-js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
 <body class="relative selection:bg-pink-500/40 selection:text-white">
   <!-- Ambient Background -->
@@ -721,12 +721,13 @@
     }
 
     // =========================================================
-    // 1.5) REAL-TIME VOICE + LOCAL MUSIC (Daily.co SFU)
+    // 1.5) REAL-TIME VOICE + LOCAL MUSIC (LiveKit Cloud SFU)
     // =========================================================
-    let dailyCall = null;
-    let dailyRoomId = '';
-    let dailyState = 'idle'; // idle | joining | connected | error
-    let dailyJoining = false;
+    let lkRoom = null;
+    let lkRoomId = '';
+    let lkState = 'idle'; // idle | joining | connected | error
+    let lkJoining = false;
+    let lkMusicPub = null;
     let rtcDestNode = null;
     let rtcOutStream = null;
     let localMusicStream = null;
@@ -734,8 +735,8 @@
     let localMusicSourceNode = null;
     let localMusicSourceEl = null;
     let musicMixDest = null;
-    let musicMixMicGain = null;
     let musicMixSongGain = null;
+    let musicMixMicGain = null;
     let isLocalMusicPlaying = false;
 
     function getSafeMasterVolume() {
@@ -747,7 +748,7 @@
     function updateRtcStatusBadge(overrideState) {
       const el = document.getElementById('rtc-status-badge');
       if (!el) return;
-      const st = overrideState || dailyState;
+      const st = overrideState || lkState;
       if (st === 'connected') {
         el.textContent = '• 🟢 صوت';
         el.className = 'mr-1 text-[10px] font-bold whitespace-nowrap text-emerald-300';
@@ -782,6 +783,9 @@
 
     function unlockRemoteAudio() {
       const vol = getSafeMasterVolume();
+      if (lkRoom && typeof lkRoom.startAudio === 'function') {
+        lkRoom.startAudio().catch(() => {});
+      }
       document.querySelectorAll('#remote-audio-container audio').forEach(a => {
         a.muted = false;
         a.volume = vol;
@@ -789,21 +793,26 @@
       });
     }
 
-    function attachDailyAudioTrack(sessionId, track) {
+    function attachLkAudioTrack(track, trackSid, participantId) {
       if (!track || track.kind !== 'audio') return;
       const box = getRtcAudioContainer();
-      const elId = 'daily-audio-' + sessionId;
+      const elId = 'lk-audio-' + (trackSid || (participantId + '-' + Math.random().toString(36).slice(2, 6)));
       let audio = document.getElementById(elId);
-      if (!audio) {
+      if (audio) return;
+      try {
+        audio = track.attach();
+      } catch (e) {
         audio = document.createElement('audio');
-        audio.id = elId;
-        audio.dataset.peerId = sessionId;
-        audio.autoplay = true;
-        audio.playsInline = true;
-        box.appendChild(audio);
+        if (track.mediaStreamTrack) {
+          audio.srcObject = new MediaStream([track.mediaStreamTrack]);
+        }
       }
-      audio.srcObject = new MediaStream([track]);
+      audio.id = elId;
+      audio.dataset.peerId = participantId || '';
+      audio.autoplay = true;
+      audio.playsInline = true;
       audio.volume = getSafeMasterVolume();
+      box.appendChild(audio);
       const p = audio.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
@@ -814,67 +823,71 @@
       }
     }
 
-    function removeDailyAudioTrack(sessionId) {
-      const el = document.getElementById('daily-audio-' + sessionId);
-      if (el) el.remove();
-      document.querySelectorAll(`[data-peer-id="${sessionId}"]`).forEach(x => x.remove());
+    function removeLkAudioTrack(track, trackSid) {
+      try {
+        if (track && typeof track.detach === 'function') {
+          track.detach().forEach(el => el.remove());
+        }
+      } catch (e) {}
+      if (trackSid) {
+        const el = document.getElementById('lk-audio-' + trackSid);
+        if (el) el.remove();
+      }
     }
 
-    function clearAllDailyAudio() {
+    function clearAllLkAudio() {
       document.querySelectorAll('#remote-audio-container audio').forEach(x => x.remove());
     }
 
-    function loadDailySdkIfNeeded() {
-      if (window.DailyIframe) return Promise.resolve(true);
+    function loadLiveKitSdkIfNeeded() {
+      if (window.LivekitClient) return Promise.resolve(true);
       return new Promise((resolve) => {
         const sc = document.createElement('script');
-        sc.src = 'https://unpkg.com/@daily-co/daily-js';
+        sc.src = 'https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js';
         sc.crossOrigin = 'anonymous';
-        sc.onload = () => resolve(!!window.DailyIframe);
+        sc.onload = () => resolve(!!window.LivekitClient);
         sc.onerror = () => resolve(false);
         document.head.appendChild(sc);
       });
     }
 
-    function getLocalBroadcastTrack() {
-      if (isLocalMusicPlaying && musicMixDest && musicMixDest.stream) {
-        const mt = musicMixDest.stream.getAudioTracks()[0];
-        if (mt && mt.readyState === 'live') return mt;
+    async function updateAllRtcSenders() {
+      if (!lkRoom || lkState !== 'connected') return;
+      try {
+        await lkRoom.localParticipant.setMicrophoneEnabled(!!state.micOpen);
+      } catch (e) {
+        try {
+          if (state.micOpen) {
+            showToast('تعذر تفعيل الميك — تأكد من صلاحية الميكروفون في المتصفح 🎙️', 'error');
+          }
+        } catch (_) {}
       }
-      if (state.voiceMode !== 'normal' && rtcOutStream) {
-        const t = rtcOutStream.getAudioTracks()[0];
-        if (t && t.readyState === 'live') return t;
-      }
-      if (micStream) {
-        const t = micStream.getAudioTracks()[0];
-        if (t && t.readyState === 'live') return t;
-      }
-      return null;
     }
 
-    async function updateAllRtcSenders() {
-      if (!dailyCall) return;
+    async function publishLocalMusicTrack() {
+      if (!lkRoom || lkState !== 'connected' || !musicMixDest || !musicMixDest.stream) return;
+      const track = musicMixDest.stream.getAudioTracks()[0];
+      if (!track || track.readyState !== 'live') return;
       try {
-        if (isLocalMusicPlaying && musicMixDest) {
-          if (musicMixMicGain) musicMixMicGain.gain.value = state.micOpen ? 1 : 0;
-          const mt = musicMixDest.stream.getAudioTracks()[0];
-          if (mt && mt.readyState === 'live') {
-            await dailyCall.setInputDevicesAsync({ audioSource: mt }).catch(() => {});
-            await dailyCall.setLocalAudio(true).catch(() => {});
-            return;
-          }
+        if (lkMusicPub && lkMusicPub.track) {
+          return; // already published
         }
-        if (state.micOpen && state.voiceMode !== 'normal' && rtcOutStream) {
-          const ft = rtcOutStream.getAudioTracks()[0];
-          if (ft && ft.readyState === 'live') {
-            await dailyCall.setInputDevicesAsync({ audioSource: ft }).catch(() => {});
-            await dailyCall.setLocalAudio(true).catch(() => {});
-            return;
-          }
-        }
-        await dailyCall.setInputDevicesAsync({ audioSource: true }).catch(() => {});
-        await dailyCall.setLocalAudio(!!state.micOpen).catch(() => {});
+        lkMusicPub = await lkRoom.localParticipant.publishTrack(track, {
+          name: 'room-music',
+          source: window.LivekitClient.Track.Source.Unknown,
+          dtx: false,
+          red: true
+        });
       } catch (e) {}
+    }
+
+    async function unpublishLocalMusicTrack() {
+      if (lkRoom && lkMusicPub && lkMusicPub.track) {
+        try {
+          await lkRoom.localParticipant.unpublishTrack(lkMusicPub.track, false);
+        } catch (e) {}
+      }
+      lkMusicPub = null;
     }
 
     async function ensureMusicMixAndPlay() {
@@ -888,12 +901,9 @@
       if (!musicMixDest) {
         musicMixDest = ctx.createMediaStreamDestination();
         musicMixSongGain = ctx.createGain();
-        musicMixSongGain.gain.value = 0.85;
+        musicMixSongGain.gain.value = 0.9;
         musicMixSongGain.connect(musicMixDest);
         musicMixSongGain.connect(ctx.destination);
-        musicMixMicGain = ctx.createGain();
-        musicMixMicGain.gain.value = state.micOpen ? 1 : 0;
-        musicMixMicGain.connect(musicMixDest);
       }
       if (localMusicSourceEl !== el) {
         try {
@@ -903,24 +913,19 @@
           localMusicSourceNode = ctx.createMediaElementSource(el);
           localMusicSourceNode.connect(musicMixSongGain);
           localMusicSourceEl = el;
-        } catch (e) {
-          // Element may already be connected; ignore cleanly
-        }
-      }
-      if (micSource && musicMixMicGain) {
-        try { micSource.connect(musicMixMicGain); } catch (e) {}
+        } catch (e) {}
       }
       isLocalMusicPlaying = true;
       localMusicStream = musicMixDest.stream;
       localMusicTrack = musicMixDest.stream.getAudioTracks()[0] || null;
-      await updateAllRtcSenders();
+      await publishLocalMusicTrack();
     }
 
     function detachLocalMusicFromPeers() {
       isLocalMusicPlaying = false;
+      unpublishLocalMusicTrack().catch(() => {});
       localMusicTrack = null;
       localMusicStream = null;
-      updateAllRtcSenders();
     }
 
     function bindLocalMusicStreamHandlers() {
@@ -940,7 +945,6 @@
 
       el.addEventListener('pause', () => {
         isLocalMusicPlaying = false;
-        updateAllRtcSenders();
         sendRoomBroadcast('music-sync', {
           from: state.clientId,
           action: 'local-pause',
@@ -950,7 +954,7 @@
 
       el.addEventListener('ended', () => {
         isLocalMusicPlaying = false;
-        updateAllRtcSenders();
+        unpublishLocalMusicTrack().catch(() => {});
         sendRoomBroadcast('music-sync', { from: state.clientId, action: 'stop' });
       });
     }
@@ -981,111 +985,114 @@
       }
     }
 
-    async function joinDailyRoom(roomId) {
-      if (!roomId || dailyJoining) return;
-      if (dailyCall && dailyRoomId === roomId && dailyState === 'connected') return;
-      dailyJoining = true;
-      dailyState = 'joining';
+    async function joinLiveKitRoom(roomId) {
+      if (!roomId || lkJoining) return;
+      if (lkRoom && lkRoomId === roomId && lkState === 'connected') return;
+      lkJoining = true;
+      lkState = 'joining';
       updateRtcStatusBadge('joining');
 
       try {
-        await leaveDailyRoom(true);
-        dailyRoomId = roomId;
-        const sdkOk = await loadDailySdkIfNeeded();
-        if (!sdkOk || !window.DailyIframe) {
-          throw new Error('تعذر تحميل مكتبة الصوت (Daily)');
+        await leaveLiveKitRoom(true);
+        lkRoomId = roomId;
+        const sdkOk = await loadLiveKitSdkIfNeeded();
+        if (!sdkOk || !window.LivekitClient) {
+          throw new Error('تعذر تحميل مكتبة الصوت (LiveKit)');
         }
 
         const res = await fetch('/api/voice-room', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ roomId })
+          body: JSON.stringify({
+            roomId,
+            identity: state.clientId,
+            name: (state.user && state.user.name) || 'ضيف'
+          })
         });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.url) {
-          throw new Error(data.error || 'تعذر إنشاء غرفة الصوت على السيرفر');
+        if (!res.ok || !data.url || !data.token) {
+          throw new Error(data.error || 'تعذر تجهيز توكن غرفة الصوت');
         }
 
-        dailyCall = window.DailyIframe.createCallObject({
-          audioSource: true,
-          videoSource: false
-        });
-
-        dailyCall.on('joined-meeting', () => {
-          dailyState = 'connected';
-          updateRtcStatusBadge('connected');
-          try {
-            const parts = dailyCall.participants() || {};
-            Object.values(parts).forEach(part => {
-              if (!part.local && part.tracks && part.tracks.audio && part.tracks.audio.persistentTrack) {
-                attachDailyAudioTrack(part.session_id, part.tracks.audio.persistentTrack);
-              }
-            });
-          } catch (e) {}
-          updateAllRtcSenders();
-        });
-
-        dailyCall.on('track-started', (ev) => {
-          if (ev && ev.participant && !ev.participant.local && ev.track && ev.track.kind === 'audio') {
-            attachDailyAudioTrack(ev.participant.session_id, ev.track);
+        const { Room, RoomEvent } = window.LivekitClient;
+        lkRoom = new Room({
+          adaptiveStream: true,
+          dynacast: true,
+          audioCaptureDefaults: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
           }
         });
 
-        dailyCall.on('track-stopped', (ev) => {
-          if (ev && ev.participant && !ev.participant.local && ev.track && ev.track.kind === 'audio') {
-            removeDailyAudioTrack(ev.participant.session_id);
+        lkRoom.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+          if (track && track.kind === 'audio') {
+            attachLkAudioTrack(track, publication && publication.trackSid, participant && participant.identity);
           }
         });
 
-        dailyCall.on('participant-left', (ev) => {
-          if (ev && ev.participant) {
-            removeDailyAudioTrack(ev.participant.session_id);
+        lkRoom.on(RoomEvent.TrackUnsubscribed, (track, publication) => {
+          removeLkAudioTrack(track, publication && publication.trackSid);
+        });
+
+        lkRoom.on(RoomEvent.ParticipantDisconnected, (participant) => {
+          if (participant && participant.identity) {
+            document.querySelectorAll(`[data-peer-id="${participant.identity}"]`).forEach(el => el.remove());
           }
         });
 
-        dailyCall.on('error', (ev) => {
-          dailyState = 'error';
-          updateRtcStatusBadge('error');
-          const msg = (ev && (ev.errorMsg || ev.error)) || 'حصل خطأ في اتصال الصوت';
-          showToast('🔴 ' + msg, 'error');
+        lkRoom.on(RoomEvent.AudioPlaybackStatusChanged, () => {
+          if (lkRoom && !lkRoom.canPlaybackAudio) {
+            showToast('🔊 اضغط في أي مكان على الشاشة لتشغيل الصوت!', 'info');
+            const resume = () => { unlockRemoteAudio(); document.removeEventListener('click', resume); };
+            document.addEventListener('click', resume, { once: true });
+          }
         });
 
-        dailyCall.on('left-meeting', () => {
-          clearAllDailyAudio();
+        lkRoom.on(RoomEvent.Disconnected, () => {
+          clearAllLkAudio();
+          if (lkState === 'connected') {
+            lkState = 'error';
+            updateRtcStatusBadge('error');
+          }
         });
 
-        await dailyCall.join({
-          url: data.url,
-          startAudioOff: !state.micOpen,
-          startVideoOff: true,
-          userName: (state.user && state.user.name) || 'ضيف'
-        });
+        await lkRoom.connect(data.url, data.token);
+        lkState = 'connected';
+        updateRtcStatusBadge('connected');
+
+        if (state.micOpen) {
+          await updateAllRtcSenders();
+        }
+        if (isLocalMusicPlaying) {
+          await publishLocalMusicTrack();
+        }
       } catch (e) {
-        dailyState = 'error';
+        lkState = 'error';
         updateRtcStatusBadge('error');
         showToast('🔴 ' + (e && e.message ? e.message : 'فشل ربط الصوت'), 'error');
       } finally {
-        dailyJoining = false;
+        lkJoining = false;
       }
     }
 
-    async function leaveDailyRoom(silent) {
-      clearAllDailyAudio();
-      if (dailyCall) {
-        const old = dailyCall;
-        dailyCall = null;
-        try { await old.leave(); } catch (e) {}
-        try { old.destroy(); } catch (e) {}
+    async function leaveLiveKitRoom(silent) {
+      clearAllLkAudio();
+      lkMusicPub = null;
+      if (lkRoom) {
+        const old = lkRoom;
+        lkRoom = null;
+        try { await old.disconnect(); } catch (e) {}
       }
-      dailyRoomId = '';
+      lkRoomId = '';
       if (!silent) {
-        dailyState = 'idle';
+        lkState = 'idle';
         updateRtcStatusBadge('idle');
       }
     }
 
     function leaveActiveRoomChannel() {
-      leaveDailyRoom(false);
+      leaveLiveKitRoom(false);
       if (activeRoomChannel && sb) {
         try { sb.removeChannel(activeRoomChannel); } catch (e) {}
       }
@@ -1096,7 +1103,7 @@
       if (!sb) return;
       if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
       leaveActiveRoomChannel();
-      joinDailyRoom(roomId);
+      joinLiveKitRoom(roomId);
       activeRoomChannel = sb
         .channel('room-' + roomId, { config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } } })
         .on('presence', { event: 'sync' }, () => {
