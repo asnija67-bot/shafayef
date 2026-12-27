@@ -180,17 +180,6 @@ const CREATIVE_ANGLES = [
   "فكرة جريئة وشقية بس خفيفة وممتعة",
   "مقارنة أو اختيار صعب يورّط اللاعب",
   "حاجة ليها علاقة بشخص جوه الغرفة أو بالشات",
-  "حاجه ليها علاقه ب الجنس",
-  "شتائم مصرية",
-  "حاجه ليها علاقة بي ضرب العشرات",
-  "حاجه ليها علاقة بي السكس",
-  "حاجه ليها علاقه ب السبعه ونص",
-  "النيك",
-  "بزاز",
-  "طيز",
-  "كس",
-  "زوبر",
-  "تحديات ارسال صور لي اعضائك",
 ];
 
 function pickOneRandom(list: string[]): string {
@@ -238,7 +227,13 @@ export async function POST(req: NextRequest) {
     .map((m) => {
       const g =
         m.gender === "female" ? " (بنت)" : m.gender === "male" ? " (ولد)" : "";
-      return `- ${m.senderName || "مجهول"}${g}: ${m.text}`; }) .join("\n");  const avoidList = previousPrompts.slice(-30).filter(Boolean).join(" | ") || "لا يوجد";  const systemPrompt = `${SHAFEH_PERSONALITY_0.trim()}
+      return `- ${m.senderName || "مجهول"}${g}: ${m.text}`;
+    })
+    .join("\n");
+
+  const avoidList = previousPrompts.slice(-30).filter(Boolean).join(" | ") || "لا يوجد";
+
+  const systemPrompt = `${SHAFEH_PERSONALITY_0.trim()}
 
 معلومات إلزامية عن اللاعب اللي بتكلمه دلوقتي:
 - اسمه: "${cleanName}" (ناديه باسمه زي "يا ${cleanName}" لو مناسب، ومعاه كلام تشجيع طبيعي ومتنوع زي "${cheerWord}" بس بدون مبالغة أو تكرار ألقاب ثابتة).
@@ -325,4 +320,81 @@ ${SHAFEH_JUDGE_RULES_0.trim()}
     userPrompt = `اللاعب "${cleanName}" (${genderLabel}) بعت الصورة دي كإثبات لتنفيذ التحدي ده بالظبط:
 "${message || "التحدي المطلوب"}"
 
-ق
+قواعد صارمة جداً:
+- ركّز على المطلوب في التحدي بالحرف — متخرجش برا الموضوع خالص!
+- لو الحاجة المطلوبة في التحدي ظاهرة بوضوح في الصورة فعلاً: قول إنها مطابقة وحيّي "${cleanName}" بكلمة تشجيع زي "${cheerWord}" في سطر أو سطرين بالمصري.
+- لو الصورة مش مطابقة، أو الحاجة المطلوبة مش باينة، أو بيهزر بصورة تانية: ارفضها بوضوح وبأسلوب مصري خفيف وقوله يبعت الصورة الصح بتاعت التحدي ده أو ياخد عقاب!`;
+    contentParts.push({ text: userPrompt });
+    contentParts.push({
+      inline_data: {
+        mime_type: "image/jpeg",
+        data: cleanBase64,
+      },
+    });
+  } else {
+    return NextResponse.json({ error: "action غير معروف" }, { status: 400 });
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14000);
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const res = await fetch(url, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey,
+      },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: "user", parts: contentParts }],
+        generationConfig: { maxOutputTokens: 250 },
+      }),
+    });
+    clearTimeout(timer);
+
+    if (!res.ok) {
+      const errText = await res.text();
+      let msg = `Gemini API رفض الطلب (${res.status}) — تأكد من المفتاح.`;
+      if (res.status === 400 || res.status === 403) {
+        msg = `مفتاح GEMINI_API_KEY غير صحيح أو مرفوض (${res.status}). تأكد إنك نسخته كامل بدون مسافات.`;
+      } else if (res.status === 404) {
+        msg = `الموديل ${model} غير متاح (${res.status}) — جرب تغير GEMINI_MODEL في Vercel.`;
+      } else if (res.status === 429) {
+        msg = "عدّيت حد الطلبات المجاني دلوقتي (429) — استنى ثواني وجرب تاني.";
+      }
+      return NextResponse.json(
+        { error: msg, status: res.status, details: errText.slice(0, 220) },
+        { status: 502 }
+      );
+    }
+
+    const data = await res.json();
+    const parts: Array<{ text?: string; thought?: boolean }> =
+      data?.candidates?.[0]?.content?.parts || [];
+    const reply = parts
+      .filter((p) => !p?.thought && typeof p?.text === "string")
+      .map((p) => p.text)
+      .join("")
+      .trim();
+
+    if (!reply) {
+      return NextResponse.json(
+        { error: "Gemini مرجّعش رد (ممكن الفلتر وقّف الرد) — جرب تاني." },
+        { status: 502 }
+      );
+    }
+    return NextResponse.json({ reply });
+  } catch (err: unknown) {
+    const isAbort = err instanceof Error && err.name === "AbortError";
+    return NextResponse.json(
+      {
+        error: isAbort
+          ? "الاتصال بـ Gemini أخد وقت طويل (Timeout) — جرب تبعت تاني."
+          : "حصل خطأ في السيرفر أثناء الاتصال بـ Gemini.",
+      },
+      { status: 504 }
+    );
+  }
+}

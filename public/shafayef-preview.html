@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v13_images_timers_1';
+      window.__SHAFAYEF_APP_VERSION = 'v13_images_timers_2';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3206,13 +3206,13 @@
 
     function viewLobby() {
       const nowMs = Date.now();
-      const filtered = state.rooms.filter(r => {
-        if (state.roomFilter !== 'all' && r.type !== state.roomFilter) return false;
+      const visibleAll = state.rooms.filter(r => {
         const liveCount = lobbyPresenceMap[r.id] || 0;
         if (liveCount > 0) return true;
         const createdMs = r.createdAt ? new Date(r.createdAt).getTime() : 0;
         return createdMs && (nowMs - createdMs < 120000);
       });
+      const filtered = visibleAll.filter(r => state.roomFilter === 'all' || r.type === state.roomFilter);
       const userEmoji = state.user.gender === 'female' ? '👩' : '🧑';
 
       return `
@@ -3252,7 +3252,7 @@
           <!-- Filters -->
           <div class="flex items-center justify-between gap-3 mb-4 flex-wrap">
             <div class="flex items-center gap-2">
-              <button onclick="setRoomFilter('all')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='all' ? 'border-purple-400 bg-purple-500/25 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">الكل (${state.rooms.length})</button>
+              <button onclick="setRoomFilter('all')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='all' ? 'border-purple-400 bg-purple-500/25 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">الكل (${visibleAll.length})</button>
               <button onclick="setRoomFilter('public')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='public' ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🌍 عامة</button>
               <button onclick="setRoomFilter('private')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='private' ? 'border-pink-400 bg-pink-500/25 text-pink-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🔒 خاصة</button>
             </div>
