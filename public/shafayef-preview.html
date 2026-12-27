@@ -1655,6 +1655,7 @@
       if (lbl) lbl.textContent = val + '%';
       const audio = document.getElementById('room-local-audio');
       if (audio) audio.volume = state.masterVolume;
+      if (typeof applyXmasVolume === 'function') applyXmasVolume();
       document.querySelectorAll('#remote-audio-container audio').forEach(a => { a.volume = getSafeMasterVolume(); });
     }
 
@@ -1664,31 +1665,31 @@
     }
 
     // =========================================================
-    // COZY CHRISTMAS AMBIENT MUSIC BOX (Web Audio, zero external files)
+    // COZY MULTI-INSTRUMENT CHRISTMAS AMBIENT MP3 (Soft & Relaxing)
     // =========================================================
-    let xmasTimer = null;
-    let xmasNoteIdx = 0;
     let xmasUnlocked = false;
     let xmasPausedForSong = false;
 
-    // Gentle music-box melody: [freqHz, durationMs] (0 = soft rest)
-    const XMAS_MELODY = [
-      // We Wish You a Merry Christmas (soft music-box motif)
-      [392.00, 520], [523.25, 520], [523.25, 280], [587.33, 280], [523.25, 280], [493.88, 280],
-      [440.00, 520], [440.00, 520], [440.00, 520],
-      [587.33, 520], [587.33, 280], [659.25, 280], [587.33, 280], [523.25, 280],
-      [493.88, 520], [392.00, 520], [392.00, 520],
-      [659.25, 520], [659.25, 280], [698.46, 280], [659.25, 280], [587.33, 280],
-      [523.25, 520], [440.00, 520], [392.00, 320], [392.00, 320],
-      [440.00, 520], [587.33, 520], [493.88, 520], [523.25, 1050],
-      [0, 600],
-      // Soft Silent Night phrase
-      [392.00, 760], [440.00, 300], [392.00, 540], [329.63, 1200],
-      [392.00, 760], [440.00, 300], [392.00, 540], [329.63, 1200],
-      [587.33, 980], [587.33, 520], [493.88, 1200],
-      [523.25, 980], [523.25, 520], [392.00, 1250],
-      [0, 900]
-    ];
+    function getXmasAudioEl() {
+      let el = document.getElementById('xmas-ambient-audio');
+      if (!el) {
+        el = document.createElement('audio');
+        el.id = 'xmas-ambient-audio';
+        el.src = '/xmas-ambient.mp3';
+        el.loop = true;
+        el.preload = 'auto';
+        el.className = 'hidden';
+        document.body.appendChild(el);
+      }
+      return el;
+    }
+
+    function applyXmasVolume() {
+      const el = document.getElementById('xmas-ambient-audio');
+      if (!el) return;
+      // Quiet, cozy background level so chat & voices always stay crystal-clear
+      el.volume = Math.max(0, Math.min(0.32, getSafeMasterVolume() * 0.24));
+    }
 
     function isAnyRoomSongActive() {
       if (state.music && state.music.mode === 'link' && state.music.embedUrl) return true;
@@ -1698,80 +1699,26 @@
       return false;
     }
 
-    function playXmasBellNote(freq, durMs) {
-      if (!freq || !state.xmasMusicEnabled || xmasPausedForSong) return;
-      const master = getSafeMasterVolume();
-      if (master <= 0.01) return;
-      const ctx = ensureAudioCtx();
-      if (!ctx || ctx.state !== 'running') return;
-      const now = ctx.currentTime;
-      const dur = Math.max(0.45, durMs / 1000);
-      const gainVal = Math.min(0.11, master * 0.11);
-
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc1.type = 'sine';
-      osc2.type = 'triangle';
-      osc1.frequency.setValueAtTime(freq, now);
-      osc2.frequency.setValueAtTime(freq * 2, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur * 1.45);
-
-      const overtoneGain = ctx.createGain();
-      overtoneGain.gain.value = 0.18;
-
-      osc1.connect(gain);
-      osc2.connect(overtoneGain);
-      overtoneGain.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc1.start(now);
-      osc2.start(now);
-      osc1.stop(now + dur * 1.5);
-      osc2.stop(now + dur * 1.5);
-    }
-
-    function stopXmasMusicLoop() {
-      if (xmasTimer) { clearTimeout(xmasTimer); xmasTimer = null; }
-    }
-
-    function tickXmasMusic() {
-      if (!state.xmasMusicEnabled || xmasPausedForSong || !xmasUnlocked) {
-        stopXmasMusicLoop();
-        return;
-      }
-      if (isAnyRoomSongActive()) {
-        xmasPausedForSong = true;
-        stopXmasMusicLoop();
-        return;
-      }
-      const [freq, dur] = XMAS_MELODY[xmasNoteIdx % XMAS_MELODY.length];
-      xmasNoteIdx = (xmasNoteIdx + 1) % XMAS_MELODY.length;
-      playXmasBellNote(freq, dur);
-      xmasTimer = setTimeout(tickXmasMusic, dur);
-    }
-
     function syncXmasMusicState() {
       const cb = document.getElementById('xmas-music-toggle');
       if (cb) cb.checked = !!state.xmasMusicEnabled;
+      const el = getXmasAudioEl();
+      applyXmasVolume();
       const songPlaying = isAnyRoomSongActive();
+
       if (!state.xmasMusicEnabled) {
         xmasPausedForSong = false;
-        stopXmasMusicLoop();
+        try { el.pause(); } catch (e) {}
         return;
       }
       if (songPlaying) {
         xmasPausedForSong = true;
-        stopXmasMusicLoop();
+        try { el.pause(); } catch (e) {}
         return;
       }
-      // Resume automatically when song ends/cancels if user still has it enabled
       xmasPausedForSong = false;
-      if (xmasUnlocked && !xmasTimer) {
-        tickXmasMusic();
+      if (xmasUnlocked && el.paused) {
+        el.play().catch(() => {});
       }
     }
 
@@ -1780,21 +1727,19 @@
       try { localStorage.setItem('shafayef_xmas_music', checked ? '1' : '0'); } catch (e) {}
       if (checked) {
         xmasUnlocked = true;
-        ensureAudioCtx();
         playSound('pop');
         syncXmasMusicState();
         showToast(isAnyRoomSongActive() ? '🎄 اتفعّلت — هتشتغل تلقائي أول ما الأغنية تخلص' : '🎄 تم تشغيل موسيقى الكريسماس الهادئة', 'success');
       } else {
-        stopXmasMusicLoop();
+        const el = getXmasAudioEl();
+        try { el.pause(); } catch (e) {}
         showToast('🔇 اتقفلت موسيقى الكريسماس', 'info');
       }
     }
 
-    // Unlock ambient Christmas music on first user gesture
     function unlockXmasMusicOnce() {
       if (xmasUnlocked) return;
       xmasUnlocked = true;
-      ensureAudioCtx();
       syncXmasMusicState();
       document.removeEventListener('pointerdown', unlockXmasMusicOnce);
     }
@@ -3638,5 +3583,6 @@
     window.addEventListener('online', handleReturnToApp);
   </script>
   <div id="remote-audio-container" class="hidden"></div>
+  <audio id="xmas-ambient-audio" src="/xmas-ambient.mp3" loop preload="auto" class="hidden"></audio>
 </body>
 </html>
