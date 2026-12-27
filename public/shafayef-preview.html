@@ -625,9 +625,12 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      if (localStorage.getItem('shafayef_theme_v') !== 'xmas2027') {
-        localStorage.removeItem('shafayef_user');
-        localStorage.setItem('shafayef_theme_v', 'xmas2027');
+      window.__SHAFAYEF_APP_VERSION = 'xmas2027_v2';
+      if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
+        try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+        try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
+        try { window.location.hash = ''; } catch (e) {}
+        localStorage.setItem('shafayef_theme_v', window.__SHAFAYEF_APP_VERSION);
       }
       const saved = localStorage.getItem('shafayef_user');
       if (saved) {
@@ -3581,6 +3584,26 @@
     });
     window.addEventListener('focus', handleReturnToApp);
     window.addEventListener('online', handleReturnToApp);
+
+    // Auto-update & force re-entry when a new version is deployed on Vercel (even without manual refresh!)
+    async function checkForAppUpdate() {
+      try {
+        if (document.visibilityState !== 'visible') return;
+        const res = await fetch('/version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.v && window.__SHAFAYEF_APP_VERSION && data.v !== window.__SHAFAYEF_APP_VERSION) {
+          try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+          try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
+          try { localStorage.setItem('shafayef_theme_v', data.v); } catch (e) {}
+          window.location.href = window.location.origin + '/shafayef-preview.html';
+        }
+      } catch (e) {}
+    }
+    setInterval(checkForAppUpdate, 20000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForAppUpdate();
+    });
   </script>
   <div id="remote-audio-container" class="hidden"></div>
   <audio id="xmas-ambient-audio" src="/xmas-ambient.mp3" loop preload="auto" class="hidden"></audio>
