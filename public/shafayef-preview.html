@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v15_cam_gallery';
+      window.__SHAFAYEF_APP_VERSION = 'v16_persist_images';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -765,18 +765,25 @@
         console.warn('loadRoomMessages error:', error.message);
         return;
       }
-      room.messages = (data || []).map(row => ({
-        id: row.id,
-        senderId: row.sender_id === state.clientId ? 'me' : row.sender_id,
-        senderName: row.sender_name,
-        gender: row.gender || 'male',
-        avatar: row.avatar || '😎',
-        text: row.text,
-        time: formatArabicTime(row.created_at),
-        reactions: {},
-        replyTo: row.reply_to || null,
-        type: row.type || 'text'
-      }));
+      const loaded = (data || []).map(row => {
+        const rawText = typeof row.text === 'string' ? row.text : '';
+        const isImg = rawText.startsWith('__SHF_IMG__:');
+        return {
+          id: row.id,
+          senderId: row.sender_id === state.clientId ? 'me' : row.sender_id,
+          senderName: row.sender_name,
+          gender: row.gender || 'male',
+          avatar: row.avatar || '😎',
+          text: isImg ? '' : rawText,
+          imageData: isImg ? rawText.slice('__SHF_IMG__:'.length) : '',
+          time: formatArabicTime(row.created_at),
+          reactions: {},
+          replyTo: row.reply_to || null,
+          type: isImg ? 'image' : (row.type || 'text')
+        };
+      });
+      const prevLocalImgs = (room.messages || []).filter(m => m && m.imageData && !loaded.some(x => x.id === m.id));
+      room.messages = loaded.concat(prevLocalImgs);
       if (state.activeRoomId === roomId && state.screen === 'room') {
         renderRoomChatMessages();
         scrollChatBottom();
@@ -793,8 +800,8 @@
           sender_name: msg.senderName,
           gender: msg.gender || 'male',
           avatar: msg.avatar || '😎',
-          text: msg.text,
-          type: msg.type || 'text',
+          text: msg.imageData ? ('__SHF_IMG__:' + msg.imageData) : (msg.text || ''),
+          type: msg.imageData ? 'image' : (msg.type || 'text'),
           reply_to: msg.replyTo || null
         });
       } catch (e) {
@@ -1403,9 +1410,10 @@
             id: row.id,
             senderId: row.sender_id === state.clientId ? 'me' : row.sender_id,
             senderName: row.sender_name,
-            gender: row.gender || 'male',
-            avatar: row.avatar || '😎',
-            text: row.text,
+        gender: row.gender || 'male',
+        avatar: row.avatar || '😎',
+        text: (typeof row.text === 'string' && row.text.startsWith('__SHF_IMG__:')) ? '' : row.text,
+        imageData: (typeof row.text === 'string' && row.text.startsWith('__SHF_IMG__:')) ? row.text.slice('__SHF_IMG__:'.length) : '',
             time: formatArabicTime(row.created_at),
             reactions: {},
             replyTo: row.reply_to || null,
@@ -3941,7 +3949,7 @@
 
       const processImage = async (img) => {
         try {
-          const maxW = 520;
+          const maxW = 480;
           const nw = img.naturalWidth || img.width || 520;
           const nh = img.naturalHeight || img.height || 520;
           const scale = nw > maxW ? (maxW / nw) : 1;
@@ -3952,7 +3960,7 @@
           canvas.height = ch;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, cw, ch);
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.62);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.58);
           const b64 = dataUrl.split(',')[1] || '';
 
           if (!b64 || dataUrl.length < 50) {
@@ -3973,7 +3981,7 @@
             replyTo: state.replyingTo ? { ...state.replyingTo } : null,
             type: 'image'
           };
-          room.messages.push(msgObj);
+          pushAndPersistRoomMsg(room, msgObj);
           const wasReplyingToShafah = !!(msgObj.replyTo && msgObj.replyTo.senderName && msgObj.replyTo.senderName.trim() === 'شفه');
           const myActiveDare = state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName);
           state.replyingTo = null;
@@ -4034,6 +4042,22 @@
           cleanupInput();
         }
       };
+
+      if (typeof createImageBitmap === 'function') {
+        createImageBitmap(file).then(bmp => {
+          processImage(bmp);
+          try { if (bmp.close) bmp.close(); } catch (e) {}
+        }).catch(() => {
+          const imgFallback = new Image();
+          imgFallback.onload = () => processImage(imgFallback);
+          imgFallback.onerror = () => {
+            showToast('⚠️ تعذر فتح الصورة — جرب صورة تانية', 'error');
+            cleanupInput();
+          };
+          imgFallback.src = objectUrl;
+        });
+        return;
+      }
 
       const img = new Image();
       img.onload = () => processImage(img);
