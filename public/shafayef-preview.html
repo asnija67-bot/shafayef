@@ -1365,7 +1365,7 @@
           if (state.screen === 'room') {
             renderRoomVoiceSection();
             const mc = document.getElementById('room-member-count');
-            if (mc) mc.textContent = room.members.length + ' موجودين';
+            if (mc) mc.textContent = room.members.filter(m => m.id !== 'bot-shafayef').length + ' موجودين';
             updateRtcStatusBadge();
           }
           const remoteRealIds = list
@@ -1393,6 +1393,7 @@
         })
         .on('broadcast', { event: 'music-sync' }, ({ payload }) => handleMusicSyncBroadcast(payload))
         .on('broadcast', { event: 'game-sync' }, ({ payload }) => handleGameSyncBroadcast(payload))
+        .on('broadcast', { event: 'image-msg' }, ({ payload }) => handleIncomingImageMsg(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
           const room = getActiveRoom();
@@ -2308,7 +2309,7 @@
       playSound('pop');
       const url = `${window.location.origin}/shafayef-preview.html#room=${room.id}`;
       document.getElementById('invite-room-title').textContent = room.name;
-      document.getElementById('invite-room-meta').textContent = `${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'} • ${room.members.length} موجودين`;
+      document.getElementById('invite-room-meta').textContent = `${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'} • ${room.members.filter(m => m.id !== 'bot-shafayef').length} موجودين`;
       document.getElementById('invite-link-text').textContent = url;
       const m = document.getElementById('invite-modal');
       m.classList.remove('hidden');
@@ -2465,14 +2466,17 @@
       renderReplyPreview();
       scrollChatBottom();
 
-      // Only reply in regular chat when explicitly mentioned with @شفه or @شفة
+      // Reply when user says "شفه" OR directly replies to one of "شفه"'s messages!
+      const repliedToShafah = !!(outMsg.replyTo && outMsg.replyTo.senderName && outMsg.replyTo.senderName.trim() === 'شفه');
       const mentionedShafah = /(?:^|[\s،,.!?؟@])شف[هة](?=$|[\s،,.!?؟:])/.test(text);
-      if (mentionedShafah) {
-        handleBotMention(room, text);
-      } else if (state.game.active && state.game.phase === 'answering' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName)) {
+      if (state.game.active && state.game.phase === 'answering' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName)) {
+        stopGameTimer();
         triggerAiJudgment(state.user, text);
       } else if (state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName)) {
+        stopGameTimer();
         triggerAiDareDone(state.user, text);
+      } else if (mentionedShafah || repliedToShafah) {
+        handleBotMention(room, text);
       }
     }
 
@@ -2627,6 +2631,24 @@
         });
         renderRoomChatMessages();
         scrollChatBottom();
+        startGameTimer('choose', 10, () => {
+          state.game.active = false;
+          state.game.phase = 'idle';
+          broadcastGameState();
+          pushAndPersistRoomMsg(room, {
+            id: 'ai-exp-' + Date.now(),
+            senderId: 'bot-shafayef',
+            senderName: 'شفه',
+            avatar: '💋',
+            text: `⏱️ انتهى وقت الاختيار لـ @${chosen.name} (10 ثوانٍ) — الدور اتقفل!`,
+            time: getTimeNow(),
+            reactions: {},
+            replyTo: null,
+            type: 'system'
+          });
+          renderRoomChatMessages();
+          scrollChatBottom();
+        });
       }, 550);
     }
 
@@ -2734,6 +2756,7 @@
       const playerGender = ((liveMember && liveMember.gender) || targetMsg.targetGender || state.user.gender) === 'female' ? 'female' : 'male';
       const playerRealId = resolveRealClientId(targetMsg.targetId) || state.clientId;
 
+      stopGameTimer();
       targetMsg.chosen = option;
       renderRoomChatMessages();
 
@@ -2755,7 +2778,17 @@
         state.game.currentPlayerName = playerName;
         state.game.currentPlayerGender = playerGender;
         state.game.phase = isTruth ? 'answering' : 'dared';
+        state.game.lastPromptText = aiText;
         broadcastGameState();
+        startGameTimer(isTruth ? 'answer' : 'dare', isTruth ? 60 : 240, () => {
+          autoPunishTimeout(
+            room,
+            playerRealId,
+            playerName,
+            playerGender,
+            isTruth ? `انتهت دقيقة الإجابة!` : `انتهت الـ 4 دقائق بتوع التحدي!`
+          );
+        });
 
         playSound(isTruth ? 'success' : 'dice');
         pushAndPersistRoomMsg(room, {
@@ -2852,6 +2885,7 @@
         return;
       }
 
+      stopGameTimer();
       targetMsg.refused = true;
       renderRoomChatMessages();
       playSound('pop');
@@ -3280,7 +3314,7 @@
                   <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
                     <span>${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'}</span>
                     <span>•</span>
-                    <span id="room-member-count">${room.members.length} موجودين</span><span id="rtc-status-badge" class="mr-1 text-[10px] font-bold whitespace-nowrap text-white/55"></span>
+                    <span id="room-member-count">${room.members.filter(m => m.id !== 'bot-shafayef').length} موجودين</span><span id="rtc-status-badge" class="mr-1 text-[10px] font-bold whitespace-nowrap text-white/55"></span>
                   </div>
                 </div>
               </div>
@@ -3337,6 +3371,10 @@
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-500/30 to-purple-500/30 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 flex items-center justify-center text-lg shrink-0 transition">
                     🎯
                   </button>
+                  <label title="إرسال صورة" class="w-10 h-10 rounded-2xl glass-soft hover:bg-cyan-500/25 border border-white/15 flex items-center justify-center text-lg shrink-0 cursor-pointer transition">
+                    📷
+                    <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(this)" />
+                  </label>
                   <input id="chat-input" type="text" placeholder="اكتب رسالتك أو قول شفه... 🎄" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
                   <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
                     ➤
@@ -3615,7 +3653,7 @@
               </div>
               <div class="px-3.5 py-2 rounded-2xl border text-xs sm:text-sm leading-relaxed ${bubbleClass}">
                 ${m.replyTo ? `<div class="mb-1.5 px-2.5 py-1 rounded-xl bg-black/25 border-r-2 border-cyan-400 text-[11px] text-white/75"><span class="font-extrabold text-cyan-300">${escapeHtml(m.replyTo.senderName)}:</span> ${escapeHtml(m.replyTo.text)}</div>` : ''}
-                <div class="whitespace-pre-line">${escapeHtml(m.text).trim()}</div>
+                ${m.imageData ? `<a href="${m.imageData}" target="_blank" rel="noopener"><img src="${m.imageData}" alt="صورة" class="max-w-[220px] sm:max-w-[260px] max-h-64 rounded-xl border border-white/15 mb-1.5 object-cover" /></a>` : ''}${m.text ? `<div class="whitespace-pre-line">${escapeHtml(m.text).trim()}</div>` : ''}
                 ${aiActions}
               </div>
               <div class="flex items-center gap-1 flex-wrap mt-1 px-1">
@@ -3715,6 +3753,210 @@
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') checkForAppUpdate();
     });
+
+    // =========================================================
+    // GAME TIMERS (10s choose / 60s truth / 240s dare) + CHAT IMAGES
+    // =========================================================
+    let gameTimerInterval = null;
+    let gameTimerEndAt = 0;
+    let gameTimerKind = ''; // 'choose' | 'answer' | 'dare'
+
+    function stopGameTimer() {
+      if (gameTimerInterval) { clearInterval(gameTimerInterval); gameTimerInterval = null; }
+      gameTimerEndAt = 0;
+      gameTimerKind = '';
+      const pill = document.getElementById('game-timer-pill');
+      if (pill) pill.remove();
+    }
+
+    function ensureTimerPill(text) {
+      let pill = document.getElementById('game-timer-pill');
+      const header = document.getElementById('room-voice-members');
+      if (!pill && header && header.parentElement) {
+        pill = document.createElement('div');
+        pill.id = 'game-timer-pill';
+        pill.className = 'text-center text-[11px] font-black py-1 px-3 mx-auto my-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 w-fit';
+        header.parentElement.appendChild(pill);
+      }
+      if (pill) pill.textContent = text;
+    }
+
+    function startGameTimer(kind, seconds, onExpire) {
+      stopGameTimer();
+      gameTimerKind = kind;
+      gameTimerEndAt = Date.now() + seconds * 1000;
+      const tick = () => {
+        const left = Math.max(0, Math.ceil((gameTimerEndAt - Date.now()) / 1000));
+        const mm = Math.floor(left / 60);
+        const ss = left % 60;
+        const tStr = mm > 0 ? `${mm}:${ss < 10 ? '0' : ''}${ss}` : `${left}ث`;
+        const who = state.game.currentPlayerName || '';
+        const label = kind === 'choose' ? `⏳ اختار يا @${who}: ${tStr}`
+          : kind === 'answer' ? `⏳ وقت الإجابة لـ @${who}: ${tStr}`
+          : `⏳ وقت التحدي لـ @${who}: ${tStr}`;
+        ensureTimerPill(label);
+        if (left <= 0) {
+          stopGameTimer();
+          try { if (typeof onExpire === 'function') onExpire(); } catch (e) {}
+        }
+      };
+      tick();
+      gameTimerInterval = setInterval(tick, 1000);
+    }
+
+    async function autoPunishTimeout(room, playerRealId, playerName, playerGender, reasonText) {
+      if (!room) return;
+      // Only the turn owner's client fires the AI punishment call to avoid duplicate messages
+      if (!isMyGameTurn(playerRealId, playerName)) return;
+      showBotTyping(true);
+      try {
+        const punishText = await callLiveAi({
+          action: 'punish',
+          playerName,
+          gender: playerGender,
+          previousPrompts: (state.game.usedPunishments || []).slice(-20),
+          chatHistory: getRecentChatHistory(room)
+        });
+        showBotTyping(false);
+        if (!Array.isArray(state.game.usedPunishments)) state.game.usedPunishments = [];
+        state.game.usedPunishments.push(punishText);
+        state.game.active = false;
+        state.game.phase = 'idle';
+        broadcastGameState();
+        pushAndPersistRoomMsg(room, {
+          id: 'ai-timeout-' + Date.now(),
+          senderId: 'bot-shafayef',
+          senderName: 'شفه',
+          avatar: '💋',
+          text: `⏰ ${reasonText}\n🚨 عقاب @${playerName}:\n${punishText}`,
+          time: getTimeNow(),
+          reactions: { '😂': 1 },
+          replyTo: null,
+          type: 'ai-verdict'
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      } catch (e) {
+        showBotTyping(false);
+        state.game.active = false;
+        state.game.phase = 'idle';
+        broadcastGameState();
+      }
+    }
+
+    function handleIncomingImageMsg(payload) {
+      if (!payload || payload.from === state.clientId) return;
+      const room = getActiveRoom();
+      if (!room || !payload.imageData) return;
+      if (room.messages.some(m => m.id === payload.id)) return;
+      room.messages.push({
+        id: payload.id,
+        senderId: payload.from,
+        senderName: payload.senderName || 'عضو',
+        gender: payload.gender || 'male',
+        avatar: payload.gender === 'female' ? '👩' : '🧑',
+        text: payload.text || '',
+        imageData: payload.imageData,
+        time: getTimeNow(),
+        reactions: {},
+        replyTo: payload.replyTo || null,
+        type: 'image'
+      });
+      if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
+    }
+
+    function handleChatImageUpload(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      inputEl.value = '';
+      const room = getActiveRoom();
+      if (!room) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = async () => {
+          const maxW = 720;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const cw = Math.round(img.width * scale);
+          const ch = Math.round(img.height * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = cw; canvas.height = ch;
+          canvas.getContext('2d').drawImage(img, 0, 0, cw, ch);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+          const b64 = dataUrl.split(',')[1] || '';
+
+          const msgObj = {
+            id: 'img-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            senderId: 'me',
+            senderName: state.user.name,
+            gender: state.user.gender,
+            avatar: state.user.gender === 'female' ? '👩' : '🧑',
+            text: '',
+            imageData: dataUrl,
+            time: getTimeNow(),
+            reactions: {},
+            replyTo: state.replyingTo ? { ...state.replyingTo } : null,
+            type: 'image'
+          };
+          room.messages.push(msgObj);
+          sendRoomBroadcast('image-msg', {
+            from: state.clientId,
+            id: msgObj.id,
+            senderName: msgObj.senderName,
+            gender: msgObj.gender,
+            imageData: dataUrl,
+            text: '',
+            replyTo: msgObj.replyTo
+          });
+          const wasReplyingToShafah = !!(msgObj.replyTo && msgObj.replyTo.senderName && msgObj.replyTo.senderName.trim() === 'شفه');
+          const myActiveDare = state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName);
+          state.replyingTo = null;
+          renderRoomChatMessages();
+          renderReplyPreview();
+          scrollChatBottom();
+
+          if (wasReplyingToShafah || myActiveDare) {
+            stopGameTimer();
+            const dareText = (msgObj.replyTo && msgObj.replyTo.text) || state.game.lastPromptText || 'التحدي المطلوب';
+            showBotTyping(true);
+            try {
+              const reply = await callLiveAi({
+                action: 'verify-image',
+                playerName: state.user.name,
+                gender: state.user.gender === 'female' ? 'female' : 'male',
+                message: dareText,
+                imageBase64: b64
+              });
+              showBotTyping(false);
+              if (myActiveDare) {
+                state.game.active = false;
+                state.game.phase = 'idle';
+                broadcastGameState();
+              }
+              pushAndPersistRoomMsg(room, {
+                id: 'ai-imgv-' + Date.now(),
+                senderId: 'bot-shafayef',
+                senderName: 'شفه',
+                avatar: '💋',
+                text: reply,
+                time: getTimeNow(),
+                reactions: { '🔥': 1 },
+                replyTo: { senderName: state.user.name, text: '📷 صورة' },
+                type: 'ai-verdict'
+              });
+              renderRoomChatMessages();
+              scrollChatBottom();
+            } catch (err) {
+              showBotTyping(false);
+              showToast('⚠️ ' + ((err && err.message) || 'تعذر فحص الصورة'), 'error');
+            }
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
   </script>
   <div id="remote-audio-container" class="hidden"></div>
   <audio id="xmas-ambient-audio" src="/xmas-ambient.mp3" loop preload="auto" class="hidden"></audio>
