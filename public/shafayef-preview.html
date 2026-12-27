@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v17_game_music_fix';
+      window.__SHAFAYEF_APP_VERSION = 'v18_unlock_round';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -2619,7 +2619,7 @@
       if (!room) return;
 
       // 🔒 Lock: nobody can start a new round while another player's turn is active!
-      if (state.game.active && state.game.phase && state.game.phase !== 'idle') {
+      if (state.game.active && state.game.phase && state.game.phase !== 'idle' && state.game.phase !== 'judged') {
         const who = state.game.currentPlayerName || 'لاعب تاني';
         playSound('error');
         showToast(`⏳ اللعبة شغالة دلوقتي على @${who} — استنى لما يخلص دوره!`, 'error');
@@ -3062,6 +3062,14 @@
         showBotTyping(false);
         playSound('error');
         showToast(err.message || 'تعذر الاتصال بـ Gemini', 'error');
+      } finally {
+        stopGameTimer();
+        state.game.active = false;
+        state.game.phase = 'idle';
+        state.game.currentPlayerId = '';
+        state.game.currentPlayerName = '';
+        state.game.lastPromptText = '';
+        broadcastGameState();
       }
     }
 
@@ -3097,6 +3105,14 @@
         showBotTyping(false);
         playSound('error');
         showToast(err.message || 'تعذر الاتصال بـ Gemini', 'error');
+      } finally {
+        stopGameTimer();
+        state.game.active = false;
+        state.game.phase = 'idle';
+        state.game.currentPlayerId = '';
+        state.game.currentPlayerName = '';
+        state.game.lastPromptText = '';
+        broadcastGameState();
       }
     }
 
