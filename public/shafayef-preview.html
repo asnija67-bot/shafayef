@@ -1392,6 +1392,7 @@
           }
         })
         .on('broadcast', { event: 'music-sync' }, ({ payload }) => handleMusicSyncBroadcast(payload))
+        .on('broadcast', { event: 'game-sync' }, ({ payload }) => handleGameSyncBroadcast(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
           const room = getActiveRoom();
@@ -2468,9 +2469,9 @@
       const mentionedShafah = /(?:^|[\s،,.!?؟@])شف[هة](?=$|[\s،,.!?؟:])/.test(text);
       if (mentionedShafah) {
         handleBotMention(room, text);
-      } else if (state.game.active && state.game.phase === 'answering' && state.game.currentPlayerId === 'me') {
+      } else if (state.game.active && state.game.phase === 'answering' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName)) {
         triggerAiJudgment(state.user, text);
-      } else if (state.game.active && state.game.phase === 'dared' && state.game.currentPlayerId === 'me') {
+      } else if (state.game.active && state.game.phase === 'dared' && isMyGameTurn(state.game.currentPlayerId, state.game.currentPlayerName)) {
         triggerAiDareDone(state.user, text);
       }
     }
@@ -2525,53 +2526,110 @@
       scrollChatBottom();
     }
 
+    function resolveRealClientId(id) {
+      if (!id) return '';
+      return id === 'me' ? state.clientId : id;
+    }
+
+    function isMyGameTurn(targetId, targetName) {
+      const realTarget = resolveRealClientId(targetId);
+      if (realTarget && realTarget === state.clientId) return true;
+      if (!realTarget && targetName && state.user.name && targetName.trim() === state.user.name.trim()) return true;
+      return false;
+    }
+
+    function broadcastGameState() {
+      sendRoomBroadcast('game-sync', {
+        from: state.clientId,
+        active: !!state.game.active,
+        currentPlayerId: resolveRealClientId(state.game.currentPlayerId),
+        currentPlayerName: state.game.currentPlayerName || '',
+        currentPlayerGender: state.game.currentPlayerGender || 'male',
+        phase: state.game.phase || 'idle',
+        playedIds: Array.isArray(state.game.playedIds) ? state.game.playedIds : [],
+        usedTruths: Array.isArray(state.game.usedTruths) ? state.game.usedTruths.slice(-20) : [],
+        usedDares: Array.isArray(state.game.usedDares) ? state.game.usedDares.slice(-20) : [],
+        usedPunishments: Array.isArray(state.game.usedPunishments) ? state.game.usedPunishments.slice(-20) : []
+      });
+    }
+
+    function handleGameSyncBroadcast(payload) {
+      if (!payload || payload.from === state.clientId) return;
+      state.game.active = !!payload.active;
+      state.game.currentPlayerId = payload.currentPlayerId || '';
+      state.game.currentPlayerName = payload.currentPlayerName || '';
+      state.game.currentPlayerGender = payload.currentPlayerGender || 'male';
+      state.game.phase = payload.phase || 'idle';
+      if (Array.isArray(payload.playedIds)) state.game.playedIds = payload.playedIds;
+      if (Array.isArray(payload.usedTruths)) state.game.usedTruths = payload.usedTruths;
+      if (Array.isArray(payload.usedDares)) state.game.usedDares = payload.usedDares;
+      if (Array.isArray(payload.usedPunishments)) state.game.usedPunishments = payload.usedPunishments;
+    }
+
     function startChallengeGame() {
       const room = getActiveRoom();
       if (!room) return;
+
+      // 🔒 Lock: nobody can start a new round while another player's turn is active!
+      if (state.game.active && state.game.phase && state.game.phase !== 'idle') {
+        const who = state.game.currentPlayerName || 'لاعب تاني';
+        playSound('error');
+        showToast(`⏳ اللعبة شغالة دلوقتي على @${who} — استنى لما يخلص دوره!`, 'error');
+        return;
+      }
+
       playSound('dice');
       const eligible = room.members.filter(m => m.id !== 'bot-shafayef');
       if (eligible.length === 0) return;
 
-      let chosen;
-      if (!state.game.active || state.game.turnIndex === -1) {
-        // First turn random!
-        state.game.turnIndex = Math.floor(Math.random() * eligible.length);
-        chosen = eligible[state.game.turnIndex];
-      } else {
-        // Next turn sequentially
-        state.game.turnIndex = (state.game.turnIndex + 1) % eligible.length;
-        chosen = eligible[state.game.turnIndex];
+      if (!Array.isArray(state.game.playedIds)) state.game.playedIds = [];
+      // Keep only IDs still in room
+      const eligibleRealIds = eligible.map(m => resolveRealClientId(m.id));
+      state.game.playedIds = state.game.playedIds.filter(id => eligibleRealIds.includes(id));
+
+      // First turn random; subsequent turns pick only players who haven't had a turn yet!
+      let unplayed = eligible.filter(m => !state.game.playedIds.includes(resolveRealClientId(m.id)));
+      if (!unplayed.length) {
+        state.game.playedIds = [];
+        unplayed = eligible.slice();
       }
+      const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
+      const chosenRealId = resolveRealClientId(chosen.id);
+      const chosenGender = chosen.gender === 'female' ? 'female' : 'male';
+      state.game.playedIds.push(chosenRealId);
+
       state.game.active = true;
-      state.game.currentPlayerId = chosen.id;
+      state.game.currentPlayerId = chosenRealId;
+      state.game.currentPlayerName = chosen.name;
+      state.game.currentPlayerGender = chosenGender;
       state.game.phase = 'choosing';
+      broadcastGameState();
 
       showBotTyping(true);
       setTimeout(() => {
         showBotTyping(false);
         playSound('pop');
-        const readyWord = chosen.gender === 'female' ? 'جاهزة' : 'جاهز';
+        const readyWord = chosenGender === 'female' ? 'جاهزة' : 'جاهز';
         pushAndPersistRoomMsg(room, {
           id: 'ai-turn-' + Date.now(),
           senderId: 'bot-shafayef',
           senderName: 'شفه',
           avatar: '💋',
           gender: 'male',
-          text: `🎯 دورك وقع بالحظ يا @${chosen.name}! ${readyWord}؟ اختار دلوقتي:`,
+          text: `🎯 دورك وقع على @${chosen.name}! ${readyWord}؟ اختار دلوقتي:`,
           time: getTimeNow(),
           reactions: {},
           replyTo: null,
           type: 'ai-choice',
-          targetId: chosen.id,
+          targetId: chosenRealId,
           targetName: chosen.name,
-          targetGender: chosen.gender
+          targetGender: chosenGender
         });
         renderRoomChatMessages();
         scrollChatBottom();
-      }, 650);
+      }, 550);
     }
 
-    
     async function callLiveAi(payload) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 16000);
@@ -2661,27 +2719,44 @@
       const room = getActiveRoom();
       if (!room) return;
       const targetMsg = room.messages.find(m => m.id === msgId);
-      if (!targetMsg) return;
-      playSound('pop');
+      if (!targetMsg || targetMsg.chosen) return;
 
-      const player = room.members.find(m => m.id === targetMsg.targetId) || { name: targetMsg.targetName, gender: targetMsg.targetGender, id: targetMsg.targetId };
+      // 🔒 Strict turn owner lock!
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+        playSound('error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        return;
+      }
+
+      playSound('pop');
+      const liveMember = room.members.find(m => resolveRealClientId(m.id) === resolveRealClientId(targetMsg.targetId));
+      const playerName = (liveMember && liveMember.name) || targetMsg.targetName || state.user.name;
+      const playerGender = ((liveMember && liveMember.gender) || targetMsg.targetGender || state.user.gender) === 'female' ? 'female' : 'male';
+      const playerRealId = resolveRealClientId(targetMsg.targetId) || state.clientId;
+
       targetMsg.chosen = option;
       renderRoomChatMessages();
 
       showBotTyping(true);
       try {
         const isTruth = option === 'truth';
-        const usedList = isTruth ? state.game.usedTruths : state.game.usedDares;
+        const usedList = isTruth ? (state.game.usedTruths || (state.game.usedTruths = [])) : (state.game.usedDares || (state.game.usedDares = []));
         const aiText = await callLiveAi({
           action: isTruth ? 'truth' : 'dare',
-          playerName: player.name,
-          gender: player.gender === 'female' ? 'female' : 'male',
-          previousPrompts: usedList,
+          playerName,
+          gender: playerGender,
+          previousPrompts: usedList.slice(-25),
           chatHistory: getRecentChatHistory(room)
         });
         showBotTyping(false);
         usedList.push(aiText);
+        state.game.active = true;
+        state.game.currentPlayerId = playerRealId;
+        state.game.currentPlayerName = playerName;
+        state.game.currentPlayerGender = playerGender;
         state.game.phase = isTruth ? 'answering' : 'dared';
+        broadcastGameState();
+
         playSound(isTruth ? 'success' : 'dice');
         pushAndPersistRoomMsg(room, {
           id: 'ai-p-' + Date.now(),
@@ -2689,16 +2764,16 @@
           senderName: 'شفه',
           avatar: '💋',
           text: isTruth
-            ? `❓ سؤال لـ @${player.name}:\n${aiText}`
-            : `🔥 تحدي لـ @${player.name}:\n${aiText}`,
+            ? `❓ سؤال لـ @${playerName}:\n${aiText}`
+            : `🔥 تحدي لـ @${playerName}:\n${aiText}`,
           time: getTimeNow(),
           reactions: {},
           replyTo: null,
           type: 'ai-prompt',
           promptType: isTruth ? 'truth' : 'dare',
-          targetId: player.id,
-          targetName: player.name,
-          targetGender: player.gender
+          targetId: playerRealId,
+          targetName: playerName,
+          targetGender: playerGender
         });
         renderRoomChatMessages();
         scrollChatBottom();
@@ -2726,18 +2801,33 @@
       if (!room) return;
       const targetMsg = room.messages.find(m => m.id === msgId);
       if (!targetMsg || targetMsg.accepted || targetMsg.refused) return;
+
+      // 🔒 Strict turn owner lock!
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+        playSound('error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        return;
+      }
+
       targetMsg.accepted = true;
       playSound('success');
       const isTruth = targetMsg.promptType === 'truth';
+      const isFemale = targetMsg.targetGender === 'female';
+      state.game.active = true;
+      state.game.currentPlayerId = resolveRealClientId(targetMsg.targetId);
+      state.game.currentPlayerName = targetMsg.targetName;
+      state.game.currentPlayerGender = isFemale ? 'female' : 'male';
       state.game.phase = isTruth ? 'answering' : 'dared';
+      broadcastGameState();
+
       pushAndPersistRoomMsg(room, {
         id: 'ai-acc-' + Date.now(),
         senderId: 'bot-shafayef',
         senderName: 'شفه',
         avatar: '💋',
         text: isTruth
-          ? `جامد يا @${targetMsg.targetName}! يلا اكتب إجابتك في الشات بصراحة 👀`
-          : `عاش يا @${targetMsg.targetName}! نفّذ التحدي ولما تخلص اكتب "تم" في الشات 🔥`,
+          ? `جامد يا @${targetMsg.targetName}! يلا ${isFemale ? 'اكتبي إجابتك' : 'اكتب إجابتك'} في الشات بصراحة 👀`
+          : `عاش يا @${targetMsg.targetName}! ${isFemale ? 'نفّذي التحدي ولما تخلصي اكتبي' : 'نفّذ التحدي ولما تخلص اكتب'} "تم" في الشات 🔥`,
         time: getTimeNow(),
         reactions: { '🔥': 1 },
         replyTo: null,
@@ -2754,27 +2844,48 @@
       if (!room) return;
       const targetMsg = room.messages.find(m => m.id === msgId);
       if (!targetMsg || targetMsg.refused) return;
+
+      // 🔒 Strict turn owner lock!
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+        playSound('error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        return;
+      }
+
       targetMsg.refused = true;
       renderRoomChatMessages();
       playSound('pop');
-      const player = room.members.find(m => m.id === targetMsg.targetId) || { name: targetMsg.targetName, gender: targetMsg.targetGender, id: targetMsg.targetId };
+      const liveMember = room.members.find(m => resolveRealClientId(m.id) === resolveRealClientId(targetMsg.targetId));
+      const playerName = (liveMember && liveMember.name) || targetMsg.targetName || state.user.name;
+      const playerGender = ((liveMember && liveMember.gender) || targetMsg.targetGender || state.user.gender) === 'female' ? 'female' : 'male';
+      const playerRealId = resolveRealClientId(targetMsg.targetId) || state.clientId;
+      if (!Array.isArray(state.game.usedPunishments)) state.game.usedPunishments = [];
+
       showBotTyping(true);
       try {
         const punishText = await callLiveAi({
           action: 'punish',
-          playerName: player.name,
-          gender: player.gender === 'female' ? 'female' : 'male',
+          playerName,
+          gender: playerGender,
+          previousPrompts: state.game.usedPunishments.slice(-20),
           chatHistory: getRecentChatHistory(room)
         });
         showBotTyping(false);
+        state.game.usedPunishments.push(punishText);
+        state.game.active = true;
+        state.game.currentPlayerId = playerRealId;
+        state.game.currentPlayerName = playerName;
+        state.game.currentPlayerGender = playerGender;
         state.game.phase = 'dared';
+        broadcastGameState();
+
         playSound('dice');
         pushAndPersistRoomMsg(room, {
           id: 'ai-punish-' + Date.now(),
           senderId: 'bot-shafayef',
           senderName: 'شفه',
           avatar: '💋',
-          text: `🚨 عقاب @${player.name} عشان رفض:\n${punishText}`,
+          text: `🚨 عقاب @${playerName} عشان ${playerGender === 'female' ? 'رفضت' : 'رفض'}:\n${punishText}`,
           time: getTimeNow(),
           reactions: { '😂': 1 },
           replyTo: null,
