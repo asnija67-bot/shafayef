@@ -625,7 +625,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v16_persist_images';
+      window.__SHAFAYEF_APP_VERSION = 'v17_game_music_fix';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         try { localStorage.removeItem('shafayef_user'); } catch (e) {}
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -1077,7 +1077,8 @@
       if (!musicMixDest) {
         musicMixDest = ctx.createMediaStreamDestination();
         musicMixSongGain = ctx.createGain();
-        musicMixSongGain.gain.value = 0.9;
+        const initVol = (typeof state.musicVolume === 'number' && !Number.isNaN(state.musicVolume)) ? Math.max(0, Math.min(1, state.musicVolume / 100)) : 0.9;
+        musicMixSongGain.gain.value = initVol;
         musicMixSongGain.connect(musicMixDest);
         musicMixSongGain.connect(ctx.destination);
       }
@@ -1089,6 +1090,8 @@
           localMusicSourceNode = ctx.createMediaElementSource(el);
           localMusicSourceNode.connect(musicMixSongGain);
           localMusicSourceEl = el;
+          el.muted = false;
+          el.volume = 1;
         } catch (e) {}
       }
       isLocalMusicPlaying = true;
@@ -2543,11 +2546,42 @@
       return id === 'me' ? state.clientId : id;
     }
 
-    function isMyGameTurn(targetId, targetName) {
-      const realTarget = resolveRealClientId(targetId);
-      if (realTarget && realTarget === state.clientId) return true;
-      if (!realTarget && targetName && state.user.name && targetName.trim() === state.user.name.trim()) return true;
+    function resolveTurnOwner(targetMsg) {
+      let tid = (targetMsg && targetMsg.targetId) || '';
+      let tname = (targetMsg && targetMsg.targetName) || '';
+      let tgender = (targetMsg && targetMsg.targetGender) || '';
+      // Fallback 1: live game state
+      if (!tid && state.game && state.game.active && state.game.currentPlayerId) tid = state.game.currentPlayerId;
+      if (!tname && state.game && state.game.active && state.game.currentPlayerName) tname = state.game.currentPlayerName;
+      if (!tgender && state.game && state.game.active && state.game.currentPlayerGender) tgender = state.game.currentPlayerGender;
+      // Fallback 2: parse @Name directly from message text
+      if (!tname && targetMsg && typeof targetMsg.text === 'string') {
+        const m = targetMsg.text.match(/@([^\s!؟،.:]+)/);
+        if (m && m[1]) tname = m[1].trim();
+      }
+      return {
+        targetId: resolveRealClientId(tid),
+        targetName: (tname || '').trim(),
+        targetGender: tgender === 'female' ? 'female' : (tgender === 'male' ? 'male' : '')
+      };
+    }
+
+    function isMyGameTurn(targetId, targetName, targetMsg) {
+      const owner = targetMsg ? resolveTurnOwner(targetMsg) : { targetId: resolveRealClientId(targetId), targetName: (targetName || '').trim() };
+      if (owner.targetId && owner.targetId === state.clientId) return true;
+      if (owner.targetName && state.user.name && owner.targetName === state.user.name.trim()) return true;
       return false;
+    }
+
+    function forceEndGameRound() {
+      stopGameTimer();
+      state.game.active = false;
+      state.game.phase = 'idle';
+      state.game.currentPlayerId = '';
+      state.game.currentPlayerName = '';
+      state.game.lastPromptText = '';
+      broadcastGameState();
+      showToast('⏭️ تم إنهاء الدور وفتح اللعبة للجميع', 'info');
     }
 
     function broadcastGameState() {
@@ -2576,6 +2610,8 @@
       if (Array.isArray(payload.usedTruths)) state.game.usedTruths = payload.usedTruths;
       if (Array.isArray(payload.usedDares)) state.game.usedDares = payload.usedDares;
       if (Array.isArray(payload.usedPunishments)) state.game.usedPunishments = payload.usedPunishments;
+      if (!payload.active || payload.phase === 'idle') { stopGameTimer(); }
+
     }
 
     function startChallengeGame() {
@@ -2751,10 +2787,14 @@
       const targetMsg = room.messages.find(m => m.id === msgId);
       if (!targetMsg || targetMsg.chosen) return;
 
-      // 🔒 Strict turn owner lock!
-      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+      // 🔒 Smart turn owner check (works across Supabase Realtime + reloads!)
+      const _owner = resolveTurnOwner(targetMsg);
+      if (!targetMsg.targetId && _owner.targetId) targetMsg.targetId = _owner.targetId;
+      if (!targetMsg.targetName && _owner.targetName) targetMsg.targetName = _owner.targetName;
+      if (!targetMsg.targetGender && _owner.targetGender) targetMsg.targetGender = _owner.targetGender;
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName, targetMsg)) {
         playSound('error');
-        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${_owner.targetName || 'اللاعب اللي عليه الدور'}!`, 'error');
         return;
       }
 
@@ -2843,10 +2883,14 @@
       const targetMsg = room.messages.find(m => m.id === msgId);
       if (!targetMsg || targetMsg.accepted || targetMsg.refused) return;
 
-      // 🔒 Strict turn owner lock!
-      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+      // 🔒 Smart turn owner check (works across Supabase Realtime + reloads!)
+      const _owner = resolveTurnOwner(targetMsg);
+      if (!targetMsg.targetId && _owner.targetId) targetMsg.targetId = _owner.targetId;
+      if (!targetMsg.targetName && _owner.targetName) targetMsg.targetName = _owner.targetName;
+      if (!targetMsg.targetGender && _owner.targetGender) targetMsg.targetGender = _owner.targetGender;
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName, targetMsg)) {
         playSound('error');
-        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${_owner.targetName || 'اللاعب اللي عليه الدور'}!`, 'error');
         return;
       }
 
@@ -2886,10 +2930,14 @@
       const targetMsg = room.messages.find(m => m.id === msgId);
       if (!targetMsg || targetMsg.refused) return;
 
-      // 🔒 Strict turn owner lock!
-      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName)) {
+      // 🔒 Smart turn owner check (works across Supabase Realtime + reloads!)
+      const _owner = resolveTurnOwner(targetMsg);
+      if (!targetMsg.targetId && _owner.targetId) targetMsg.targetId = _owner.targetId;
+      if (!targetMsg.targetName && _owner.targetName) targetMsg.targetName = _owner.targetName;
+      if (!targetMsg.targetGender && _owner.targetGender) targetMsg.targetGender = _owner.targetGender;
+      if (!isMyGameTurn(targetMsg.targetId, targetMsg.targetName, targetMsg)) {
         playSound('error');
-        showToast(`✋ مش دورك دلوقتي — ده دور @${targetMsg.targetName || 'صاحبك'}!`, 'error');
+        showToast(`✋ مش دورك دلوقتي — ده دور @${_owner.targetName || 'اللاعب اللي عليه الدور'}!`, 'error');
         return;
       }
 
@@ -3474,7 +3522,11 @@
       const v = Math.max(0, Math.min(1, Number(val) / 100));
       state.musicVolume = Math.round(v * 100);
       const el = document.getElementById('room-local-audio');
-      if (el) el.volume = v;
+      if (el) {
+        el.muted = false;
+        // Keep element volume at 1.0 when routed through Web Audio GainNode to prevent double attenuation!
+        el.volume = (localMusicSourceEl === el && musicMixSongGain) ? 1 : v;
+      }
       if (musicMixSongGain) {
         try { musicMixSongGain.gain.value = v; } catch (e) {}
       }
@@ -3794,10 +3846,12 @@
       if (!pill && header && header.parentElement) {
         pill = document.createElement('div');
         pill.id = 'game-timer-pill';
-        pill.className = 'text-center text-[11px] font-black py-1 px-3 mx-auto my-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 w-fit';
+        pill.className = 'flex items-center justify-center gap-2 text-[11px] font-black py-1 px-3 mx-auto my-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 w-fit';
         header.parentElement.appendChild(pill);
       }
-      if (pill) pill.textContent = text;
+      if (pill) {
+        pill.innerHTML = `<span>${escapeHtml(text)}</span><button type="button" onclick="forceEndGameRound()" class="px-2 py-0.5 rounded-full bg-rose-500/40 hover:bg-rose-500/70 text-white text-[10px] font-black transition" title="إنهاء الدور فوراً">✕ إنهاء</button>`;
+      }
     }
 
     function startGameTimer(kind, seconds, onExpire) {
