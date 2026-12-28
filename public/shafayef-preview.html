@@ -585,10 +585,10 @@
       z-index: 12;
       background: transparent !important;
       border: none !important;
-      padding: 16px 10px 6px;
+      padding: 20px 10px 8px;
       overflow: visible;
       transition: max-height .24s ease, opacity .2s ease, padding .2s ease;
-      max-height: 240px;
+      max-height: 255px;
     }
     #room-voice-stage.stage-hidden {
       max-height: 0 !important;
@@ -986,6 +986,36 @@
       background: radial-gradient(circle at top, rgba(168,85,247,0.25), transparent 55%), radial-gradient(circle at bottom right, rgba(236,72,153,0.18), transparent 50%), rgba(11,10,24,0.96) !important;
     }
 
+  
+    /* === v31: Real Studio 3D Transparent PNG Frames & Royal Profile Background === */
+    @keyframes shfRealFrameGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(255,30,66,0.65)) drop-shadow(0 0 2px rgba(255,255,255,0.5)); }
+      50% { filter: drop-shadow(0 0 13px rgba(255,30,66,0.95)) drop-shadow(0 0 6px rgba(248,250,252,0.75)); }
+    }
+    @keyframes shfRealFrameGlowDia {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(168,85,247,0.65)) drop-shadow(0 0 2px rgba(56,189,248,0.55)); }
+      50% { filter: drop-shadow(0 0 13px rgba(56,189,248,0.95)) drop-shadow(0 0 6px rgba(196,181,253,0.85)); }
+    }
+    @keyframes shfRealFrameGlowGold {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245,158,11,0.65)); }
+      50% { filter: drop-shadow(0 0 13px rgba(253,224,71,0.95)) drop-shadow(0 0 6px rgba(249,115,22,0.7)); }
+    }
+    .shf-frame-png-layer {
+      position: absolute;
+      inset: -26%;
+      width: 152%;
+      height: 152%;
+      object-fit: contain;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .shf-frame-png-owner { animation: shfRealFrameGlow 2.4s ease-in-out infinite; }
+    .shf-frame-png-diamond { animation: shfRealFrameGlowDia 2.6s ease-in-out infinite; }
+    .shf-frame-png-gold { animation: shfRealFrameGlowGold 2.2s ease-in-out infinite; }
+    .shf-pbg-owner_imperial {
+      background: linear-gradient(to bottom, rgba(10,8,14,0.25), rgba(8,8,14,0.9) 70%, rgba(8,8,14,0.98)), url('/assets/bg-owner-royal.jpg') center top / cover no-repeat !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -1214,7 +1244,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v30_vault_xp_games_bubbles_guides';
+      window.__SHAFAYEF_APP_VERSION = 'v31_real_3d_frames_and_royal_bg';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -5027,51 +5057,13 @@
     function getOrnateFrameSvg(frameKey) {
       if (!frameKey || frameKey === 'none') return '';
       if (frameKey === 'owner') {
-        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
-          <defs>
-            <linearGradient id="foRingRS" x1="0" y1="0" x2="100" y2="100">
-              <stop offset="0%" stop-color="#ff1e42"/>
-              <stop offset="30%" stop-color="#f8fafc"/>
-              <stop offset="58%" stop-color="#be123c"/>
-              <stop offset="82%" stop-color="#cbd5e1"/>
-              <stop offset="100%" stop-color="#ff1e42"/>
-            </linearGradient>
-            <linearGradient id="foCrownRS" x1="0" y1="0" x2="0" y2="16">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="55%" stop-color="#ff2e54"/>
-              <stop offset="100%" stop-color="#881337"/>
-            </linearGradient>
-          </defs>
-          <!-- Pure Red & Silver Metallic Shimmering Ring (NO yellow wings!) -->
-          <circle cx="50" cy="50" r="39.5" stroke="url(#foRingRS)" stroke-width="3.6" class="shf-spin-ring"/>
-          <circle cx="50" cy="50" r="35.8" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="5 5" opacity="0.72"/>
-          <!-- Sleek Royal Crown ONLY on top -->
-          <path d="M37 13 L40 3.5 L46.2 9.5 L50 0.8 L53.8 9.5 L60 3.5 L63 13 Z" fill="url(#foCrownRS)" stroke="#f8fafc" stroke-width="0.9"/>
-          <circle cx="50" cy="3.2" r="1.6" fill="#ffffff"/>
-          <!-- Subtle silver/red sparkles -->
-          <path d="M21 22 L22.2 24.8 L25 26 L22.2 27.2 L21 30 L19.8 27.2 L17 26 L19.8 24.8 Z" fill="#f8fafc" class="shf-spark"/>
-          <path d="M79 22 L80.1 24.6 L82.7 25.7 L80.1 26.8 L79 29.4 L77.9 26.8 L75.3 25.7 L77.9 24.6 Z" fill="#ff2e54" class="shf-spark d2"/>
-          <circle cx="50" cy="89.5" r="1.7" fill="#f8fafc" class="shf-spark d3"/>
-        </svg>`;
+        return `<img src="/assets/frame-owner.png" class="shf-frame-png-layer shf-frame-png-owner" alt="" />`;
       }
       if (frameKey === 'survivor') {
-        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
-          <defs><linearGradient id="fdRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#e0f2fe"/><stop offset=".45" stop-color="#c084fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
-          <circle cx="50" cy="50" r="39" stroke="url(#fdRing)" stroke-width="3" class="shf-spin-ring"/>
-          <polygon points="50,6 54,13 50,18 46,13" fill="#e0f2fe" stroke="#a855f7" stroke-width="0.9" class="shf-spark"/>
-          <polygon points="88,50 82,54 78,50 82,46" fill="#c084fc" class="shf-spark d2"/>
-          <polygon points="12,50 18,54 22,50 18,46" fill="#34d399" class="shf-spark d3"/>
-          <polygon points="50,94 54,87 50,82 46,87" fill="#e0f2fe" class="shf-spark d2"/>
-        </svg>`;
+        return `<img src="/assets/frame-diamond.png" class="shf-frame-png-layer shf-frame-png-diamond" alt="" />`;
       }
       if (frameKey === 'daredevil') {
-        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
-          <defs><linearGradient id="fgRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#fef08a"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs>
-          <circle cx="50" cy="50" r="39" stroke="url(#fgRing)" stroke-width="3.2" stroke-dasharray="18 5" class="shf-spin-ring"/>
-          <path d="M50 5 C53 10, 56 12, 53 17 C50 15, 47 17, 47 13 C47 10, 48.5 7.5, 50 5 Z" fill="#fef08a" stroke="#f97316" stroke-width="0.8" class="shf-spark"/>
-          <circle cx="19" cy="28" r="2.2" fill="#fde047" class="shf-spark d2"/>
-          <circle cx="81" cy="72" r="2.4" fill="#fb923c" class="shf-spark d3"/>
-        </svg>`;
+        return `<img src="/assets/frame-gold.png" class="shf-frame-png-layer shf-frame-png-gold" alt="" />`;
       }
       if (frameKey === 'dj') {
         return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
