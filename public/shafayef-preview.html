@@ -565,7 +565,7 @@
       align-items: center;
       justify-content: center;
       border-radius: 999px;
-      padding: 3px;
+      padding: 0;
       flex-shrink: 0;
     }
     .shf-frame-owner {
@@ -1001,13 +1001,18 @@
       50% { filter: drop-shadow(0 0 13px rgba(253,224,71,0.95)) drop-shadow(0 0 6px rgba(249,115,22,0.7)); }
     }
     .shf-frame-png-layer {
-      position: absolute;
-      inset: -26%;
-      width: 152%;
-      height: 152%;
-      object-fit: contain;
-      pointer-events: none;
-      z-index: 6;
+      position: absolute !important;
+      top: 50% !important;
+      left: 50% !important;
+      right: auto !important;
+      bottom: auto !important;
+      transform: translate(-50%, -50%) !important;
+      width: 146% !important;
+      height: 146% !important;
+      max-width: none !important;
+      object-fit: contain !important;
+      pointer-events: none !important;
+      z-index: 6 !important;
     }
     .shf-frame-png-owner { animation: shfRealFrameGlow 2.4s ease-in-out infinite; }
     .shf-frame-png-diamond { animation: shfRealFrameGlowDia 2.6s ease-in-out infinite; }
@@ -1244,7 +1249,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v31_real_3d_frames_and_royal_bg';
+      window.__SHAFAYEF_APP_VERSION = 'v32_perfect_center_frames';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -5803,7 +5808,7 @@
               const fCls = fk === 'none' ? '' : ('shf-frame-wrap shf-frame-' + fk);
               return `<div class="p-2.5 rounded-2xl border ${isSel ? 'border-cyan-400 bg-cyan-500/15' : 'border-white/10 bg-white/[0.03]'} flex flex-col items-center text-center gap-1.5 ${unlocked ? '' : 'opacity-55'}">
                 <div class="h-14 flex items-center justify-center">
-                  <div class="${fCls}">${getOrnateFrameSvg(fk)}<div class="w-11 h-11 rounded-full overflow-hidden bg-white/10 border border-white/25 flex items-center justify-center">${miniAvHtml}</div></div>
+                  <div class="${fCls}">${getOrnateFrameSvg(fk)}<div class="w-11 h-11 rounded-full overflow-hidden bg-white/10 flex items-center justify-center">${miniAvHtml}</div></div>
                 </div>
                 <div class="text-[10px] font-black text-white leading-tight">${escapeHtml(SHAFAYEF_FRAME_LABELS[fk])}</div>
                 ${isMe ? (unlocked
@@ -5873,7 +5878,7 @@
           <div class="shf-hero-pill ${prof.is_owner ? 'is-owner-pill' : ''} mt-3">
             <div class="shf-frame-wrap ${((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none')) === 'owner' ? 'shf-frame-owner' : ''}">
               ${getOrnateFrameSvg((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none'))}
-              <div class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-slate-200/80' : 'border-cyan-400/60'}">
+              <div class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border ${prof.is_owner ? 'border-white/20' : 'border-cyan-400/50'}">
                 ${avHtml}
               </div>
             </div>
