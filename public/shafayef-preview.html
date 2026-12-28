@@ -453,7 +453,7 @@
     .shf-seat-grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
     .shf-seat-grid-16 { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 74px; gap: 8px 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .shf-seat-grid-16::-webkit-scrollbar { display: none; }
-    .shf-seat-vip-top { display: flex; justify-content: center; gap: 26px; margin-bottom: 6px; }
+    .shf-seat-vip-top { display: flex; justify-content: center; gap: 38px; margin-bottom: 8px; }
     .shf-seat-vip-bot { display: grid; grid-template-rows: repeat(1, auto); grid-auto-flow: column; grid-auto-columns: 70px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .shf-seat-vip-bot::-webkit-scrollbar { display: none; }
     .shf-seat-empty {
@@ -585,13 +585,14 @@
       z-index: 12;
       background: transparent !important;
       border: none !important;
-      padding: 4px 10px 6px;
-      overflow: hidden;
+      padding: 16px 10px 6px;
+      overflow: visible;
       transition: max-height .24s ease, opacity .2s ease, padding .2s ease;
-      max-height: 220px;
+      max-height: 240px;
     }
     #room-voice-stage.stage-hidden {
       max-height: 0 !important;
+      overflow: hidden !important;
       opacity: 0;
       padding-top: 0 !important;
       padding-bottom: 0 !important;
@@ -1123,7 +1124,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v28_royal_hero_pill_silverred_crown_gifts';
+      window.__SHAFAYEF_APP_VERSION = 'v29_fix_dup_crown_seats';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -4141,7 +4142,16 @@
 
       const total = layout === '16' ? 16 : (layout === 'vip10' ? 10 : 8);
       const slots = new Array(total).fill(null);
-      const members = (room.members || []).slice();
+      const _seenMemberKeys = new Set();
+      const members = (room.members || []).filter(m => {
+        if (!m) return false;
+        const k = m.id === 'bot-shafayef' ? 'bot-shafayef' : (String(m.name || '').trim().toLowerCase() || m.id);
+        if (_seenMemberKeys.has(k)) return false;
+        _seenMemberKeys.add(k);
+        return true;
+      });
+      const _cntEl = document.getElementById('room-member-count');
+      if (_cntEl) _cntEl.textContent = members.filter(m => m.id !== 'bot-shafayef').length + ' موجودين';
       const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
       if (myName && typeof state.seatIndexMap[myName] !== 'number') {
         try {
