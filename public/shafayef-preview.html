@@ -1179,7 +1179,7 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-white/80 mb-1.5">وصف قصير (اختياري)</label>
-          <input id="new-room-desc" type="text" maxlength="60" placeholder="ضحك وأغاني وتحدي المفتاح 😎" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/15 focus:border-purple-400 outline-none text-sm text-white" />
+          <input id="new-room-desc" type="text" maxlength="60" placeholder="ضحك وأغاني وسؤال وتحدي 😎" class="w-full px-4 py-3 rounded-2xl bg-black/40 border border-white/15 focus:border-purple-400 outline-none text-sm text-white" />
         </div>
         <button onclick="createRoomSubmit()" class="btn-neon w-full py-3.5 rounded-2xl font-black text-base text-white">
           افتح الغرفة دلوقتي 🚀
@@ -1288,7 +1288,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v39_4vault_zero_signup_account_recovery';
+      window.__SHAFAYEF_APP_VERSION = 'v41_remove_key_rename_to_truth_dare';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -2802,7 +2802,7 @@
         messages: [
           {
             id: 'm-init-' + Date.now(), senderId: 'bot-shafayef', senderName: 'شفه', gender: 'male', avatar: '💋',
-            text: `مبروك الغرفة الجديدة يا ${state.user.name}! اضغط "🎯 تحدي" تحت عشان نبدأ لعبة تحدي المفتاح 🔥`,
+            text: `مبروك الغرفة الجديدة يا ${state.user.name}! اضغط "🎯 تحدي" تحت عشان نبدأ لعبة سؤال وتحدي 🔥`,
             time: getTimeNow(), reactions: { '🔥': 1 }, replyTo: null, type: 'ai'
           }
         ]
@@ -3078,7 +3078,7 @@
       if (!room) return;
       playSound('pop');
       const url = document.getElementById('invite-link-text').textContent;
-      const msg = `تعالى اقعد معانا في غرفة "${room.name}" على موقع شفايف 💋\nضحك وأغاني وتحدي المفتاح!\n${url}`;
+      const msg = `تعالى اقعد معانا في غرفة "${room.name}" على موقع شفايف 💋\nضحك وأغاني وسؤال وتحدي!\n${url}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     }
 
@@ -3157,7 +3157,7 @@
     }
 
     // =========================================================
-    // 7) CHAT + REACTIONS + REPLIES + "تحدي المفتاح" AI GAME
+    // 7) CHAT + REACTIONS + REPLIES + "سؤال وتحدي" AI GAME
     // =========================================================
     function getTimeNow() {
       const d = new Date();
@@ -3423,7 +3423,11 @@
           method: 'POST',
           signal: controller.signal,
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            ...payload,
+            isOwner: !!(state.profile && state.profile.is_owner),
+            userId: (state.profile && state.profile.id) ? state.profile.id : ''
+          })
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.reply) {
@@ -3862,7 +3866,7 @@
           <div class="glass w-full max-w-md rounded-[2rem] p-6 sm:p-8 text-center screen-enter">
             <div class="mb-2">${renderAnimatedLogo('w-28 h-28 sm:w-32 sm:h-32 mx-auto')}</div>
             <h1 class="text-4xl font-black grad-text tracking-tight mb-1">شفايف</h1>
-            <p class="text-xs font-bold text-pink-200/80 mb-4">غرف صوت • مزيكا • شات • تحدي المفتاح</p>
+            <p class="text-xs font-bold text-pink-200/80 mb-4">غرف صوت • مزيكا • شات • سؤال وتحدي</p>
 
             ${renderCuteBucketSvg()}
 
@@ -3948,7 +3952,7 @@
               <span class="h-1.5 w-6 rounded-full bg-white/15"></span>
             </div>
             <h2 class="text-2xl font-black grad-text mb-1">أهلاً يا ${escapeHtml(state.user.name)}!</h2>
-            <p class="text-xs text-white/65 mb-6">اختار نوعك عشان لعبة تحدي المفتاح تكلمك صح 😎</p>
+            <p class="text-xs text-white/65 mb-6">اختار نوعك عشان لعبة سؤال وتحدي تكلمك صح 😎</p>
 
             <div class="grid grid-cols-2 gap-4">
               <button onclick="selectGender('male')" class="group p-6 rounded-3xl glass-soft hover:bg-cyan-500/20 border border-white/15 hover:border-cyan-400 transition transform hover:-translate-y-1">
@@ -4037,7 +4041,7 @@
           <div class="glass rounded-3xl p-5 sm:p-7 mb-6 flex flex-col sm:flex-row items-center justify-between gap-5 relative overflow-hidden">
             <div class="text-center sm:text-right">
               <h2 class="text-2xl sm:text-3xl font-black text-white mb-1.5">نورت يا <span class="grad-text">${escapeHtml(state.user.name)}</span> 💋</h2>
-              <p class="text-xs sm:text-sm text-white/70">اختار غرفة تدخلها أو افتح غرفتك الخاصة وولّع لعبة تحدي المفتاح!</p>
+              <p class="text-xs sm:text-sm text-white/70">اختار غرفة تدخلها أو افتح غرفتك الخاصة وولّع لعبة سؤال وتحدي!</p>
             </div>
             <button onclick="openCreateRoomModal()" class="btn-neon px-7 py-3.5 rounded-2xl font-black text-base text-white shrink-0 w-full sm:w-auto">
               أنشئ غرفة 🎙️
@@ -4172,7 +4176,7 @@
               <!-- Floating Creative Quick Action Pill -->
               <div class="shrink-0 px-3 pt-1.5 pb-1 flex items-center justify-center gap-2 bg-black/25 border-t border-white/10">
                 <div class="shf-quick-pill inline-flex items-center gap-1 p-1 rounded-full">
-                  <button onclick="startChallengeGame()" title="تحدي المفتاح" class="px-3 py-1 rounded-full bg-gradient-to-l from-pink-500/35 to-purple-500/35 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 text-[11px] font-black text-white flex items-center gap-1 transition">
+                  <button onclick="startChallengeGame()" title="سؤال وتحدي" class="px-3 py-1 rounded-full bg-gradient-to-l from-pink-500/35 to-purple-500/35 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 text-[11px] font-black text-white flex items-center gap-1 transition">
                     <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>تحدي</span>
                   </button>
                   <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="px-3 py-1 rounded-full hover:bg-pink-500/25 border border-transparent hover:border-pink-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
@@ -5063,7 +5067,7 @@
         svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gDia" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#e0f2fe"/><stop offset=".45" stop-color="#c084fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><polygon points="12,1.5 21.5,8.5 17.8,21.5 6.2,21.5 2.5,8.5" fill="url(#gDia)" stroke="#fff" stroke-width="1.15"/><polygon points="13,5 7.2,13 11.6,13 10.6,19 16.8,11 12.4,11" fill="#0f172a" stroke="#fff" stroke-width="0.6"/></svg>`
       },
       daredevil: {
-        label: 'جريء المفتاح',
+        label: 'جريء التحدي',
         tier: 'gold',
         desc: 'وسام ذهبي ملكي — أكمل 25 تحدي أو سؤال',
         svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gGold1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#fef08a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs><path d="M12 2L20.5 6.2V12.5C20.5 17.2 16.8 20.8 12 22.5C7.2 20.8 3.5 17.2 3.5 12.5V6.2L12 2Z" fill="url(#gGold1)" stroke="#fef9c3" stroke-width="1.15"/><path d="M12.5 6C12.5 6 16.2 9.2 16.2 13C16.2 15.8 14.2 18 11.8 18.6C9.2 18 7.5 15.8 7.5 13.2C7.5 11.4 8.6 9.8 10 8.8C9.8 10.3 10.6 11 10.6 11C10.6 11 11.2 8.7 12.5 6Z" fill="#451a03" stroke="#fef08a" stroke-width="0.65"/></svg>`
@@ -5740,7 +5744,7 @@
         await sb.from('profiles').update({ stats, updated_at: new Date().toISOString() }).eq('device_key', state.profile.device_key);
         if (statKey === 'messages' && stats.messages === 200) showToast('أنهيت مهمة نجم الشات! افتح البروفايل لاستلام هديتك', 'success');
         if (statKey === 'photos' && stats.photos === 40) showToast('أنهيت مهمة مصوّر الغرفة! افتح البروفايل لاستلام هديتك', 'success');
-        if (statKey === 'games' && stats.games === 25) showToast('أنهيت مهمة جريء المفتاح! افتح البروفايل لاستلام هديتك', 'success');
+        if (statKey === 'games' && stats.games === 25) showToast('أنهيت مهمة جريء التحدي! افتح البروفايل لاستلام هديتك', 'success');
         if (statKey === 'punishments' && stats.punishments === 15) showToast('أنهيت مهمة صامد! افتح البروفايل لاستلام هديتك', 'success');
         if (statKey === 'songs' && stats.songs === 20) showToast('أنهيت مهمة DJ السهرة! افتح البروفايل لاستلام هديتك', 'success');
       } catch (e) {}
@@ -5836,7 +5840,7 @@
       },
       toolbar: {
         title: 'دليل أزرار الغرفة',
-        body: `• تحدي: يبدأ لعبة «تحدي المفتاح» مع شفه.
+        body: `• تحدي: يبدأ لعبة «سؤال وتحدي» مع شفه.
 • أغاني: شغّل أغنية من جهازك أو رابط وتسمعها للكل.
 • إيموجي: يبعت تفاعل متحرك أو لعبة (نرد / عملة / حجر ورقة مقص) على صورتك الدائرية!
 • الصوت: فلاتر صوت حقيقية للمايك.`
@@ -6049,7 +6053,7 @@
         display_name: 'شفه AI',
         gender: 'female',
         avatar_url: '/assets/avatar-shafeh.jpg?v=35',
-        bio: 'المذيع الذكي الرسمي في شفايف • حكم تحدي المفتاح • مالك جميع الإنجازات',
+        bio: 'المذيع الذكي الرسمي في شفايف • حكم سؤال وتحدي • مالك جميع الإنجازات',
         badges: allKeys,
         stats: { equipped_frame: 'shafeh_ai', profile_bg: 'shafeh_ai', xp: 99999 },
         is_ai: true,
