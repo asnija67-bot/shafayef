@@ -1266,7 +1266,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v33_compact_visitor_card_seamless_topbar';
+      window.__SHAFAYEF_APP_VERSION = 'v35_fix_reload_loop_biting_shafeh';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -5780,7 +5780,7 @@
         id: 'AI',
         display_name: 'شفه AI',
         gender: 'female',
-        avatar_url: '/assets/avatar-shafeh.jpg',
+        avatar_url: '/assets/avatar-shafeh.jpg?v=35',
         bio: 'المذيع الذكي الرسمي في شفايف • حكم تحدي المفتاح • مالك جميع الإنجازات',
         badges: allKeys,
         stats: { equipped_frame: 'shafeh_ai', profile_bg: 'shafeh_ai', xp: 99999 },
@@ -5812,14 +5812,17 @@
       try {
         sendRoomBroadcast('member-kick', { targetName: clean, by: state.user.name });
       } catch(e) {}
-      addMessage(room, {
+      room.messages.push({
         id: 'sys-kick-' + Date.now(),
-        type: 'system',
-        text: `تم طرد ${clean} من الغرفة بواسطة ${state.user.name}`
+        text: `تم طرد ${clean} من الغرفة بواسطة ${state.user.name}`,
+        time: getTimeNow(),
+        reactions: {},
+        replyTo: null,
+        type: 'system'
       });
       document.getElementById('shf-profile-modal')?.remove();
       renderRoomVoiceSection();
-      renderMessages();
+      renderRoomChatMessages();
       showToast(`تم طرد ${clean}`, 'ok');
     }
 
