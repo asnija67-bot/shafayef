@@ -448,6 +448,90 @@
       box-shadow: 0 8px 24px rgba(0,0,0,0.4);
     }
 
+  
+    /* v21: WePlay Transparent Voice Seats & Ornate Metallic Badges */
+    .shf-seat-grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+    .shf-seat-grid-16 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
+    .shf-seat-vip-top { display: flex; justify-content: center; gap: 28px; margin-bottom: 10px; }
+    .shf-seat-vip-bot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
+    .shf-seat-empty {
+      width: 48px; height: 48px; border-radius: 999px;
+      background: rgba(255,255,255,0.06);
+      border: 1.5px dashed rgba(255,255,255,0.28);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.42); font-size: 20px; font-weight: 300;
+      margin: 0 auto; transition: .2s;
+    }
+    .shf-seat-empty:hover { border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.12); color: #fff; }
+    .shf-seat-occupied {
+      width: 50px; height: 50px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin: 0 auto;
+      background: rgba(15,23,42,0.55);
+      border: 2px solid rgba(56,189,248,0.65);
+      box-shadow: 0 0 14px rgba(56,189,248,0.25);
+      overflow: visible; cursor: pointer;
+    }
+    .shf-seat-occupied.is-owner {
+      border: 2px solid #ff2e54;
+      box-shadow: 0 0 18px rgba(255,30,66,0.6), 0 0 6px rgba(241,245,249,0.55);
+    }
+    .shf-seat-occupied.is-speaking {
+      animation: seatPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes seatPulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,0.7); }
+      50% { box-shadow: 0 0 0 7px rgba(52,211,153,0); }
+    }
+    .shf-badge-icon-only {
+      display: inline-flex; align-items: center; justify-content: center;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+      transition: transform .15s;
+    }
+    .shf-badge-icon-only:hover { transform: scale(1.2); }
+    .shf-badge-svg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+    .shf-mini-room-fab {
+      position: fixed; bottom: 84px; left: 14px; z-index: 9500;
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px;
+      background: linear-gradient(135deg, rgba(168,85,247,0.92), rgba(236,72,153,0.92));
+      border: 1px solid rgba(255,255,255,0.35);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      color: #fff; font-size: 12px; font-weight: 900;
+      cursor: pointer;
+    }
+
+  
+    /* v22: Crisp UI SVG Icons, Owner Entry Banner & Avatar Frames */
+    .shf-ico { width: 17px; height: 17px; display: inline-block; flex-shrink: 0; }
+    .shf-ico-sm { width: 14px; height: 14px; display: inline-block; flex-shrink: 0; }
+    .shf-ico-lg { width: 20px; height: 20px; display: inline-block; flex-shrink: 0; }
+    @keyframes ownerBannerSlide {
+      0% { transform: translateX(115%); opacity: 0; }
+      12% { transform: translateX(0); opacity: 1; }
+      82% { transform: translateX(0); opacity: 1; }
+      100% { transform: translateX(-115%); opacity: 0; }
+    }
+    .shf-owner-entry-banner {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 9800; pointer-events: none;
+      padding: 8px 20px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(15,23,42,0.95), rgba(153,27,27,0.95), rgba(30,41,59,0.95));
+      border: 1.5px solid rgba(248,113,113,0.85);
+      box-shadow: 0 0 28px rgba(255,30,66,0.55), 0 0 10px rgba(241,245,249,0.45);
+      animation: ownerBannerSlide 4.2s ease-in-out forwards;
+      display: flex; align-items: center; gap: 8px;
+      white-space: nowrap;
+    }
+    .shf-frame-owner {
+      border: 2.5px solid #ff2e54 !important;
+      box-shadow: 0 0 16px rgba(255,30,66,0.65), inset 0 0 6px rgba(241,245,249,0.45) !important;
+    }
+    .shf-frame-fire {
+      border: 2px solid #f97316 !important;
+      box-shadow: 0 0 12px rgba(249,115,22,0.45) !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -675,9 +759,9 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v20_profiles_badges';
+      window.__SHAFAYEF_APP_VERSION = 'v22_friends_dm_icons_vip';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
-        try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+        /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
         try { window.location.hash = ''; } catch (e) {}
         localStorage.setItem('shafayef_theme_v', window.__SHAFAYEF_APP_VERSION);
@@ -1447,7 +1531,7 @@
           }
           room.members = list;
           if (state.screen === 'room') {
-            renderRoomVoiceSection();
+            renderRoomVoiceSection(); if (state.profile && state.profile.is_owner && !state._ownerBannerShownRoom) { state._ownerBannerShownRoom = state.activeRoomId; showOwnerEntryBanner(state.user.name); }
             const mc = document.getElementById('room-member-count');
             if (mc) mc.textContent = room.members.filter(m => m.id !== 'bot-shafayef').length + ' موجودين';
             updateRtcStatusBadge();
@@ -1992,7 +2076,7 @@
 
     function resetProfile() {
       playSound('click');
-      try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+      /* keep user registered permanently */
       stopMicrophone();
       stopSpeakingSim();
       state.user = { name: '', age: '', gender: '' };
@@ -3482,9 +3566,17 @@
           <!-- Unified Room Chat Container (Everything in ONE place) -->
           <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-0 sm:px-4 sm:py-3 flex flex-col">
             <section class="flex-1 min-h-0 glass sm:rounded-3xl flex flex-col overflow-hidden relative">
-              <!-- Live Voice Strip (Always visible right above chat) -->
-              <div class="shrink-0 px-3 py-2.5 border-b border-white/10 bg-white/[0.03]">
-                <div id="room-voice-members" class="flex items-center gap-3 overflow-x-auto pb-0.5"></div>
+              <!-- WePlay-Style Transparent Voice Stage (8 / 2+8 VIP / 16 Seats) -->
+              <div class="shrink-0 px-2.5 py-2 border-b border-white/10 bg-transparent relative">
+                <div class="flex items-center justify-between mb-1.5 px-1">
+                  <div class="flex items-center gap-1">
+                    <button type="button" onclick="setSeatLayout('8')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">8</button>
+                    <button type="button" onclick="setSeatLayout('vip10')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">2+8</button>
+                    <button type="button" onclick="setSeatLayout('16')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='16' ? 'bg-purple-500/30 border-purple-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">16</button>
+                  </div>
+                  <button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
+                </div>
+                <div id="room-voice-members" class="max-h-44 overflow-y-auto px-0.5 pb-1"></div>
               </div>
 
               <!-- Active Music Mini-Bar (Appears right inside chat when playing) -->
@@ -3509,18 +3601,17 @@
               <div class="shrink-0 px-3 pt-1.5 pb-1 flex items-center justify-between gap-2 bg-black/25 border-t border-white/10">
                 <div class="shf-quick-pill inline-flex items-center gap-1 p-1 rounded-full">
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="px-3 py-1 rounded-full bg-gradient-to-l from-pink-500/35 to-purple-500/35 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 text-[11px] font-black text-white flex items-center gap-1 transition">
-                    <span>🎯</span><span>تحدي</span>
+                    <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>تحدي</span>
                   </button>
                   <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="px-3 py-1 rounded-full hover:bg-pink-500/25 border border-transparent hover:border-pink-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
-                    <span>🎵</span><span>أغاني</span>
+                    <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>أغاني</span>
                   </button>
                   <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="px-3 py-1 rounded-full hover:bg-purple-500/25 border border-transparent hover:border-purple-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
-                    <span>🎭</span><span>الصوت</span>
+                    <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="4" y2="16"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="16" y1="4" x2="16" y2="20"/><line x1="20" y1="8" x2="20" y2="16"/></svg><span>الصوت</span>
                   </button>
                 </div>
-                <button onclick="openProfileModal(null)" class="px-2.5 py-1 rounded-full glass-soft hover:bg-white/15 border border-white/15 text-[10px] font-black text-cyan-200 flex items-center gap-1.5 shrink-0 transition" title="بروفايلي والشارات">
-                  <span id="quick-my-id-pill">ID #—</span>
-                  <span>👤</span>
+                <button onclick="openProfileModal(null)" class="w-8 h-8 rounded-full glass-soft hover:bg-white/15 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 transition" title="بروفايلي">
+                  <span id="quick-my-id-pill" class="text-sm">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '👤'}</span>
                 </button>
               </div>
 
@@ -3529,8 +3620,8 @@
                 <div class="flex items-center gap-1.5 sm:gap-2">
                   <div id="room-mic-btn-slot" class="shrink-0"></div>
                   <div class="relative shrink-0">
-                    <button type="button" onclick="toggleImgSourceMenu(event)" title="كاميرا أو معرض" class="w-10 h-10 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 flex items-center justify-center text-lg shrink-0 cursor-pointer transition">
-                      📷
+                    <button type="button" onclick="toggleImgSourceMenu(event)" title="كاميرا أو معرض" class="w-10 h-10 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-cyan-200 flex items-center justify-center shrink-0 cursor-pointer transition">
+                      <svg class="shf-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                     </button>
                     <div id="img-source-menu" class="hidden absolute bottom-12 right-0 z-50 w-40 rounded-2xl glass border border-white/20 shadow-2xl p-1.5 flex flex-col gap-1">
                       <label onclick="closeImgSourceMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-cyan-500/25 text-xs font-extrabold text-white cursor-pointer transition whitespace-nowrap">
@@ -3544,14 +3635,46 @@
                     </div>
                   </div>
                   <input id="chat-input" type="text" placeholder="اكتب رسالتك..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-                  <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-base shrink-0" title="إرسال">
-                    ➤
+                  <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0" title="إرسال">
+                    <svg class="shf-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                   </button>
                 </div>
               </div>
             </section>
           </main>
         </div>`;
+    }
+
+    function setSeatLayout(layout) {
+      state.seatLayout = layout;
+      try { localStorage.setItem('shafayef_seat_layout', layout); } catch (e) {}
+      if (state.screen === 'room') renderRoomVoiceSection();
+    }
+
+    function renderSeatTile(m) {
+      if (!m) {
+        return `<div class="flex flex-col items-center gap-1"><div class="shf-seat-empty">+</div><span class="text-[9px] text-white/35">فارغ</span></div>`;
+      }
+      const isBot = m.id === 'bot-shafayef';
+      const prof = !isBot ? lookupProfileByName(m.name) : null;
+      const isOwner = !!(prof && prof.is_owner);
+      const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
+      const av = (prof && prof.avatar_url)
+        ? `<img src="${prof.avatar_url}" class="w-full h-full object-cover rounded-full" />`
+        : `<span class="text-xl">${escapeHtml(m.avatar || '😎')}</span>`;
+      const micBadge = m.micOpen
+        ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/60 text-[8px] flex items-center justify-center">🎤</span>`
+        : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/60 text-[8px] flex items-center justify-center">🔇</span>`;
+      const clickAttr = !isBot ? `onclick="openProfileModal('${escapeHtml(m.name).replace(/'/g, '')}')"` : '';
+      const badgesHtml = prof ? renderUserBadgesHtml(prof, true) : '';
+      return `<div ${clickAttr} class="flex flex-col items-center gap-0.5 min-w-0 ${isCurrentTurn ? 'scale-105' : ''} transition">
+        <div data-member-ring="${m.id}" class="shf-seat-occupied ${isOwner ? 'is-owner' : ''} ${m.speaking ? 'is-speaking' : ''} ${isCurrentTurn ? 'ring-2 ring-pink-400' : ''}">
+          ${av}
+          ${micBadge}
+        </div>
+        <span class="text-[10px] font-black truncate max-w-[66px] ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
+        ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
+      </div>`;
     }
 
     function renderRoomVoiceSection() {
@@ -3561,31 +3684,25 @@
       const voiceBtn = document.getElementById('room-voice-pop-btn');
       if (!room || !box) return;
 
-      box.innerHTML = room.members.map(m => {
-        const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
-        const vObj = VOICE_PRESETS.find(v => v.id === m.voiceMode) || VOICE_PRESETS[0];
-        return `
-          <div class="flex flex-col items-center shrink-0 min-w-[60px] ${isCurrentTurn ? 'scale-105' : ''} transition">
-            <div data-member-ring="${m.id}" class="voice-ring ${m.speaking ? 'speaking' : ''} mb-1">
-              <div class="w-11 h-11 rounded-full bg-gradient-to-br ${m.gender==='female' ? 'from-pink-500 to-purple-500' : 'from-cyan-500 to-purple-600'} flex items-center justify-center text-xl border-2 ${isCurrentTurn ? 'border-pink-300 shadow-[0_0_16px_rgba(255,45,139,0.55)]' : 'border-white/35'}">
-                ${m.avatar}
-              </div>
-              <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] border border-white/25 ${m.micOpen ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500/90 text-white'}">
-                ${m.micOpen ? '🎤' : '🔇'}
-              </span>
-              ${m.voiceMode !== 'normal' ? `<span class="absolute -top-1 -left-1 text-[10px] bg-black/70 rounded-full px-0.5" title="${vObj.label}">${vObj.emoji}</span>` : ''}
-            </div>
-            <div class="text-[10px] font-extrabold text-white truncate max-w-[64px] flex items-center gap-0.5">
-              ${m.host ? '<span>👑</span>' : ''}
-              <span>${escapeHtml(m.name)}</span>
-            </div>
-          </div>`;
-      }).join('');
+      const layout = state.seatLayout || (function(){ try { return localStorage.getItem('shafayef_seat_layout') || '8'; } catch(e){ return '8'; } })();
+      state.seatLayout = layout;
+      const members = (room.members || []).slice();
+      if (layout === 'vip10') {
+        const top2 = [members[0] || null, members[1] || null];
+        const bot8 = [];
+        for (let i = 2; i < 10; i++) bot8.push(members[i] || null);
+        box.innerHTML = `<div class="shf-seat-vip-top">${top2.map(renderSeatTile).join('')}</div><div class="shf-seat-vip-bot">${bot8.map(renderSeatTile).join('')}</div>`;
+      } else {
+        const total = layout === '16' ? 16 : 8;
+        const slots = [];
+        for (let i = 0; i < total; i++) slots.push(members[i] || null);
+        box.innerHTML = `<div class="${total === 16 ? 'shf-seat-grid-16' : 'shf-seat-grid-8'}">${slots.map(renderSeatTile).join('')}</div>`;
+      }
 
       if (micSlot) {
         micSlot.innerHTML = `
           <button onclick="toggleMyMic()" title="${state.micOpen ? 'اقفل الميك' : 'افتح الميك'}" class="w-10 h-10 rounded-2xl flex items-center justify-center text-lg transition ${state.micOpen ? 'bg-emerald-500 text-slate-950 shadow-[0_0_18px_rgba(16,185,129,0.55)]' : 'glass-soft hover:bg-white/15 border border-white/15 text-white'}">
-            ${state.micOpen ? '🎙️' : '🔇'}
+            ${state.micOpen ? '<svg class="shf-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>' : '<svg class="shf-ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.34V5a3 3 0 0 0-5.68-1.33M9 9v3a3 3 0 0 0 5.12 2.12M12 19v3M8 22h8"/></svg>'}
           </button>`;
       }
       if (voiceBtn) {
@@ -3920,7 +4037,7 @@
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.v && window.__SHAFAYEF_APP_VERSION && data.v !== window.__SHAFAYEF_APP_VERSION) {
-          try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+          /* keep user registered permanently */
           try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
           try { localStorage.setItem('shafayef_theme_v', data.v); } catch (e) {}
           window.location.href = window.location.origin + '/shafayef-preview.html?v=' + encodeURIComponent(data.v);
@@ -4315,7 +4432,7 @@
         state.profile = p;
       }
       const pill = document.getElementById('quick-my-id-pill');
-      if (pill && state.profile && state.profile.id) pill.textContent = `ID #${state.profile.id}`;
+      if (pill && state.profile) pill.innerHTML = state.profile.avatar_url ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '👤';
     }
 
     function lookupProfileByName(name) {
@@ -4327,13 +4444,61 @@
 
     function renderUserBadgesHtml(prof, compact = false) {
       if (!prof || !Array.isArray(prof.badges) || !prof.badges.length) return '';
-      const list = compact ? prof.badges.slice(0, 2) : prof.badges;
-      return list.map(code => {
+      const valid = prof.badges.filter(c => SHAFAYEF_BADGES[c]);
+      if (!valid.length) return '';
+      if (compact) {
+        const top3 = valid.slice(0, 3);
+        const extra = valid.length - top3.length;
+        return top3.map(code => {
+          const b = SHAFAYEF_BADGES[code];
+          return `<span class="shf-badge-icon-only" title="${escapeHtml(b.label)}">${b.svg}</span>`;
+        }).join('') + (extra > 0 ? `<span class="text-[8px] font-black text-cyan-300">+${extra}</span>` : '');
+      }
+      return valid.map(code => {
         const b = SHAFAYEF_BADGES[code];
-        if (!b) return '';
         const cls = b.owner ? 'shf-badge-pill shf-badge-owner' : 'shf-badge-pill shf-badge-std';
         return `<span class="${cls}" title="${escapeHtml(b.desc)}">${b.svg}<span>${escapeHtml(b.label)}</span></span>`;
       }).join(' ');
+    }
+
+    function copyMyProfileId(idVal) {
+      const txt = String(idVal || '');
+      if (!txt) return;
+      try { navigator.clipboard.writeText(txt); } catch (e) {}
+      showToast('📋 تم نسخ الـ ID: #' + txt, 'success');
+    }
+
+    function minimizeRoomToFriends() {
+      const room = getActiveRoom();
+      if (room) {
+        state.minimizedRoomId = room.id;
+        state.minimizedRoomName = room.name || 'غرفة صوتية';
+      }
+      state.screen = 'lobby';
+      render();
+      showFloatingRoomFab();
+      showToast('👥 تم تصغير الغرفة — الصوت لسه شغال!', 'info');
+    }
+
+    function showFloatingRoomFab() {
+      let fab = document.getElementById('shf-mini-room-fab');
+      if (!state.minimizedRoomId || state.screen === 'room') {
+        if (fab) fab.remove();
+        return;
+      }
+      if (!fab) {
+        fab = document.createElement('button');
+        fab.id = 'shf-mini-room-fab';
+        fab.className = 'shf-mini-room-fab';
+        fab.onclick = () => {
+          const rid = state.minimizedRoomId;
+          state.minimizedRoomId = '';
+          fab.remove();
+          if (rid) joinRoom(rid);
+        };
+        document.body.appendChild(fab);
+      }
+      fab.innerHTML = `<span>🎙️</span><span class="truncate max-w-[140px]">${escapeHtml(state.minimizedRoomName || 'العودة للغرفة')}</span>`;
     }
 
     async function ensureMyProfile() {
@@ -4406,8 +4571,8 @@
     function openProfileModal(targetName) {
       const isMe = !targetName || (state.user && targetName.trim() === state.user.name.trim());
       if (isMe && !state.profile) ensureMyProfile();
-      const prof = isMe ? (state.profile || { id: '—', display_name: state.user.name, gender: state.user.gender, avatar_url: '', bio: '', badges: ['xmas2027'], is_owner: false })
-        : (lookupProfileByName(targetName) || { id: '—', display_name: targetName, avatar_url: '', bio: 'مفيش سيرة ذاتية لسه.', badges: [], is_owner: false });
+      const prof = isMe ? (state.profile || { id: '—', display_name: state.user.name, gender: state.user.gender, avatar_url: '', bio: '', badges: ['xmas2027'], stats: {}, is_owner: false })
+        : (lookupProfileByName(targetName) || { id: '—', display_name: targetName, avatar_url: '', bio: 'مفيش سيرة ذاتية لسه.', badges: [], stats: {}, is_owner: false });
 
       let ov = document.getElementById('shf-profile-modal');
       if (ov) ov.remove();
@@ -4416,45 +4581,53 @@
       ov.className = 'fixed inset-0 z-[9990] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
       ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
 
-      const allBadgeKeys = Object.keys(SHAFAYEF_BADGES);
+      const allBadgeKeys = Object.keys(SHAFAYEF_BADGES).filter(k => k !== 'owner' || prof.is_owner);
       const earned = Array.isArray(prof.badges) ? prof.badges : [];
+      const st = prof.stats || {};
+      const missions = [
+        { k: 'chatter', cur: st.messages || 0, goal: 50, unit: 'رسالة' },
+        { k: 'photographer', cur: st.photos || 0, goal: 10, unit: 'صورة' },
+        { k: 'daredevil', cur: st.games || 0, goal: 5, unit: 'تحدي' },
+        { k: 'survivor', cur: st.punishments || 0, goal: 3, unit: 'عقاب' },
+        { k: 'dj', cur: st.songs || 0, goal: 5, unit: 'أغنية' },
+      ];
       const avHtml = prof.avatar_url
         ? `<img src="${prof.avatar_url}" class="w-full h-full object-cover rounded-full" />`
         : `<span class="text-4xl">${prof.gender === 'female' ? '👩' : '🧑'}</span>`;
 
       ov.innerHTML = `
-        <div class="w-full max-w-sm rounded-3xl glass border ${prof.is_owner ? 'border-red-400/70 shadow-[0_0_30px_rgba(255,30,66,0.35)]' : 'border-white/20'} p-5 relative max-h-[90vh] overflow-y-auto">
+        <div class="w-full max-w-sm rounded-3xl glass border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_32px_rgba(255,30,66,0.4)]' : 'border-white/20'} p-5 relative max-h-[90vh] overflow-y-auto">
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
           <div class="flex flex-col items-center text-center mb-4">
-            <div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400 ring-2 ring-slate-200/70' : 'border-cyan-400/60'} mb-2">
+            <div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400 ring-2 ring-slate-200/80' : 'border-cyan-400/60'} mb-2">
               ${avHtml}
             </div>
-            ${isMe ? `<label class="mb-2 px-3 py-1 rounded-full bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[11px] font-bold text-cyan-100 cursor-pointer">📷 تغيير صورة البروفايل<input type="file" accept="image/*" class="hidden" onchange="uploadProfileAvatar(this)" /></label>` : ''}
-            <div class="flex items-center gap-2">
-              <h3 class="text-xl font-black ${prof.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(prof.display_name || '')}</h3>
-              <span class="px-2 py-0.5 rounded-full bg-white/10 border border-white/20 text-[10px] font-black text-cyan-300">ID #${prof.id || '—'}</span>
-            </div>
+            <h3 class="text-xl font-black ${prof.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(prof.display_name || '')}</h3>
             <div class="flex flex-wrap items-center justify-center gap-1.5 mt-2">
               ${earned.length ? renderUserBadgesHtml(prof, false) : '<span class="text-[11px] text-white/45">لا توجد شارات بعد</span>'}
             </div>
           </div>
 
-          <div class="mb-4">
-            <label class="block text-[11px] font-extrabold text-white/70 mb-1">السيرة الذاتية</label>
-            ${isMe ? `
-              <textarea id="shf-bio-input" rows="2" maxlength="160" placeholder="اكتب جملة تعبّر عنك..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400 outline-none text-xs text-white">${escapeHtml(prof.bio || '')}</textarea>
-              <button onclick="saveMyBio()" class="mt-2 w-full py-2 rounded-xl btn-neon text-xs font-black text-white">حفظ السيرة الذاتية</button>
-            ` : `<div class="p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white/85">${escapeHtml(prof.bio || 'مفيش سيرة ذاتية لسه.')}</div>`}
+          ${!isMe && prof.id && prof.id !== '—' ? `
+            <div class="flex gap-2 mb-3">
+              <button type="button" onclick="sendFriendRequest(${Number(prof.id)})" class="flex-1 py-2 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/45 text-[11px] font-black text-white transition">➕ إضافة صديق</button>
+              <button type="button" onclick="openDmModal(${Number(prof.id)}, '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')" class="flex-1 py-2 rounded-xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/45 text-[11px] font-black text-white transition">💬 رسالة خاصة</button>
+            </div>
+          ` : ''}
+
+          <div class="mb-3">
+            <div class="text-[11px] font-extrabold text-white/70 mb-1.5">السيرة الذاتية</div>
+            <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white/85">${escapeHtml(prof.bio || 'مفيش سيرة ذاتية لسه.')}</div>
           </div>
 
           <div class="mb-3">
-            <div class="text-[11px] font-extrabold text-white/70 mb-2">كل الشارات والإنجازات</div>
+            <div class="text-[11px] font-extrabold text-white/70 mb-2">الشارات والأوسمة</div>
             <div class="grid grid-cols-2 gap-1.5">
               ${allBadgeKeys.map(k => {
                 const b = SHAFAYEF_BADGES[k];
                 const has = earned.includes(k);
-                return `<div class="flex items-center gap-1.5 p-2 rounded-xl border ${has ? (b.owner ? 'border-red-400/70 bg-red-500/15' : 'border-cyan-400/40 bg-white/10') : 'border-white/10 bg-white/[0.03] opacity-45'}" title="${escapeHtml(b.desc)}">
-                  ${b.svg}
+                return `<div class="flex items-center gap-1.5 p-2 rounded-xl border ${has ? (b.owner ? 'border-red-400/75 bg-gradient-to-br from-red-600/25 to-slate-700/25' : 'border-amber-400/45 bg-white/10') : 'border-white/10 bg-white/[0.03] opacity-40'}">
+                  <span class="shrink-0">${b.svg}</span>
                   <div class="min-w-0">
                     <div class="text-[10px] font-black text-white truncate">${escapeHtml(b.label)}</div>
                     <div class="text-[9px] text-white/60 truncate">${escapeHtml(b.desc)}</div>
@@ -4464,12 +4637,34 @@
             </div>
           </div>
 
-          ${isMe && !prof.is_owner ? `
-            <details class="mt-3 rounded-xl border border-red-400/30 bg-red-950/20 p-2.5">
-              <summary class="text-[11px] font-black text-red-200 cursor-pointer">تفعيل شارة مالك الموقع (ID #1)</summary>
-              <div class="mt-2 flex gap-1.5">
-                <input id="owner-secret-input" type="password" placeholder="أدخل كود المالك السري" class="flex-1 px-2.5 py-1.5 rounded-lg bg-black/40 border border-white/15 text-xs text-white outline-none" />
-                <button onclick="claimOwnerId()" class="px-3 py-1.5 rounded-lg bg-gradient-to-l from-red-600 to-slate-500 text-xs font-black text-white">تفعيل</button>
+          ${isMe ? `
+            <details class="mt-3 rounded-2xl border border-cyan-400/35 bg-white/[0.04] p-3">
+              <summary class="text-xs font-black text-cyan-200 cursor-pointer">⚙️ إعدادات البروفايل</summary>
+              <div class="mt-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/35 border border-white/15">
+                  <div>
+                    <div class="text-[10px] text-white/60 font-bold">رقم الحساب الدائم (ID)</div>
+                    <div class="text-sm font-black text-cyan-300">ID #${prof.id || '—'}</div>
+                  </div>
+                  <button type="button" onclick="copyMyProfileId('${prof.id || ''}')" class="px-3 py-1.5 rounded-xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/45 text-[11px] font-black text-white">📋 نسخ</button>
+                </div>
+                <label class="block w-full text-center py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-black text-white cursor-pointer">
+                  📷 تغيير صورة البروفايل
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadProfileAvatar(this)" />
+                </label>
+                <textarea id="shf-bio-input" rows="2" maxlength="160" placeholder="اكتب سيرتك الذاتية..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400 outline-none text-xs text-white">${escapeHtml(prof.bio || '')}</textarea>
+                <button type="button" onclick="saveMyBio()" class="w-full py-2 rounded-xl btn-neon text-xs font-black text-white">حفظ التغييرات</button>
+                <div class="pt-2 border-t border-white/10">
+                  <div class="text-[10px] font-extrabold text-amber-200 mb-1.5">🎯 مهامك وإنجازاتك</div>
+                  ${missions.map(ms => {
+                    const pct = Math.min(100, Math.round((ms.cur / ms.goal) * 100));
+                    const b = SHAFAYEF_BADGES[ms.k];
+                    return `<div class="mb-1.5">
+                      <div class="flex justify-between text-[10px] text-white/80 mb-0.5"><span>${b ? b.label : ms.k}</span><span>${Math.min(ms.cur, ms.goal)}/${ms.goal} ${ms.unit}</span></div>
+                      <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-pink-500" style="width:${pct}%"></div></div>
+                    </div>`;
+                  }).join('')}
+                </div>
               </div>
             </details>
           ` : ''}
@@ -4555,6 +4750,206 @@
     }
 
     setTimeout(() => { try { ensureMyProfile(); } catch (e) {} }, 1500);
+
+  
+    // =========================================================
+    // v22) FRIENDS, FRIEND REQUESTS, PRIVATE DM & OWNER ENTRY BANNER
+    // =========================================================
+    function showOwnerEntryBanner(ownerName) {
+      let old = document.getElementById('shf-owner-entry-banner');
+      if (old) old.remove();
+      const b = document.createElement('div');
+      b.id = 'shf-owner-entry-banner';
+      b.className = 'shf-owner-entry-banner';
+      b.innerHTML = `${SHAFAYEF_BADGES.owner.svg}<span class="text-xs font-black owner-name-metal">دخل مالك الموقع • ${escapeHtml(ownerName || 'المالك')}</span>`;
+      document.body.appendChild(b);
+      setTimeout(() => { try { b.remove(); } catch (e) {} }, 4500);
+    }
+
+    async function sendFriendRequest(targetId) {
+      if (!sb || !state.profile || !state.profile.id) { showToast('⚠️ استنى لحظة يتفعّل حسابك', 'error'); return; }
+      const myId = Number(state.profile.id);
+      if (myId === Number(targetId)) return;
+      try {
+        const { data: existing } = await sb.from('friendships')
+          .select('*')
+          .or(`and(sender_id.eq.${myId},receiver_id.eq.${targetId}),and(sender_id.eq.${targetId},receiver_id.eq.${myId})`)
+          .limit(1);
+        if (existing && existing.length > 0) {
+          const r = existing[0];
+          if (r.status === 'accepted') showToast('✅ أنتم أصدقاء بالفعل!', 'info');
+          else showToast('⏳ فيه طلب صداقة معلّق بالفعل', 'info');
+          return;
+        }
+        const { error } = await sb.from('friendships').insert({ sender_id: myId, receiver_id: Number(targetId), status: 'pending' });
+        if (error) throw error;
+        showToast('✅ تم إرسال طلب الصداقة!', 'success');
+      } catch (e) {
+        showToast('⚠️ تعذر إرسال طلب الصداقة', 'error');
+      }
+    }
+
+    async function respondFriendRequest(rowId, accept) {
+      if (!sb) return;
+      try {
+        if (accept) {
+          await sb.from('friendships').update({ status: 'accepted' }).eq('id', rowId);
+          showToast('🎉 مبروك! بقيتوا أصدقاء', 'success');
+        } else {
+          await sb.from('friendships').delete().eq('id', rowId);
+          showToast('تم رفض الطلب', 'info');
+        }
+        openFriendsModal();
+      } catch (e) {
+        showToast('⚠️ حصل خطأ', 'error');
+      }
+    }
+
+    async function searchFriendById() {
+      const inp = document.getElementById('shf-friend-search-id');
+      const idNum = Number((inp && inp.value || '').replace('#', '').trim());
+      if (!idNum) { showToast('اكتب رقم ID صحيح', 'error'); return; }
+      try {
+        const { data } = await sb.from('profiles').select('*').eq('id', idNum).maybeSingle();
+        if (!data) { showToast('⚠️ مفيش حساب بالرقم ده', 'error'); return; }
+        cacheProfile(data);
+        openProfileModal(data.display_name);
+      } catch (e) {
+        showToast('⚠️ تعذر البحث', 'error');
+      }
+    }
+
+    async function openFriendsModal() {
+      if (!sb || !state.profile || !state.profile.id) {
+        ensureMyProfile();
+        showToast('⚠️ جاري تحميل حسابك — جرب تاني بعد ثانية', 'info');
+        return;
+      }
+      const myId = Number(state.profile.id);
+      let ov = document.getElementById('shf-friends-modal');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'shf-friends-modal';
+      ov.className = 'fixed inset-0 z-[9988] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `<div class="w-full max-w-sm rounded-3xl glass border border-white/20 p-5 relative max-h-[85vh] overflow-y-auto">
+        <button onclick="document.getElementById('shf-friends-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-lg font-black text-white">الأصدقاء والطلبات</h3>
+          ${state.screen === 'room' ? `<button onclick="document.getElementById('shf-friends-modal')?.remove(); minimizeRoomToFriends();" class="ml-8 px-2.5 py-1 rounded-full bg-purple-500/25 border border-purple-400/40 text-[10px] font-black text-white">تصغير الغرفة</button>` : ''}
+        </div>
+        <div class="flex gap-1.5 mb-3">
+          <input id="shf-friend-search-id" type="number" placeholder="ابحث بـ ID (مثلاً: 2)" class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white outline-none" />
+          <button onclick="searchFriendById()" class="px-3.5 py-2 rounded-xl btn-neon text-xs font-black text-white">بحث</button>
+        </div>
+        <div id="shf-friends-list-body" class="text-xs text-white/60 text-center py-4">جاري التحميل...</div>
+      </div>`;
+      document.body.appendChild(ov);
+
+      try {
+        const [{ data: frs }, { data: profs }] = await Promise.all([
+          sb.from('friendships').select('*').or(`sender_id.eq.${myId},receiver_id.eq.${myId}`),
+          sb.from('profiles').select('id,display_name,gender,avatar_url,badges,is_owner').limit(200)
+        ]);
+        const pMap = {};
+        (profs || []).forEach(p => { pMap[p.id] = p; cacheProfile(p); });
+        const pending = (frs || []).filter(r => r.status === 'pending' && Number(r.receiver_id) === myId);
+        const accepted = (frs || []).filter(r => r.status === 'accepted');
+
+        let htmlBody = '';
+        if (pending.length) {
+          htmlBody += `<div class="text-[11px] font-black text-amber-200 mb-1.5 text-right">طلبات صداقة جديدة (${pending.length})</div>`;
+          htmlBody += pending.map(r => {
+            const p = pMap[r.sender_id] || { id: r.sender_id, display_name: 'مستخدم #' + r.sender_id };
+            return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/30 mb-1.5">
+              <div class="text-right"><div class="text-xs font-black ${p.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(p.display_name)}</div><div class="text-[10px] text-white/55">ID #${p.id}</div></div>
+              <div class="flex gap-1">
+                <button onclick="respondFriendRequest('${r.id}', true)" class="px-2.5 py-1 rounded-lg bg-emerald-500/30 border border-emerald-400/50 text-[10px] font-black text-white">قبول</button>
+                <button onclick="respondFriendRequest('${r.id}', false)" class="px-2.5 py-1 rounded-lg bg-rose-500/30 border border-rose-400/50 text-[10px] font-black text-white">رفض</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+
+        htmlBody += `<div class="text-[11px] font-black text-cyan-200 mt-3 mb-1.5 text-right">أصدقائي (${accepted.length})</div>`;
+        if (!accepted.length) {
+          htmlBody += `<div class="p-4 rounded-xl bg-white/5 text-white/50 text-xs">لسه مفيش أصدقاء — ابحث بـ ID أو اضغط على أي شخص في الشات!</div>`;
+        } else {
+          htmlBody += accepted.map(r => {
+            const otherId = Number(r.sender_id) === myId ? r.receiver_id : r.sender_id;
+            const p = pMap[otherId] || { id: otherId, display_name: 'مستخدم #' + otherId };
+            const av = p.avatar_url ? `<img src="${p.avatar_url}" class="w-9 h-9 rounded-full object-cover"/>` : `<div class="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center">${p.gender === 'female' ? '👩' : '🧑'}</div>`;
+            return `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/5 border border-white/10 mb-1.5">
+              <div class="flex items-center gap-2">
+                ${av}
+                <div class="text-right"><div class="text-xs font-black ${p.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(p.display_name)}</div><div class="text-[10px] text-white/55">ID #${p.id}</div></div>
+              </div>
+              <button onclick="openDmModal(${p.id}, '${escapeHtml(p.display_name).replace(/'/g, '')}')" class="px-3 py-1.5 rounded-xl bg-pink-500/25 border border-pink-400/45 text-[10px] font-black text-white">💬 خاص</button>
+            </div>`;
+          }).join('');
+        }
+        const bodyEl = document.getElementById('shf-friends-list-body');
+        if (bodyEl) bodyEl.innerHTML = htmlBody;
+      } catch (e) {
+        const bodyEl = document.getElementById('shf-friends-list-body');
+        if (bodyEl) bodyEl.innerHTML = 'تعذر تحميل قائمة الأصدقاء.';
+      }
+    }
+
+    async function openDmModal(otherId, otherName) {
+      if (!sb || !state.profile || !state.profile.id) return;
+      const myId = Number(state.profile.id);
+      let ov = document.getElementById('shf-dm-modal');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'shf-dm-modal';
+      ov.className = 'fixed inset-0 z-[9995] bg-black/85 backdrop-blur-md flex items-center justify-center p-3';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `<div class="w-full max-w-sm h-[75vh] flex flex-col rounded-3xl glass border border-white/20 overflow-hidden">
+        <div class="shrink-0 p-3 border-b border-white/10 flex items-center justify-between bg-black/30">
+          <div class="flex items-center gap-2"><span class="text-sm font-black text-white">${escapeHtml(otherName || ('ID #' + otherId))}</span><span class="text-[10px] text-cyan-300">#${otherId}</span></div>
+          <button onclick="document.getElementById('shf-dm-modal')?.remove()" class="w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
+        </div>
+        <div id="shf-dm-messages" class="flex-1 overflow-y-auto p-3 space-y-2 text-xs">جاري التحميل...</div>
+        <div class="shrink-0 p-2.5 border-t border-white/10 bg-black/35 flex gap-2">
+          <input id="shf-dm-input" type="text" placeholder="اكتب رسالة خاصة..." class="flex-1 px-3 py-2 rounded-xl bg-white/10 border border-white/15 text-xs text-white outline-none" onkeydown="if(event.key==='Enter') sendDmMessage(${Number(otherId)})" />
+          <button onclick="sendDmMessage(${Number(otherId)})" class="btn-neon px-4 py-2 rounded-xl text-xs font-black text-white">إرسال</button>
+        </div>
+      </div>`;
+      document.body.appendChild(ov);
+      await refreshDmMessages(myId, Number(otherId));
+    }
+
+    async function refreshDmMessages(myId, otherId) {
+      const box = document.getElementById('shf-dm-messages');
+      if (!box || !sb) return;
+      const { data } = await sb.from('direct_messages')
+        .select('*')
+        .or(`and(sender_id.eq.${myId},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${myId})`)
+        .order('created_at', { ascending: true })
+        .limit(80);
+      if (!data || !data.length) {
+        box.innerHTML = `<div class="text-center text-white/45 py-8">ابدأ المحادثة الخاصة الآن ✨</div>`;
+        return;
+      }
+      box.innerHTML = data.map(m => {
+        const isMe = Number(m.sender_id) === myId;
+        return `<div class="flex ${isMe ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[80%] px-3 py-2 rounded-2xl ${isMe ? 'bg-gradient-to-l from-pink-500/80 to-purple-600/80 text-white' : 'bg-white/10 text-white/95'}">${escapeHtml(m.text)}</div>
+        </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendDmMessage(otherId) {
+      const inp = document.getElementById('shf-dm-input');
+      const text = (inp && inp.value || '').trim();
+      if (!text || !sb || !state.profile || !state.profile.id) return;
+      const myId = Number(state.profile.id);
+      inp.value = '';
+      await sb.from('direct_messages').insert({ sender_id: myId, receiver_id: Number(otherId), text });
+      await refreshDmMessages(myId, Number(otherId));
+    }
 
   </script>
   <div id="remote-audio-container" class="hidden"></div>
