@@ -548,6 +548,171 @@
       box-shadow: 0 0 12px rgba(249,115,22,0.45) !important;
     }
 
+  
+    /* === v24: Transparent Ambient Voice Stage & Matching Metallic Frames === */
+    #room-voice-stage {
+      position: absolute;
+      top: 34px;
+      left: 0;
+      right: 0;
+      z-index: 4;
+      background: transparent !important;
+      border: none !important;
+      pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease;
+    }
+    #room-voice-stage.stage-hidden {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+    #room-voice-stage .shf-seat-interactive {
+      pointer-events: auto;
+    }
+    #chat-messages-box {
+      position: relative;
+      z-index: 10;
+      padding-top: 8px;
+      padding-bottom: 10px;
+    }
+    .shf-seat-empty {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: rgba(255,255,255,0.02);
+      border: 1px dashed rgba(255,255,255,0.16);
+      display: flex; align-items: center; justify-content: center;
+      color: rgba(255,255,255,0.28); font-size: 15px; font-weight: 300;
+      margin: 0 auto;
+    }
+    .shf-seat-occupied {
+      width: 46px; height: 46px; border-radius: 999px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; margin: 0 auto;
+      background: rgba(10,14,26,0.55);
+      overflow: visible; cursor: pointer;
+    }
+    /* Tiered badge pill styling */
+    .shf-badge-tier-silver {
+      background: linear-gradient(135deg, rgba(226,232,240,0.22), rgba(100,116,139,0.22)) !important;
+      border: 1px solid rgba(226,232,240,0.48) !important;
+      color: #f1f5f9 !important;
+    }
+    .shf-badge-tier-gold {
+      background: linear-gradient(135deg, rgba(253,224,71,0.22), rgba(217,119,6,0.28)) !important;
+      border: 1px solid rgba(251,191,36,0.65) !important;
+      color: #fef3c7 !important;
+      box-shadow: 0 0 10px rgba(245,158,11,0.25);
+    }
+    .shf-badge-tier-diamond {
+      background: linear-gradient(135deg, rgba(167,243,208,0.22), rgba(168,85,247,0.28)) !important;
+      border: 1px solid rgba(196,181,253,0.72) !important;
+      color: #f5f3ff !important;
+      box-shadow: 0 0 12px rgba(168,85,247,0.35);
+    }
+    /* Avatar Frames linked to Badges */
+    @keyframes shfFrameSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes shfOwnerAura {
+      0%, 100% { box-shadow: 0 0 16px rgba(255,30,66,0.72), 0 0 32px rgba(226,232,240,0.35), inset 0 0 10px rgba(255,215,0,0.35); }
+      50% { box-shadow: 0 0 26px rgba(255,30,66,0.95), 0 0 44px rgba(251,191,36,0.52), inset 0 0 14px rgba(255,255,255,0.45); }
+    }
+    .shf-frame-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 2.5px;
+    }
+    .shf-frame-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -2px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .shf-frame-xmas2027::before {
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, #e2e8f0, #38bdf8, #f8fafc, #7dd3fc, #e2e8f0) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 7s linear infinite;
+    }
+    .shf-frame-chatter::before {
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, #cbd5e1, #22d3ee, #818cf8, #e2e8f0, #cbd5e1) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 6s linear infinite;
+    }
+    .shf-frame-photographer::before {
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, #94a3b8, #2dd4bf, #f8fafc, #38bdf8, #94a3b8) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .shf-frame-voice_star::before {
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, #cbd5e1, #34d399, #f8fafc, #10b981, #cbd5e1) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .shf-frame-daredevil::before {
+      border: 2.5px solid transparent;
+      background: conic-gradient(from 0deg, #fef08a, #f97316, #b45309, #fde047, #ef4444, #fef08a) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 4.5s linear infinite;
+      box-shadow: 0 0 12px rgba(249,115,22,0.55);
+    }
+    .shf-frame-dj::before {
+      border: 2.5px solid transparent;
+      background: conic-gradient(from 0deg, #fde047, #ec4899, #8b5cf6, #fbbf24, #fde047) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 3.6s linear infinite;
+      box-shadow: 0 0 12px rgba(236,72,153,0.5);
+    }
+    .shf-frame-survivor::before {
+      border: 2.5px solid transparent;
+      background: conic-gradient(from 0deg, #e0f2fe, #c084fc, #f8fafc, #34d399, #a855f7, #e0f2fe) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 3.2s linear infinite;
+      box-shadow: 0 0 16px rgba(192,132,252,0.65);
+    }
+    .shf-frame-owner {
+      animation: shfOwnerAura 2.6s ease-in-out infinite;
+    }
+    .shf-frame-owner::before {
+      inset: -3.5px;
+      border: 3px solid transparent;
+      background: conic-gradient(from 0deg, #ff1e42, #f8fafc, #fbbf24, #991b1b, #e2e8f0, #ff2e54, #f8fafc, #ff1e42) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      animation: shfFrameSpin 3s linear infinite;
+    }
+    .shf-owner-crown-cap {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 14px;
+      filter: drop-shadow(0 2px 5px rgba(255,30,66,0.9));
+      pointer-events: none;
+      z-index: 6;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -775,7 +940,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v23_seamless_seats_backmin_ownerfix';
+      window.__SHAFAYEF_APP_VERSION = 'v24_transparent_stage_luxury_medals_frames';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3578,31 +3743,33 @@
 
       return `
         <div class="fixed inset-0 flex flex-col overflow-hidden" style="height:100dvh;">
-          <!-- Compact Unified Header -->
+          <!-- Compact Unified Header (No Duplicate Challenge Button, All SVG Icons) -->
           <header class="shrink-0 z-40 glass border-b border-white/10">
-            <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <button onclick="minimizeRoomToFriends()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-purple-500/25 border border-white/15 text-xs font-extrabold text-white shrink-0" title="تصغير الغرفة (الرجوع للخلف)">
-                  ← تصغير
+            <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                <button onclick="minimizeRoomToFriends()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-purple-500/25 border border-white/15 text-xs font-extrabold text-white inline-flex items-center gap-1 shrink-0" title="تصغير الغرفة">
+                  <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  <span>تصغير</span>
                 </button>
-                <div class="min-w-0">
-                  <h2 class="text-sm sm:text-base font-black text-white truncate leading-tight">${escapeHtml(room.name)}</h2>
-                  <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5">
-                    <span>${room.type === 'private' ? '🔒 خاصة' : '🌍 عامة'}</span>
+                <div class="min-w-0 flex-1">
+                  <h2 class="text-sm font-black text-white truncate leading-tight">${escapeHtml(room.name)}</h2>
+                  <div class="text-[10px] font-bold text-cyan-300 flex items-center gap-1.5 whitespace-nowrap overflow-hidden">
+                    <span class="inline-flex items-center gap-1 shrink-0">${room.type === 'private'
+                      ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>خاصة</span>'
+                      : '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span>عامة</span>'}</span>
                     <span>•</span>
-                    <span id="room-member-count">${room.members.filter(m => m.id !== 'bot-shafayef').length} موجودين</span><span id="rtc-status-badge" class="mr-1 text-[10px] font-bold whitespace-nowrap text-white/55"></span>
+                    <span id="room-member-count" class="shrink-0">${room.members.filter(m => m.id !== 'bot-shafayef').length} موجودين</span>
+                    <span id="rtc-status-badge" class="text-[10px] font-bold whitespace-nowrap text-white/55 truncate"></span>
                   </div>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                <button onclick="startChallengeGame()" class="px-2.5 py-1.5 rounded-xl btn-neon text-[11px] font-black text-white shrink-0">
-                  ${state.game.active ? 'الدور الجاي 🔄' : '🎯 تحدي'}
+                <button onclick="openInviteModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold inline-flex items-center gap-1 transition" title="مشاركة الدعوة">
+                  <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  <span>دعوة</span>
                 </button>
-                <button onclick="openInviteModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold transition" title="مشاركة الدعوة">
-                  دعوة 🔗
-                </button>
-                <button onclick="openSettings()" class="w-8 h-8 rounded-xl glass-soft hover:bg-white/15 border border-white/15 flex items-center justify-center text-base" title="إعدادات">
-                  ⚙️
+                <button onclick="openSettings()" class="w-8 h-8 rounded-xl glass-soft hover:bg-white/15 border border-white/15 flex items-center justify-center text-white/90" title="إعدادات">
+                  <svg class="shf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 </button>
               </div>
             </div>
@@ -3611,19 +3778,23 @@
           <!-- Unified Room Chat Container (Everything in ONE place) -->
           <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-0 sm:px-4 sm:py-3 flex flex-col">
             <section class="flex-1 min-h-0 shf-room-seamless sm:rounded-3xl flex flex-col overflow-hidden relative">
-              <!-- WePlay-Style Transparent Voice Stage (8 / 2+8 VIP / 16 Seats) -->
-              <div class="shrink-0 px-2.5 pt-2 pb-1 shf-stage-seamless relative">
-                <div class="flex items-center justify-between mb-1.5 px-1">
-                  <div class="flex items-center gap-1">
-                    <button type="button" onclick="setSeatLayout('8')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">8</button>
-                    <button type="button" onclick="setSeatLayout('vip10')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">2+8</button>
-                    <button type="button" onclick="setSeatLayout('16')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='16' ? 'bg-purple-500/30 border-purple-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">16</button>
-                  </div>
-                  <button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
+              <!-- Minimal Control Strip for Seats & Friends -->
+              <div class="shrink-0 px-3 pt-1.5 pb-1 flex items-center justify-between gap-2 relative z-20">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-seat-btn="8" onclick="setSeatLayout('8')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">8</button>
+                  <button type="button" data-seat-btn="vip10" onclick="setSeatLayout('vip10')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">2+8</button>
+                  <button type="button" data-seat-btn="16" onclick="setSeatLayout('16')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='16' ? 'bg-purple-500/30 border-purple-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">16</button>
+                  <button type="button" id="toggle-stage-btn" onclick="toggleVoiceStageVisible()" title="إظهار/إخفاء المقاعد" class="px-2 py-0.5 rounded-full text-[9px] font-black bg-white/5 border border-white/15 text-white/75 inline-flex items-center gap-1 transition">
+                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>المقاعد</span>
+                  </button>
                 </div>
-                <div id="room-voice-members" class="px-0.5 pb-1"></div>
+                <button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
               </div>
-              <div class="shf-stage-fade shrink-0"></div>
+              <!-- Transparent Floating Voice Stage (sits seamlessly WITH background behind chat) -->
+              <div id="room-voice-stage" class="${state.stageHidden ? 'stage-hidden' : ''} px-2.5 pt-1">
+                <div id="room-voice-members" class="px-0.5"></div>
+              </div>
 
               <!-- Active Music Mini-Bar (Appears right inside chat when playing) -->
               <div id="room-music-minibar" class="hidden shrink-0 px-3 py-2 border-b border-pink-400/25 bg-gradient-to-l from-pink-500/15 via-purple-500/15 to-cyan-500/15"></div>
@@ -3657,7 +3828,7 @@
                   </button>
                 </div>
                 <button onclick="openProfileModal(null)" class="w-8 h-8 rounded-full glass-soft hover:bg-white/15 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 transition" title="بروفايلي">
-                  <span id="quick-my-id-pill" class="text-sm">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '👤'}</span>
+                  <span id="quick-my-id-pill" class="text-sm flex items-center justify-center w-full h-full">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '<svg class="shf-ico text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}</span>
                 </button>
               </div>
 
@@ -3671,11 +3842,11 @@
                     </button>
                     <div id="img-source-menu" class="hidden absolute bottom-12 right-0 z-50 w-40 rounded-2xl glass border border-white/20 shadow-2xl p-1.5 flex flex-col gap-1">
                       <label onclick="closeImgSourceMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-cyan-500/25 text-xs font-extrabold text-white cursor-pointer transition whitespace-nowrap">
-                        <span>📸</span><span>كاميرا (تصوّر)</span>
+                        <svg class="shf-ico-sm text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>كاميرا (تصوّر)</span>
                         <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChatImageUpload(this)" />
                       </label>
                       <label onclick="closeImgSourceMenu()" class="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-purple-500/25 text-xs font-extrabold text-white cursor-pointer transition whitespace-nowrap">
-                        <span>🖼️</span><span>معرض الصور</span>
+                        <svg class="shf-ico-sm text-pink-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span>معرض الصور</span>
                         <input type="file" accept="image/*" class="hidden" onchange="handleChatImageUpload(this)" />
                       </label>
                     </div>
@@ -3691,34 +3862,66 @@
         </div>`;
     }
 
+    function toggleVoiceStageVisible() {
+      state.stageHidden = !state.stageHidden;
+      const st = document.getElementById('room-voice-stage');
+      if (st) st.classList.toggle('stage-hidden', !!state.stageHidden);
+    }
+
     function setSeatLayout(layout) {
       state.seatLayout = layout;
       try { localStorage.setItem('shafayef_seat_layout', layout); } catch (e) {}
+      document.querySelectorAll('[data-seat-btn]').forEach(btn => {
+        const k = btn.getAttribute('data-seat-btn');
+        const active = k === layout;
+        btn.className = 'px-2 py-0.5 rounded-full text-[9px] font-black border transition ' + (active
+          ? (k === '8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : k === 'vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-purple-500/30 border-purple-400 text-white')
+          : 'bg-white/5 border-white/15 text-white/60');
+      });
       if (state.screen === 'room') renderRoomVoiceSection();
     }
 
+    function getEquippedFrameClass(prof) {
+      if (!prof) return '';
+      if (prof.is_owner) {
+        const eq = (prof.stats && prof.stats.equipped_frame) || 'owner';
+        return eq === 'none' ? '' : ('shf-frame-wrap shf-frame-' + eq);
+      }
+      const eq = prof.stats && prof.stats.equipped_frame;
+      if (eq && eq !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(eq)) {
+        return 'shf-frame-wrap shf-frame-' + eq;
+      }
+      return '';
+    }
+
+    const OWNER_CROWN_CAP_SVG = `<svg class="shf-owner-crown-cap" viewBox="0 0 24 18" fill="none"><defs><linearGradient id="gCrownCap" x1="0" y1="0" x2="24" y2="18"><stop stop-color="#fde047"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#ff1e42"/></linearGradient></defs><path d="M2 15L4 5L9.5 9.5L12 2L14.5 9.5L20 5L22 15H2Z" fill="url(#gCrownCap)" stroke="#991b1b" stroke-width="1.2"/></svg>`;
+
     function renderSeatTile(m) {
       if (!m) {
-        return `<div class="flex flex-col items-center gap-1"><div class="shf-seat-empty">+</div><span class="text-[9px] text-white/35">فارغ</span></div>`;
+        return `<div class="flex flex-col items-center gap-0.5"><div class="shf-seat-empty">+</div><span class="text-[8px] text-white/25">فارغ</span></div>`;
       }
       const isBot = m.id === 'bot-shafayef';
       const prof = !isBot ? lookupProfileByName(m.name) : null;
       const isOwner = !!(prof && prof.is_owner);
       const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
+      const frameCls = getEquippedFrameClass(prof);
       const av = (prof && prof.avatar_url)
         ? `<img src="${prof.avatar_url}" class="w-full h-full object-cover rounded-full" />`
-        : `<span class="text-xl">${escapeHtml(m.avatar || '😎')}</span>`;
+        : `<span class="text-lg">${escapeHtml(m.avatar || '')}</span>`;
       const micBadge = m.micOpen
-        ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/60 text-[8px] flex items-center justify-center">🎤</span>`
-        : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/60 text-[8px] flex items-center justify-center">🔇</span>`;
+        ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/70 flex items-center justify-center"><svg class="w-2.5 h-2.5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg></span>`
+        : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/70 flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></span>`;
       const clickAttr = !isBot ? `onclick="openProfileModal('${escapeHtml(m.name).replace(/'/g, '')}')"` : '';
       const badgesHtml = prof ? renderUserBadgesHtml(prof, true) : '';
-      return `<div ${clickAttr} class="flex flex-col items-center gap-0.5 min-w-0 ${isCurrentTurn ? 'scale-105' : ''} transition">
-        <div data-member-ring="${m.id}" class="shf-seat-occupied ${isOwner ? 'is-owner' : ''} ${m.speaking ? 'is-speaking' : ''} ${isCurrentTurn ? 'ring-2 ring-pink-400' : ''}">
-          ${av}
-          ${micBadge}
+      return `<div ${clickAttr} class="shf-seat-interactive flex flex-col items-center gap-0.5 min-w-0 ${isCurrentTurn ? 'scale-105' : ''} transition">
+        <div class="${frameCls}">
+          ${isOwner ? OWNER_CROWN_CAP_SVG : ''}
+          <div data-member-ring="${m.id}" class="shf-seat-occupied ${isOwner ? 'is-owner' : ''} ${m.speaking ? 'is-speaking' : ''} ${isCurrentTurn ? 'ring-2 ring-pink-400' : ''}">
+            ${av}
+            ${micBadge}
+          </div>
         </div>
-        <span class="text-[10px] font-black truncate max-w-[66px] ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
+        <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
         ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
       </div>`;
     }
@@ -3753,7 +3956,7 @@
       }
       if (voiceBtn) {
         const curVoice = VOICE_PRESETS.find(v => v.id === state.voiceMode) || VOICE_PRESETS[0];
-        voiceBtn.textContent = curVoice.id === 'normal' ? '🎭' : curVoice.emoji;
+        voiceBtn.innerHTML = `<svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="4" y2="16"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="16" y1="4" x2="16" y2="20"/><line x1="20" y1="8" x2="20" y2="16"/></svg><span>${curVoice.id === 'normal' ? 'الصوت' : escapeHtml(curVoice.label)}</span>`;
       }
     }
 
@@ -4419,46 +4622,78 @@
     const SHAFAYEF_BADGES = {
       owner: {
         label: 'مالك الموقع',
-        desc: 'شارة حصرية لصاحب شفايف (ID #1)',
+        tier: 'royal',
+        desc: 'وسام ملكي إمبراطوري حصري لصاحب شفايف (ID #1)',
         owner: true,
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gOwn" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#ff1e42"/><stop offset=".5" stop-color="#f8fafc"/><stop offset="1" stop-color="#991b1b"/></linearGradient></defs><path d="M12 2L21 6.5V12.5C21 17.6 17.1 21.6 12 23C6.9 21.6 3 17.6 3 12.5V6.5L12 2Z" fill="url(#gOwn)" stroke="#f8fafc" stroke-width="1.2"/><path d="M7.5 14.5L6.5 9.5L9.8 11.8L12 8L14.2 11.8L17.5 9.5L16.5 14.5H7.5Z" fill="#0f172a" stroke="#fff" stroke-width="0.7"/></svg>`
-      },
-      xmas2027: {
-        label: 'عضو 2027',
-        desc: 'انضم خلال احتفالية الكريسماس ورأس السنة 2027',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gXm" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#fde047"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#gXm)" stroke="#fff" stroke-width="1.2"/><path d="M12 4.5L14 9.5L19.5 10L15.3 13.4L16.7 18.8L12 15.8L7.3 18.8L8.7 13.4L4.5 10L10 9.5L12 4.5Z" fill="#0c1222"/></svg>`
-      },
-      chatter: {
-        label: 'نجم الشات',
-        desc: 'أرسل 50 رسالة أو أكتر في الغرف',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gCh" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><path d="M4 5.5C4 4.1 5.1 3 6.5 3H17.5C18.9 3 20 4.1 20 5.5V14.5C20 15.9 18.9 17 17.5 17H10L5.5 21V17H6.5C5.1 17 4 15.9 4 14.5V5.5Z" fill="url(#gCh)" stroke="#fff" stroke-width="1.1"/><circle cx="8.5" cy="10" r="1.2" fill="#fff"/><circle cx="12" cy="10" r="1.2" fill="#fff"/><circle cx="15.5" cy="10" r="1.2" fill="#fff"/></svg>`
-      },
-      daredevil: {
-        label: 'جريء المفتاح',
-        desc: 'أكمل 5 أسئلة أو تحديات',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gDr" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f97316"/><stop offset="1" stop-color="#ef4444"/></linearGradient></defs><path d="M12.5 2C12.5 2 18 6.5 18 12.2C18 16.4 15.1 20 11.5 21C7.4 20 5 16.8 5 12.8C5 10.2 6.5 7.9 8.4 6.5C8.2 8.7 9.4 9.7 9.4 9.7C9.4 9.7 10.5 6.4 12.5 2Z" fill="url(#gDr)" stroke="#fef08a" stroke-width="1.1"/></svg>`
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gOwnR" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#ff1e42"/><stop offset=".38" stop-color="#f8fafc"/><stop offset=".68" stop-color="#fbbf24"/><stop offset="1" stop-color="#991b1b"/></linearGradient><linearGradient id="gOwnIn" x1="0" y1="0" x2="0" y2="24"><stop stop-color="#fef08a"/><stop offset="1" stop-color="#ff1e42"/></linearGradient></defs><path d="M12 1.5L21 5.8V12.4C21 17.8 17.2 21.6 12 23C6.8 21.6 3 17.8 3 12.4V5.8L12 1.5Z" fill="url(#gOwnR)" stroke="#ffffff" stroke-width="1.2"/><path d="M12 4.2L18.5 7.3V12C18.5 16 15.8 19 12 20.1C8.2 19 5.5 16 5.5 12V7.3L12 4.2Z" fill="#1e0a12"/><path d="M7.2 14.5L6.4 9.5L9.8 11.7L12 7.5L14.2 11.7L17.6 9.5L16.8 14.5H7.2Z" fill="url(#gOwnIn)" stroke="#fff" stroke-width="0.6"/></svg>`
       },
       survivor: {
         label: 'صامد',
-        desc: 'نفّذ 3 عقوبات من شفه بشجاعة',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gSv" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#a855f7"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs><polygon points="13,2 4,14 11,14 10,22 20,10 13,10" fill="url(#gSv)" stroke="#fff" stroke-width="1.1"/></svg>`
+        tier: 'diamond',
+        desc: 'وسام ماسي بلاتيني — نفّذ 3 عقوبات من شفه بشجاعة',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gDia" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#e0f2fe"/><stop offset=".45" stop-color="#c084fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><polygon points="12,1.5 21.5,8.5 17.8,21.5 6.2,21.5 2.5,8.5" fill="url(#gDia)" stroke="#fff" stroke-width="1.15"/><polygon points="13,5 7.2,13 11.6,13 10.6,19 16.8,11 12.4,11" fill="#0f172a" stroke="#fff" stroke-width="0.6"/></svg>`
       },
-      photographer: {
-        label: 'مصوّر الغرفة',
-        desc: 'أرسل 10 صور في الشات',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gPh" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#14b8a6"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs><rect x="3" y="6" width="18" height="14" rx="3" fill="url(#gPh)" stroke="#fff" stroke-width="1.1"/><circle cx="12" cy="13" r="4" fill="#0f172a" stroke="#fff" stroke-width="1.2"/></svg>`
+      daredevil: {
+        label: 'جريء المفتاح',
+        tier: 'gold',
+        desc: 'وسام ذهبي ملكي — أكمل 5 أسئلة أو تحديات',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gGold1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#fef08a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs><path d="M12 2L20.5 6.2V12.5C20.5 17.2 16.8 20.8 12 22.5C7.2 20.8 3.5 17.2 3.5 12.5V6.2L12 2Z" fill="url(#gGold1)" stroke="#fef9c3" stroke-width="1.15"/><path d="M12.5 6C12.5 6 16.2 9.2 16.2 13C16.2 15.8 14.2 18 11.8 18.6C9.2 18 7.5 15.8 7.5 13.2C7.5 11.4 8.6 9.8 10 8.8C9.8 10.3 10.6 11 10.6 11C10.6 11 11.2 8.7 12.5 6Z" fill="#451a03" stroke="#fef08a" stroke-width="0.65"/></svg>`
       },
       dj: {
         label: 'DJ السهرة',
-        desc: 'شغّل 5 أغاني في الغرف',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gDj" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="#0f172a" stroke="url(#gDj)" stroke-width="2.2"/><circle cx="12" cy="12" r="4" fill="url(#gDj)"/><circle cx="12" cy="12" r="1.4" fill="#fff"/></svg>`
+        tier: 'gold',
+        desc: 'وسام ذهبي فاخر — شغّل 5 أغاني في الغرف',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gGoldDj" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#fde047"/><stop offset=".55" stop-color="#ec4899"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="#18122b" stroke="url(#gGoldDj)" stroke-width="2.3"/><circle cx="12" cy="12" r="5.5" stroke="#fde047" stroke-width="0.7" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="3.4" fill="url(#gGoldDj)"/><circle cx="12" cy="12" r="1.2" fill="#fff"/></svg>`
       },
-      voice: {
+      chatter: {
+        label: 'نجم الشات',
+        tier: 'silver',
+        desc: 'وسام فضي لازوردي — أرسل 50 رسالة أو أكتر في الغرف',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gSil1" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f8fafc"/><stop offset=".5" stop-color="#38bdf8"/><stop offset="1" stop-color="#475569"/></linearGradient></defs><path d="M12 2L20.8 7V17L12 22L3.2 17V7L12 2Z" fill="url(#gSil1)" stroke="#f8fafc" stroke-width="1"/><path d="M7 9.2C7 8.4 7.7 7.8 8.5 7.8H15.5C16.3 7.8 17 8.4 17 9.2V13.8C17 14.6 16.3 15.2 15.5 15.2H11L8.2 17.5V15.2H8.5C7.7 15.2 7 14.6 7 13.8V9.2Z" fill="#0f172a"/><circle cx="10" cy="11.5" r=".95" fill="#e0f2fe"/><circle cx="12" cy="11.5" r=".95" fill="#e0f2fe"/><circle cx="14" cy="11.5" r=".95" fill="#e0f2fe"/></svg>`
+      },
+      photographer: {
+        label: 'مصوّر الغرفة',
+        tier: 'silver',
+        desc: 'وسام فضي مائي — أرسل 10 صور في الشات',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gSil2" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f1f5f9"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#334155"/></linearGradient></defs><rect x="2.5" y="5" width="19" height="14" rx="4" fill="url(#gSil2)" stroke="#fff" stroke-width="1.1"/><circle cx="12" cy="12" r="4.2" fill="#0f172a" stroke="#f8fafc" stroke-width="1.1"/><circle cx="12" cy="12" r="1.8" fill="#38bdf8"/></svg>`
+      },
+      voice_star: {
         label: 'صوت الروم',
-        desc: 'شارك بصوتك على الميك',
-        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gVc" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#34d399"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect x="9" y="3" width="6" height="11" rx="3" fill="url(#gVc)" stroke="#fff" stroke-width="1.1"/><path d="M5.5 11.5C5.5 15.1 8.4 18 12 18C15.6 18 18.5 15.1 18.5 11.5M12 18V21.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>`
+        tier: 'silver',
+        desc: 'وسام فضي زمردي — شارك بصوتك على الميك',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gSil3" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f8fafc"/><stop offset=".55" stop-color="#34d399"/><stop offset="1" stop-color="#475569"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#gSil3)" stroke="#fff" stroke-width="1.1"/><rect x="9.8" y="6.2" width="4.4" height="7.6" rx="2.2" fill="#0f172a"/><path d="M7.5 11.8a4.5 4.5 0 0 0 9 0M12 16.3v2.3" stroke="#0f172a" stroke-width="1.5" stroke-linecap="round"/></svg>`
+      },
+      xmas2027: {
+        label: 'عضو 2027',
+        tier: 'silver',
+        desc: 'وسام فضي جليدي — انضم خلال احتفالية 2027',
+        svg: `<svg class="shf-badge-svg" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gSilX" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#f8fafc"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#64748b"/></linearGradient></defs><circle cx="12" cy="12" r="10" fill="url(#gSilX)" stroke="#fff" stroke-width="1.2"/><path d="M12 4.8L13.9 9.5L19 10L15.1 13.3L16.3 18.4L12 15.6L7.7 18.4L8.9 13.3L5 10L10.1 9.5L12 4.8Z" fill="#0f172a" stroke="#e0f2fe" stroke-width="0.6"/></svg>`
       }
     };
+
+    const SHAFAYEF_FRAME_LABELS = {
+      owner: 'الإطار الملكي الإمبراطوري',
+      survivor: 'إطار الماس البلاتيني',
+      daredevil: 'إطار اللهب الذهبي',
+      dj: 'إطار الأسطوانة الذهبية',
+      chatter: 'إطار اللازورد الفضي',
+      photographer: 'إطار العدسة الفضية',
+      voice_star: 'إطار الموجة الفضية',
+      xmas2027: 'إطار الجليد الفضي',
+      none: 'بدون إطار'
+    };
+
+    async function equipProfileFrame(frameKey) {
+      if (!sb || !state.profile) return;
+      const stats = { ...(state.profile.stats || {}), equipped_frame: frameKey };
+      state.profile.stats = stats;
+      try {
+        await sb.from('profiles').update({ stats, updated_at: new Date().toISOString() }).eq('device_key', state.profile.device_key);
+      } catch (e) {}
+      showToast('تم تفعيل الإطار بنجاح', 'success');
+      if (state.screen === 'room' && typeof renderRoomVoiceSection === 'function') renderRoomVoiceSection();
+      openProfileModal(null);
+    }
 
     state.profilesCache = state.profilesCache || {};
 
@@ -4509,7 +4744,7 @@
       }
       return valid.map(code => {
         const b = SHAFAYEF_BADGES[code];
-        const cls = b.owner ? 'shf-badge-pill shf-badge-owner' : 'shf-badge-pill shf-badge-std';
+        const cls = b.owner ? 'shf-badge-pill shf-badge-owner' : (b.tier === 'diamond' ? 'shf-badge-pill shf-badge-tier-diamond' : (b.tier === 'gold' ? 'shf-badge-pill shf-badge-tier-gold' : 'shf-badge-pill shf-badge-tier-silver'));
         return `<span class="${cls}" title="${escapeHtml(b.desc)}">${b.svg}<span>${escapeHtml(b.label)}</span></span>`;
       }).join(' ');
     }
@@ -4715,7 +4950,7 @@
         <div class="w-full max-w-sm rounded-3xl glass border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_32px_rgba(255,30,66,0.4)]' : 'border-white/20'} p-5 relative max-h-[90vh] overflow-y-auto">
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
           <div class="flex flex-col items-center text-center mb-4">
-            <div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400 ring-2 ring-slate-200/80' : 'border-cyan-400/60'} mb-2">
+            <div class="${getEquippedFrameClass(prof)} mb-2">${prof.is_owner ? OWNER_CROWN_CAP_SVG : ''}<div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400' : 'border-cyan-400/60'}">
               ${avHtml}
             </div>
             <h3 class="text-xl font-black ${prof.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(prof.display_name || '')}</h3>
@@ -4780,6 +5015,16 @@
                       <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-pink-500" style="width:${pct}%"></div></div>
                     </div>`;
                   }).join('')}
+                </div>
+                <div class="pt-2 border-t border-white/10">
+                  <div class="text-[10px] font-extrabold text-cyan-200 mb-1.5">إطارات البروفايل (حسب شاراتك)</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${['none', ...(Array.isArray(prof.badges) ? prof.badges.filter(k => SHAFAYEF_FRAME_LABELS[k]) : [])].map(fk => {
+                      const curEq = (prof.stats && prof.stats.equipped_frame) || (prof.is_owner ? 'owner' : 'none');
+                      const isSel = curEq === fk;
+                      return `<button type="button" onclick="equipProfileFrame('${fk}')" class="px-2 py-1.5 rounded-xl border text-[10px] font-black transition ${isSel ? 'border-cyan-400 bg-cyan-500/25 text-white' : 'border-white/15 bg-white/5 text-white/75'}">${escapeHtml(SHAFAYEF_FRAME_LABELS[fk] || fk)}</button>`;
+                    }).join('')}
+                  </div>
                 </div>
                 <div class="pt-2 border-t border-white/10">
                   <button type="button" onclick="logoutAccount()" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-xs font-black text-rose-200 transition">تسجيل الخروج من الحساب</button>
