@@ -453,7 +453,7 @@
     .shf-seat-grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
     .shf-seat-grid-16 { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 74px; gap: 8px 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .shf-seat-grid-16::-webkit-scrollbar { display: none; }
-    .shf-seat-vip-top { display: flex; justify-content: center; gap: 38px; margin-bottom: 8px; }
+    .shf-seat-vip-top { display: flex; justify-content: center; gap: 30px; margin-bottom: 4px; }
     .shf-seat-vip-bot { display: grid; grid-template-rows: repeat(1, auto); grid-auto-flow: column; grid-auto-columns: 70px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
     .shf-seat-vip-bot::-webkit-scrollbar { display: none; }
     .shf-seat-empty {
@@ -585,7 +585,7 @@
       z-index: 12;
       background: transparent !important;
       border: none !important;
-      padding: 20px 10px 8px;
+      padding: 12px 10px 6px;
       overflow: visible;
       transition: max-height .24s ease, opacity .2s ease, padding .2s ease;
       max-height: 255px;
@@ -1020,6 +1020,23 @@
     .shf-pbg-owner_imperial {
       background: linear-gradient(to bottom, rgba(10,8,14,0.25), rgba(8,8,14,0.9) 70%, rgba(8,8,14,0.98)), url('/assets/bg-owner-royal.jpg') center top / cover no-repeat !important;
     }
+    @keyframes shfRealFrameGlowAi {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(34,211,238,0.75)) drop-shadow(0 0 3px rgba(236,72,153,0.65)); }
+      50% { filter: drop-shadow(0 0 14px rgba(236,72,153,0.95)) drop-shadow(0 0 7px rgba(56,189,248,0.95)); }
+    }
+    .shf-frame-png-ai { animation: shfRealFrameGlowAi 2.1s ease-in-out infinite; }
+    .shf-pbg-shafeh_ai {
+      background: linear-gradient(to bottom, rgba(8,6,20,0.32), rgba(8,8,18,0.90) 68%, rgba(6,6,14,0.98)), url('/assets/bg-shafeh-ai.jpg') center top / cover no-repeat !important;
+    }
+    .shf-shafeh-name-metal {
+      background: linear-gradient(90deg, #22d3ee, #ffffff, #f472b6, #a78bfa, #22d3ee);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+      animation: ownerMetalShine 3.2s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(34,211,238,0.45));
+    }
 
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
@@ -1249,7 +1266,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v32_perfect_center_frames';
+      window.__SHAFAYEF_APP_VERSION = 'v33_compact_visitor_card_seamless_topbar';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -2071,6 +2088,7 @@
         .on('broadcast', { event: 'image-msg' }, ({ payload }) => handleIncomingImageMsg(payload))
         .on('broadcast', { event: 'seat-reaction' }, ({ payload }) => handleSeatReactionBroadcast(payload))
         .on('broadcast', { event: 'seat-move' }, ({ payload }) => handleSeatMoveBroadcast(payload))
+        .on('broadcast', { event: 'member-kick' }, ({ payload }) => handleMemberKickBroadcast(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
           const room = getActiveRoom();
@@ -4055,7 +4073,7 @@
       return `
         <div class="fixed inset-0 flex flex-col overflow-hidden" style="height:100dvh;">
           <!-- Compact Unified Header (No Duplicate Challenge Button, All SVG Icons) -->
-          <header class="shrink-0 z-40 glass border-b border-white/10">
+          <header class="shrink-0 z-40 bg-black/20 backdrop-blur-md border-b border-white/[0.06]">
             <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 <button onclick="minimizeRoomToFriends()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-purple-500/25 border border-white/15 text-xs font-extrabold text-white inline-flex items-center gap-1 shrink-0" title="تصغير الغرفة">
@@ -4127,7 +4145,7 @@
               <div id="room-popover-wrap" class="hidden shrink-0 relative z-30"></div>
 
               <!-- Floating Creative Quick Action Pill -->
-              <div class="shrink-0 px-3 pt-1.5 pb-1 flex items-center justify-between gap-2 bg-black/25 border-t border-white/10">
+              <div class="shrink-0 px-3 pt-1.5 pb-1 flex items-center justify-center gap-2 bg-black/25 border-t border-white/10">
                 <div class="shf-quick-pill inline-flex items-center gap-1 p-1 rounded-full">
                   <button onclick="startChallengeGame()" title="تحدي المفتاح" class="px-3 py-1 rounded-full bg-gradient-to-l from-pink-500/35 to-purple-500/35 hover:from-pink-500 hover:to-purple-500 border border-pink-400/40 text-[11px] font-black text-white flex items-center gap-1 transition">
                     <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>تحدي</span>
@@ -4143,9 +4161,7 @@
                   </button>
                   <button type="button" onclick="showGuideModal('toolbar')" class="shf-help-q mx-0.5" title="دليل الأزرار">؟</button>
                 </div>
-                <button onclick="openProfileModal(null)" class="w-8 h-8 rounded-full glass-soft hover:bg-white/15 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 transition" title="بروفايلي">
-                  <span id="quick-my-id-pill" class="text-sm flex items-center justify-center w-full h-full">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '<svg class="shf-ico text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}</span>
-                </button>
+
               </div>
 
               <!-- Spacious Bottom Chat Bar (Mic + Camera + Wide Input + Send) -->
@@ -4217,13 +4233,15 @@
         return `<div onclick="moveToSeat(${slotIdx})" class="shf-seat-interactive flex flex-col items-center gap-0.5 cursor-pointer group"><div class="shf-seat-empty group-hover:border-cyan-400 group-hover:text-white transition">+</div><span class="text-[8px] text-white/25 group-hover:text-cyan-200">فارغ</span></div>`;
       }
       const isBot = m.id === 'bot-shafayef';
-      const prof = !isBot ? lookupProfileByName(m.name) : null;
-      const isOwner = !!(prof && prof.is_owner);
+      const prof = isBot ? getShafehAiProfile() : lookupProfileByName(m.name);
+      const isOwner = !isBot && !!(prof && prof.is_owner);
       const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
-      const eqFrameKey = prof
-        ? (prof.is_owner ? ((prof.stats && prof.stats.equipped_frame) || 'owner')
-          : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none'))
-        : 'none';
+      const eqFrameKey = isBot
+        ? 'shafeh_ai'
+        : (prof
+          ? (prof.is_owner ? ((prof.stats && prof.stats.equipped_frame) || 'owner')
+            : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none'))
+          : 'none');
       const frameSvg = getOrnateFrameSvg(eqFrameKey);
       const waveActive = !isBot && isMusicCurrentlyPlaying();
       const rx = state.activeSeatReactions && state.activeSeatReactions[String(m.name || '').trim()];
@@ -4233,9 +4251,11 @@
       const micBadge = m.micOpen
         ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/70 flex items-center justify-center z-10"><svg class="w-2.5 h-2.5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg></span>`
         : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/70 flex items-center justify-center z-10"><svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></span>`;
-      const clickAttr = !isBot ? `onclick="openProfileModal('${escapeHtml(m.name).replace(/'/g, '')}')"` : '';
-      const badgesHtml = prof ? renderUserBadgesHtml(prof, true) : '';
-      return `<div ${clickAttr} class="shf-seat-interactive flex flex-col items-center gap-0.5 min-w-0 ${isCurrentTurn ? 'scale-105' : ''} transition">
+      const clickAttr = isBot ? `onclick="openProfileModal('شفه')"` : `onclick="openProfileModal('${escapeHtml(m.name).replace(/'/g, '')}')"`;
+      const badgesHtml = isBot
+        ? `<span class="px-1 py-0 rounded bg-gradient-to-l from-cyan-500/40 to-pink-500/40 border border-cyan-300/60 text-[7px] font-black text-white leading-tight">AI</span>`
+        : (prof ? renderUserBadgesHtml(prof, true) : '');
+      return `<div ${clickAttr} class="shf-seat-interactive flex flex-col items-center gap-0.5 min-w-0 cursor-pointer ${isCurrentTurn ? 'scale-105' : ''} transition">
         <div class="shf-frame-wrap ${eqFrameKey === 'owner' ? 'shf-frame-owner' : ''}">
           ${waveActive ? '<span class="shf-music-wave"></span><span class="shf-music-wave w2"></span><span class="shf-music-wave w3"></span>' : ''}
           ${frameSvg}
@@ -4245,7 +4265,7 @@
           </div>
           ${rx ? (rx.isGame ? `<div class="shf-game-roll-fx">${escapeHtml(rx.emoji)}</div>` : `<div class="shf-seat-reaction-fx">${rx.emoji}</div>`) : ''}
         </div>
-        <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
+        <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'shf-shafeh-name-metal' : 'text-white')}">${escapeHtml(m.name)}</span>
         ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
       </div>`;
     }
@@ -4560,14 +4580,14 @@
         return `
           <div class="flex items-end gap-2 msg-pop ${isMe ? 'flex-row-reverse' : 'flex-row'}">
             ${(() => {
-              const _prof = !isAi ? lookupProfileByName(m.senderName) : null;
+              const _prof = isAi ? getShafehAiProfile() : lookupProfileByName(m.senderName);
               const _av = (_prof && _prof.avatar_url) ? `<img src="${_prof.avatar_url}" class="w-full h-full object-cover rounded-full" />` : (m.avatar || '😎');
-              const _clickAttr = !isAi ? `onclick="openProfileModal('${escapeHtml(m.senderName).replace(/'/g, '')}')" title="عرض البروفايل"` : '';
-              return `<div ${_clickAttr} class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm border ${(_prof && _prof.is_owner) ? 'border-red-400 ring-1 ring-slate-200/70 shadow-[0_0_10px_rgba(255,30,66,0.5)]' : 'border-white/20'} overflow-hidden ${!isAi ? 'cursor-pointer' : ''} ${isAi ? 'bg-gradient-to-br from-cyan-400 to-purple-500' : 'bg-white/10'}">${_av}</div>
+              const _clickAttr = isAi ? `onclick="openProfileModal('شفه')" title="بروفايل شفه AI"` : `onclick="openProfileModal('${escapeHtml(m.senderName).replace(/'/g, '')}')" title="عرض البروفايل"`;
+              return `<div ${_clickAttr} class="w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-sm border ${isAi ? 'border-cyan-300/80 ring-1 ring-pink-400/60 shadow-[0_0_12px_rgba(34,211,238,0.55)]' : ((_prof && _prof.is_owner) ? 'border-red-400 ring-1 ring-slate-200/70 shadow-[0_0_10px_rgba(255,30,66,0.5)]' : 'border-white/20')} overflow-hidden cursor-pointer ${isAi ? 'bg-slate-950' : 'bg-white/10'}">${_av}</div>
             <div class="max-w-[82%] sm:max-w-[74%] flex flex-col ${isMe ? 'items-end' : 'items-start'}">
               <div class="flex items-center gap-1.5 flex-wrap text-[10px] font-bold text-white/60 mb-1 px-1">
-                <span ${_clickAttr} class="${isAi ? 'text-cyan-300' : ((_prof && _prof.is_owner) ? 'owner-name-metal cursor-pointer' : 'cursor-pointer hover:underline')}">${escapeHtml(m.senderName)}</span>
-                ${_prof ? renderUserBadgesHtml(_prof, true) : ''}
+                <span ${_clickAttr} class="${isAi ? 'shf-shafeh-name-metal cursor-pointer font-black' : ((_prof && _prof.is_owner) ? 'owner-name-metal cursor-pointer' : 'cursor-pointer hover:underline')}">${escapeHtml(m.senderName)}</span>
+                ${isAi ? `<span class="px-1.5 py-0 rounded-full bg-gradient-to-l from-cyan-500/35 to-pink-500/35 border border-cyan-300/50 text-[8px] font-black text-white">AI</span>` : (_prof ? renderUserBadgesHtml(_prof, true) : '')}
                 <span>${m.time}</span>
               </div>`;
             })()}
@@ -5069,6 +5089,9 @@
       }
       if (frameKey === 'daredevil') {
         return `<img src="/assets/frame-gold.png" class="shf-frame-png-layer shf-frame-png-gold" alt="" />`;
+      }
+      if (frameKey === 'shafeh_ai') {
+        return `<img src="/assets/frame-shafeh.png" class="shf-frame-png-layer shf-frame-png-ai" alt="" />`;
       }
       if (frameKey === 'dj') {
         return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
@@ -5736,11 +5759,92 @@
       document.body.appendChild(m);
     }
 
+
+    function openAvatarLightbox(src, name) {
+      if (!src) return;
+      let old = document.getElementById('shf-avatar-zoom');
+      if (old) old.remove();
+      const ov = document.createElement('div');
+      ov.id = 'shf-avatar-zoom';
+      ov.className = 'fixed inset-0 z-[10050] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4';
+      ov.onclick = () => ov.remove();
+      ov.innerHTML = `<img src="${src}" class="max-w-[88vw] max-h-[75vh] rounded-3xl border border-white/25 shadow-2xl object-contain" />
+        <div class="mt-3 text-sm font-black text-white">${escapeHtml(name || '')}</div>
+        <div class="text-[10px] text-white/50 mt-1">اضغط في أي مكان للإغلاق</div>`;
+      document.body.appendChild(ov);
+    }
+
+    function getShafehAiProfile() {
+      const allKeys = Object.keys(SHAFAYEF_BADGES);
+      return {
+        id: 'AI',
+        display_name: 'شفه AI',
+        gender: 'female',
+        avatar_url: '/assets/avatar-shafeh.jpg',
+        bio: 'المذيع الذكي الرسمي في شفايف • حكم تحدي المفتاح • مالك جميع الإنجازات',
+        badges: allKeys,
+        stats: { equipped_frame: 'shafeh_ai', profile_bg: 'shafeh_ai', xp: 99999 },
+        is_ai: true,
+        is_owner: false
+      };
+    }
+
+    function canCurrentUserKick() {
+      const room = getActiveRoom();
+      if (!room || !state.user) return false;
+      return room.host === state.user.name || !!(state.profile && state.profile.is_owner);
+    }
+
+    function kickRoomMember(targetName) {
+      const clean = String(targetName || '').trim();
+      if (!clean) return;
+      if (clean === 'شفه' || clean === 'شفه AI' || clean === 'bot-shafayef') {
+        showToast('لا يمكن طرد شفه AI', 'error');
+        return;
+      }
+      if (!canCurrentUserKick()) {
+        showToast('صاحب الغرفة فقط يقدر يطرد الأعضاء', 'error');
+        return;
+      }
+      const room = getActiveRoom();
+      if (!room) return;
+      room.members = room.members.filter(m => m.id === 'bot-shafayef' || String(m.name || '').trim().toLowerCase() !== clean.toLowerCase());
+      try {
+        sendRoomBroadcast('member-kick', { targetName: clean, by: state.user.name });
+      } catch(e) {}
+      addMessage(room, {
+        id: 'sys-kick-' + Date.now(),
+        type: 'system',
+        text: `تم طرد ${clean} من الغرفة بواسطة ${state.user.name}`
+      });
+      document.getElementById('shf-profile-modal')?.remove();
+      renderRoomVoiceSection();
+      renderMessages();
+      showToast(`تم طرد ${clean}`, 'ok');
+    }
+
+    function handleMemberKickBroadcast(payload) {
+      if (!payload || !payload.targetName) return;
+      const room = getActiveRoom();
+      if (!room) return;
+      const clean = String(payload.targetName).trim();
+      if (clean === 'شفه' || clean === 'شفه AI' || clean === 'bot-shafayef') return;
+      room.members = room.members.filter(m => m.id === 'bot-shafayef' || String(m.name || '').trim().toLowerCase() !== clean.toLowerCase());
+      if (state.user && state.user.name.trim().toLowerCase() === clean.toLowerCase()) {
+        showToast(`تم طردك من الغرفة بواسطة ${payload.by || 'صاحب الغرفة'}`, 'error');
+        if (typeof leaveRoom === 'function') leaveRoom();
+        return;
+      }
+      renderRoomVoiceSection();
+    }
+
     function openProfileModal(targetName, initialTab) {
-      const isMe = !targetName || (state.user && targetName.trim() === state.user.name.trim());
+      const isAiTarget = !!targetName && (targetName.trim() === 'شفه' || targetName.trim() === 'شفه AI' || targetName.trim() === 'bot-shafayef');
+      const isMe = !isAiTarget && (!targetName || (state.user && targetName.trim() === state.user.name.trim()));
       if (isMe && !state.profile) ensureMyProfile();
-      const prof = isMe ? (state.profile || { id: '—', display_name: state.user.name, gender: state.user.gender, avatar_url: '', bio: '', badges: ['xmas2027'], stats: {}, is_owner: false })
-        : (lookupProfileByName(targetName) || { id: '—', display_name: targetName, avatar_url: '', bio: 'مفيش سيرة ذاتية لسه.', badges: [], stats: {}, is_owner: false });
+      const prof = isAiTarget ? getShafehAiProfile()
+        : (isMe ? (state.profile || { id: '—', display_name: state.user.name, gender: state.user.gender, avatar_url: '', bio: '', badges: ['xmas2027'], stats: {}, is_owner: false })
+          : (lookupProfileByName(targetName) || { id: '—', display_name: targetName, avatar_url: '', bio: 'مفيش سيرة ذاتية لسه.', badges: [], stats: {}, is_owner: false }));
 
       const tab = initialTab || state._profileTab || 'medals';
       state._profileTab = tab;
@@ -5872,13 +5976,63 @@
               }).join('')}
             </div>`;
 
+      if (!isMe) {
+        const lv = prof.is_ai ? { lvl: 'MAX' } : getUserLevelInfo(prof);
+        const avClick = prof.avatar_url ? `onclick="openAvatarLightbox('${prof.avatar_url}', '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')"` : '';
+        const cardBgCls = prof.is_ai
+          ? 'shf-pbg-shafeh_ai'
+          : ((st && st.profile_bg && SHAFAYEF_PROFILE_BGS[st.profile_bg]) ? SHAFAYEF_PROFILE_BGS[st.profile_bg].cls : (prof.is_owner ? 'shf-pbg-owner_imperial' : ''));
+        const cardBorderCls = prof.is_ai
+          ? 'border-cyan-400/75 shadow-[0_0_32px_rgba(34,211,238,0.42)]'
+          : (prof.is_owner ? 'border-red-400/80 shadow-[0_0_32px_rgba(255,30,66,0.45)]' : 'border-white/20');
+        const visFrameKey = prof.is_ai ? 'shafeh_ai' : ((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none'));
+        const canKick = canCurrentUserKick();
+        const safeKickTarget = escapeHtml(prof.is_ai ? 'شفه' : (prof.display_name || '')).replace(/'/g, '');
+        const kickBtnHtml = canKick
+          ? `<button type="button" onclick="kickRoomMember('${safeKickTarget}')" class="w-full mt-2 py-2 rounded-2xl bg-rose-600/25 hover:bg-rose-600/45 border border-rose-400/55 text-xs font-black text-rose-100 transition">طرد من الغرفة</button>`
+          : '';
+        ov.innerHTML = `
+          <div class="w-full max-w-[330px] rounded-[32px] glass ${cardBgCls} border ${cardBorderCls} p-4 relative shadow-2xl">
+            <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-7 h-7 rounded-full bg-black/40 text-white text-xs font-black">✕</button>
+            <div class="shf-hero-pill ${prof.is_owner ? 'is-owner-pill' : ''} mt-2 mb-3">
+              <div ${avClick} class="shf-frame-wrap cursor-pointer ${visFrameKey === 'owner' ? 'shf-frame-owner' : ''}" title="اضغط لتكبير الصورة">
+                ${getOrnateFrameSvg(visFrameKey)}
+                <div class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-slate-950/70 border ${prof.is_ai ? 'border-cyan-300/70' : (prof.is_owner ? 'border-white/25' : 'border-cyan-400/50')}">${avHtml}</div>
+              </div>
+              <div class="min-w-0 flex-1 text-right">
+                <h3 class="text-lg font-black truncate ${prof.is_ai ? 'shf-shafeh-name-metal' : (prof.is_owner ? 'owner-name-metal' : 'text-white')}">${escapeHtml(prof.display_name || '')}</h3>
+                <div class="flex items-center gap-1.5 mt-0.5 text-[10px] font-bold">
+                  <span class="text-cyan-300">${prof.is_ai ? 'AI الرسمي' : ('ID #' + (prof.id || '—'))}</span>
+                  <span class="text-white/35">•</span>
+                  <span class="text-amber-300">LVL ${lv.lvl}</span>
+                </div>
+              </div>
+            </div>
+            ${prof.bio ? `<div class="p-2.5 rounded-2xl bg-black/35 border border-white/10 text-xs text-white/90 text-center mb-3">${escapeHtml(prof.bio)}</div>` : ''}
+            <div class="mb-3">
+              <div class="text-[10px] font-extrabold text-cyan-100/80 mb-1.5 text-center">${prof.is_ai ? 'جميع الأوسمة والإنجازات (8/8)' : 'الأوسمة والإنجازات'}</div>
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                ${earned.length ? renderUserBadgesHtml(prof, false) : '<span class="text-[10px] text-white/40">لا توجد أوسمة بعد</span>'}
+              </div>
+            </div>
+            ${!prof.is_ai && prof.id && prof.id !== '—' ? `
+              <div class="flex gap-2">
+                <button type="button" onclick="sendFriendRequest(${Number(prof.id)})" class="flex-1 py-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/45 text-xs font-black text-white transition">إضافة صديق</button>
+                <button type="button" onclick="openDmModal(${Number(prof.id)}, '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')" class="flex-1 py-2 rounded-2xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/45 text-xs font-black text-white transition">رسالة خاصة</button>
+              </div>
+            ` : ''}
+            ${kickBtnHtml}
+          </div>`;
+        document.body.appendChild(ov);
+        return;
+      }
       ov.innerHTML = `
         <div class="w-full max-w-sm rounded-3xl glass ${((st && st.profile_bg && SHAFAYEF_PROFILE_BGS[st.profile_bg]) ? SHAFAYEF_PROFILE_BGS[st.profile_bg].cls : (prof.is_owner ? 'shf-pbg-owner_imperial' : ''))} border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_28px_rgba(255,30,66,0.35)]' : 'border-white/20'} p-4 relative max-h-[90vh] overflow-y-auto">
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
           <div class="shf-hero-pill ${prof.is_owner ? 'is-owner-pill' : ''} mt-3">
             <div class="shf-frame-wrap ${((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none')) === 'owner' ? 'shf-frame-owner' : ''}">
               ${getOrnateFrameSvg((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none'))}
-              <div class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border ${prof.is_owner ? 'border-white/20' : 'border-cyan-400/50'}">
+              <div ${prof.avatar_url ? `onclick="openAvatarLightbox('${prof.avatar_url}', '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')"` : ''} class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-white/10 cursor-pointer border ${prof.is_owner ? 'border-white/20' : 'border-cyan-400/50'}">
                 ${avHtml}
               </div>
             </div>
