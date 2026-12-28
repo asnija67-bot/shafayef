@@ -896,6 +896,96 @@
       box-shadow: 0 0 20px rgba(255,30,66,0.58), 0 0 8px rgba(241,245,249,0.5) !important;
     }
 
+  
+    /* === v30: Help '?' Guide Badges, Chat Bubbles, XP Bar, Profile BGs & Mini-Game Spin === */
+    .shf-help-q {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+      color: #bae6fd;
+      background: rgba(56,189,248,0.16);
+      border: 1px solid rgba(56,189,248,0.45);
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform .15s, background .15s;
+    }
+    .shf-help-q:hover {
+      background: rgba(56,189,248,0.34);
+      color: #fff;
+      transform: scale(1.12);
+    }
+
+    @keyframes shfMiniGameRoll {
+      0% { transform: translate(-50%, 0) rotate(0deg) scale(0.45); opacity: 0; }
+      20% { transform: translate(-50%, -6px) rotate(180deg) scale(1.22); opacity: 1; }
+      45% { transform: translate(-50%, -3px) rotate(420deg) scale(1.1); opacity: 1; }
+      65% { transform: translate(-50%, -5px) rotate(720deg) scale(1.16); opacity: 1; }
+      85% { transform: translate(-50%, -6px) rotate(720deg) scale(1.05); opacity: 1; }
+      100% { transform: translate(-50%, -18px) rotate(720deg) scale(0.8); opacity: 0; }
+    }
+    .shf-game-roll-fx {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      min-width: 48px;
+      height: 48px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.92);
+      border: 1.5px solid rgba(251,191,36,0.85);
+      box-shadow: 0 0 18px rgba(251,191,36,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fef3c7;
+      z-index: 25;
+      pointer-events: none;
+      animation: shfMiniGameRoll 3.4s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    /* Custom Chat Bubbles */
+    .shf-bubble-royal_rs {
+      background: linear-gradient(125deg, rgba(127,29,29,0.58), rgba(30,41,59,0.78), rgba(153,27,27,0.52)) !important;
+      border: 1.2px solid rgba(248,113,113,0.72) !important;
+      box-shadow: 0 0 14px rgba(255,30,66,0.28) !important;
+    }
+    .shf-bubble-gold_sunset {
+      background: linear-gradient(125deg, rgba(146,64,14,0.52), rgba(180,83,9,0.42), rgba(88,28,135,0.48)) !important;
+      border: 1.2px solid rgba(251,191,36,0.68) !important;
+      box-shadow: 0 0 12px rgba(245,158,11,0.25) !important;
+    }
+    .shf-bubble-ice_crystal {
+      background: linear-gradient(125deg, rgba(12,74,110,0.58), rgba(15,23,42,0.72), rgba(56,189,248,0.32)) !important;
+      border: 1.2px solid rgba(125,211,252,0.65) !important;
+      box-shadow: 0 0 12px rgba(56,189,248,0.24) !important;
+    }
+    .shf-bubble-neon_rose {
+      background: linear-gradient(125deg, rgba(131,24,67,0.55), rgba(88,28,135,0.55)) !important;
+      border: 1.2px solid rgba(244,114,182,0.68) !important;
+      box-shadow: 0 0 12px rgba(236,72,153,0.26) !important;
+    }
+
+    /* Profile Modal Card Backgrounds */
+    .shf-pbg-owner_imperial {
+      background: radial-gradient(circle at top right, rgba(255,30,66,0.22), transparent 55%), radial-gradient(circle at bottom left, rgba(226,232,240,0.12), transparent 50%), rgba(12,10,20,0.96) !important;
+    }
+    .shf-pbg-aurora {
+      background: radial-gradient(circle at top left, rgba(52,211,153,0.22), transparent 52%), radial-gradient(circle at bottom right, rgba(56,189,248,0.2), transparent 55%), rgba(10,16,30,0.96) !important;
+    }
+    .shf-pbg-galaxy {
+      background: radial-gradient(circle at top, rgba(168,85,247,0.25), transparent 55%), radial-gradient(circle at bottom right, rgba(236,72,153,0.18), transparent 50%), rgba(11,10,24,0.96) !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -1124,7 +1214,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v29_fix_dup_crown_seats';
+      window.__SHAFAYEF_APP_VERSION = 'v30_vault_xp_games_bubbles_guides';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3970,12 +4060,13 @@
                   <button type="button" data-seat-btn="8" onclick="setSeatLayout('8')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">8</button>
                   <button type="button" data-seat-btn="vip10" onclick="setSeatLayout('vip10')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">2+8</button>
                   <button type="button" data-seat-btn="16" onclick="setSeatLayout('16')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='16' ? 'bg-purple-500/30 border-purple-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">16</button>
+                  <button type="button" onclick="showGuideModal('seats')" class="shf-help-q" title="دليل المقاعد">؟</button>
                   <button type="button" id="toggle-stage-btn" onclick="toggleVoiceStageVisible()" title="إظهار/إخفاء المقاعد" class="px-2 py-0.5 rounded-full text-[9px] font-black bg-white/5 border border-white/15 text-white/75 inline-flex items-center gap-1 transition">
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <span>المقاعد</span>
                   </button>
                 </div>
-                <button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
+                <div class="inline-flex items-center gap-1"><button type="button" onclick="showGuideModal('friends')" class="shf-help-q" title="دليل الأصدقاء">؟</button><button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button></div>
               </div>
               <!-- Transparent Floating Voice Stage (sits seamlessly WITH background behind chat) -->
               <div id="room-voice-stage" class="${state.stageHidden ? 'stage-hidden' : ''} px-2.5 pt-1">
@@ -4015,6 +4106,7 @@
                   <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="px-3 py-1 rounded-full hover:bg-purple-500/25 border border-transparent hover:border-purple-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
                     <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="4" y2="16"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="16" y1="4" x2="16" y2="20"/><line x1="20" y1="8" x2="20" y2="16"/></svg><span>الصوت</span>
                   </button>
+                  <button type="button" onclick="showGuideModal('toolbar')" class="shf-help-q mx-0.5" title="دليل الأزرار">؟</button>
                 </div>
                 <button onclick="openProfileModal(null)" class="w-8 h-8 rounded-full glass-soft hover:bg-white/15 border border-white/20 flex items-center justify-center overflow-hidden shrink-0 transition" title="بروفايلي">
                   <span id="quick-my-id-pill" class="text-sm flex items-center justify-center w-full h-full">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : '<svg class="shf-ico text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}</span>
@@ -4116,7 +4208,7 @@
             ${av}
             ${micBadge}
           </div>
-          ${rx ? `<div class="shf-seat-reaction-fx">${rx.emoji}</div>` : ''}
+          ${rx ? (rx.isGame ? `<div class="shf-game-roll-fx">${escapeHtml(rx.emoji)}</div>` : `<div class="shf-seat-reaction-fx">${rx.emoji}</div>`) : ''}
         </div>
         <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
         ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
@@ -5052,6 +5144,11 @@
         <span class="text-[11px] font-black text-white">تفاعلات البروفايل المتحركة</span>
         <button type="button" onclick="document.getElementById('shf-rx-picker')?.remove()" class="text-white/60 hover:text-white text-xs font-black px-1">✕</button>
       </div>
+      <div class="flex gap-1.5 mb-2">
+        <button type="button" onclick="playProfileMiniGame('dice')" class="flex-1 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-[10px] font-black text-amber-100">🎲 نرد</button>
+        <button type="button" onclick="playProfileMiniGame('coin')" class="flex-1 py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/45 text-[10px] font-black text-cyan-100">🪙 ملك/كتابة</button>
+        <button type="button" onclick="playProfileMiniGame('rps')" class="flex-1 py-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 border border-pink-400/45 text-[10px] font-black text-pink-100">✊ حجر/مقص</button>
+      </div>
       <div class="grid grid-cols-4 gap-1.5">
         ${SHAFAYEF_SEAT_REACTIONS.map(r => `<button type="button" onclick="sendSeatReaction('${r.emoji}')" class="flex flex-col items-center gap-0.5 py-2 rounded-xl bg-white/5 hover:bg-pink-500/25 border border-white/10 transition">
           <span class="text-2xl leading-none">${r.emoji}</span>
@@ -5088,7 +5185,8 @@
 
     function handleSeatReactionBroadcast(payload) {
       if (!payload || !payload.name || !payload.emoji) return;
-      playSeatReactionOnUi(payload.name, payload.emoji);
+      if (payload.isGame) playMiniGameOnUi(payload.name, payload.emoji);
+      else playSeatReactionOnUi(payload.name, payload.emoji);
     }
 
     function moveToSeat(slotIdx) {
@@ -5346,6 +5444,9 @@
       if (!sb || !state.profile) return;
       const stats = Object.assign({ messages: 0, photos: 0, games: 0, punishments: 0, songs: 0 }, state.profile.stats || {});
       stats[statKey] = (stats[statKey] || 0) + 1;
+      const _rw = { messages: [2,1], photos: [10,5], games: [25,15], punishments: [35,25], songs: [15,8], mic: [20,10] }[statKey] || [2,1];
+      stats.xp = (Number(stats.xp) || 0) + _rw[0];
+      stats.coins = (Number(stats.coins) || 0) + _rw[1];
       state.profile.stats = stats;
       try {
         await sb.from('profiles').update({ stats, updated_at: new Date().toISOString() }).eq('device_key', state.profile.device_key);
@@ -5427,6 +5528,169 @@
       openProfileModal(null, 'effects');
     }
 
+
+
+    // === v30: Guides, Coins/XP Economy, Chat Bubbles, Profile BGs & Profile Mini-Games ===
+    const SHAFAYEF_GUIDES = {
+      seats: {
+        title: 'دليل المقاعد الصوتية',
+        body: `• تقدر تبدّل بين 8 مقاعد، 2+8 VIP، أو 16 مقعد بالجنب.
+• في وضع 2+8، المقعدين اللي فوق للأعضاء و«شفه» بينزل تحت.
+• اضغط على أي مقعد فاضي (+) عشان تتنقل له فورًا.
+• أثناء تشغيل الموسيقى بتظهر موجات ملونة حول بروفايلك.
+• زر العين بيخفي أو يظهر المقاعد لو عايز شات أوسع.`
+      },
+      friends: {
+        title: 'دليل الأصدقاء والخاص',
+        body: `• ابحث عن أي عضو برقم الـ ID الدائم بتاعه وابعتله طلب صداقة.
+• بعد القبول تقدروا تتكلموا شات خاص (DM) في أي وقت.
+• زرار «تصغير» بيصغّر الغرفة لنافذة عائمة وإنت بتتصفح الأصدقاء مع بقاء الصوت شغال!`
+      },
+      toolbar: {
+        title: 'دليل أزرار الغرفة',
+        body: `• تحدي: يبدأ لعبة «تحدي المفتاح» مع شفه.
+• أغاني: شغّل أغنية من جهازك أو رابط وتسمعها للكل.
+• إيموجي: يبعت تفاعل متحرك أو لعبة (نرد / عملة / حجر ورقة مقص) على صورتك الدائرية!
+• الصوت: فلاتر صوت حقيقية للمايك.`
+      },
+      vault: {
+        title: 'إزاي تكسب النقاط وتفتح الزينات؟',
+        body: `• رسالة في الشات = +2 XP و+1 نقطة
+• إرسال صورة = +10 XP و+5 نقاط
+• جولة تحدي أو لعبة = +25 XP و+15 نقطة
+• تنفيذ عقوبة = +35 XP و+25 نقطة
+• تشغيل أغنية = +15 XP و+8 نقاط
+كل 100 XP بترفع مستواك (Level) وتفتحلك أوسمة وإطارات وفقاعات وخلفيات مجانًا!`
+      },
+      frames: {
+        title: 'دليل الإطارات',
+        body: `كل إطار مرتبط بوسام أو تقدر تشتريه بنقاطك من التفاعل، وبتشوف معاينته الحيّة على صورتك قبل ما تفعّله. إطار المالك الأحمر/الفضي حصري لحساب ID #1 فقط.`
+      },
+      bubbles: {
+        title: 'دليل فقاعات الدردشة',
+        body: `فقاعة الدردشة بتغيّر شكل خلفية وإطار رسائلك قدام كل اللي في الغرفة! اشتريها بنقاطك من التفاعل أو افتحها كهدايا.`
+      },
+      effects: {
+        title: 'دليل التأثيرات والخلفيات',
+        body: `• تأثيرات الدخول بتظهر تحت في منطقة الشات لكل اللي في الغرفة أول ما تدخل — دوس «معاينة» لتجربتها حي.
+• خلفيات البروفايل بتغيّر شكل وجمال بطاقة بروفايلك لما أي حد يدوس على اسمك.`
+      }
+    };
+
+    function showGuideModal(key) {
+      const g = SHAFAYEF_GUIDES[key] || SHAFAYEF_GUIDES.vault;
+      let old = document.getElementById('shf-guide-modal');
+      if (old) old.remove();
+      const m = document.createElement('div');
+      m.id = 'shf-guide-modal';
+      m.className = 'fixed inset-0 z-[10010] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4';
+      m.onclick = (e) => { if (e.target === m) m.remove(); };
+      m.innerHTML = `<div class="w-full max-w-xs rounded-3xl glass border border-cyan-400/45 p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-2">
+          <h4 class="text-sm font-black text-cyan-200">${escapeHtml(g.title)}</h4>
+          <button type="button" onclick="document.getElementById('shf-guide-modal')?.remove()" class="text-white/60 hover:text-white text-sm font-black">✕</button>
+        </div>
+        <div class="text-xs text-white/85 whitespace-pre-line leading-relaxed mb-4">${escapeHtml(g.body)}</div>
+        <button type="button" onclick="document.getElementById('shf-guide-modal')?.remove()" class="w-full py-2 rounded-xl btn-neon text-xs font-black text-white">تمام فهمت</button>
+      </div>`;
+      document.body.appendChild(m);
+    }
+
+    const SHAFAYEF_CHAT_BUBBLES = {
+      none: { label: 'عادية', price: 0, cls: '', desc: 'فقاعة الشات الافتراضية' },
+      royal_rs: { label: 'ملكية أحمر/فضي', price: 0, ownerOnly: true, cls: 'shf-bubble-royal_rs', desc: 'حصرية لمالك الموقع (ID #1)' },
+      ice_crystal: { label: 'كريستال 2027', price: 45, cls: 'shf-bubble-ice_crystal', desc: 'مظهر ثلجي متلألئ' },
+      neon_rose: { label: 'الوردة النيون', price: 50, cls: 'shf-bubble-neon_rose', desc: 'تدرج وردي وبنفسجي أنيق' },
+      gold_sunset: { label: 'غروب ذهبي', price: 60, cls: 'shf-bubble-gold_sunset', desc: 'فقاعة ذهبية فخمة' }
+    };
+
+    const SHAFAYEF_PROFILE_BGS = {
+      none: { label: 'كلاسيكية', price: 0, cls: '', desc: 'خلفية البروفايل الليلية' },
+      owner_imperial: { label: 'الملكية القرمزية', price: 0, ownerOnly: true, cls: 'shf-pbg-owner_imperial', desc: 'حصرية لمالك الموقع (ID #1)' },
+      aurora: { label: 'شفق الشمال', price: 70, cls: 'shf-pbg-aurora', desc: 'أضواء زمردية وسماوية هادئة' },
+      galaxy: { label: 'مجرة النيون', price: 65, cls: 'shf-pbg-galaxy', desc: 'إضاءة بنفسجية ووردية' }
+    };
+
+    const SHAFAYEF_FRAME_PRICES = {
+      xmas2027: 0, chatter: 80, photographer: 70, voice_star: 55, dj: 100, daredevil: 120, survivor: 150
+    };
+
+    function getUserLevelInfo(prof) {
+      const st = (prof && prof.stats) || {};
+      const xp = Number(st.xp || 0);
+      const lvl = Math.max(1, Math.floor(xp / 100) + 1);
+      const curInLvl = xp % 100;
+      const coins = Number(st.coins || 0);
+      return { xp, lvl, curInLvl, coins };
+    }
+
+    async function buyOrEquipItem(kind, key, price) {
+      if (!sb || !state.profile) return;
+      const st = { ...(state.profile.stats || {}) };
+      const ownedField = kind === 'bubble' ? 'owned_bubbles' : (kind === 'pbg' ? 'owned_pbgs' : 'owned_frames');
+      const eqField = kind === 'bubble' ? 'chat_bubble' : (kind === 'pbg' ? 'profile_bg' : 'equipped_frame');
+      const owned = Array.isArray(st[ownedField]) ? [...st[ownedField]] : [];
+      const isFree = price <= 0 || key === 'none' || state.profile.is_owner;
+      const hasBadgeUnlock = kind === 'frame' && Array.isArray(state.profile.badges) && state.profile.badges.includes(key);
+      if (!isFree && !hasBadgeUnlock && !owned.includes(key)) {
+        const coins = Number(st.coins || 0);
+        if (coins < price) {
+          showToast(`محتاج ${price} نقطة (معاك ${coins} نقطة) — اتفاعل والعب عشان تكسب!`, 'error');
+          return;
+        }
+        st.coins = coins - price;
+        owned.push(key);
+        st[ownedField] = owned;
+        showToast(`مبروك! اشتريت العنصر بـ ${price} نقطة وتم تفعيله`, 'success');
+      } else {
+        showToast('تم التفعيل بنجاح', 'success');
+      }
+      st[eqField] = key;
+      state.profile.stats = st;
+      try {
+        await sb.from('profiles').update({ stats: st, updated_at: new Date().toISOString() }).eq('device_key', state.profile.device_key);
+      } catch (e) {}
+      if (state.screen === 'room') {
+        if (typeof renderRoomVoiceSection === 'function') renderRoomVoiceSection();
+        if (typeof renderRoomChatMessages === 'function') renderRoomChatMessages();
+      }
+      openProfileModal(null, kind === 'bubble' ? 'bubbles' : (kind === 'pbg' ? 'effects' : 'frames'));
+    }
+
+    function playProfileMiniGame(gameType) {
+      document.getElementById('shf-rx-picker')?.remove();
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      if (!myName) return;
+      let result = '';
+      if (gameType === 'dice') {
+        result = '🎲 ' + (Math.floor(Math.random() * 6) + 1);
+      } else if (gameType === 'coin') {
+        result = Math.random() < 0.5 ? '🪙 ملك' : '🪙 كتابة';
+      } else {
+        const opts = ['✊ حجر', '✋ ورقة', '✌️ مقص'];
+        result = opts[Math.floor(Math.random() * opts.length)];
+      }
+      playMiniGameOnUi(myName, result);
+      try { if (typeof bumpMyStat === 'function') bumpMyStat('games'); } catch (e) {}
+      try {
+        if (typeof sendRoomBroadcast === 'function') {
+          sendRoomBroadcast('seat-reaction', { name: myName, emoji: result, isGame: true });
+        }
+      } catch (e) {}
+    }
+
+    function playMiniGameOnUi(memberName, label) {
+      const key = String(memberName || '').trim();
+      if (!key || !label) return;
+      state.activeSeatReactions[key] = { emoji: label, isGame: true, ts: Date.now() };
+      if (state.screen === 'room') renderRoomVoiceSection();
+      setTimeout(() => {
+        if (state.activeSeatReactions[key] && Date.now() - state.activeSeatReactions[key].ts >= 3200) {
+          delete state.activeSeatReactions[key];
+          if (state.screen === 'room') renderRoomVoiceSection();
+        }
+      }, 3400);
+    }
 
     const SHAFAYEF_BADGE_GOALS = {
       chatter: { stat: 'messages', goal: 200, unit: 'رسالة', effect: 'neon_wave' },
@@ -5519,7 +5783,27 @@
       const frameKeys = Object.keys(SHAFAYEF_FRAME_LABELS).filter(k => k !== 'owner' || prof.is_owner);
       const effectKeys = Object.keys(SHAFAYEF_ENTRY_EFFECTS).filter(k => !SHAFAYEF_ENTRY_EFFECTS[k].ownerOnly || prof.is_owner);
 
-      const safeTabHtml = tab === 'frames'
+      const _curBubble = (st && st.chat_bubble) || (prof.is_owner ? 'royal_rs' : 'none');
+      const _curPbg = (st && st.profile_bg) || (prof.is_owner ? 'owner_imperial' : 'none');
+      const _ownedBubs = Array.isArray(st.owned_bubbles) ? st.owned_bubbles : [];
+      const _ownedPbgs = Array.isArray(st.owned_pbgs) ? st.owned_pbgs : [];
+      const safeTabHtml = tab === 'bubbles'
+        ? `<div class="space-y-2">
+            <div class="flex items-center justify-between px-1 mb-1"><span class="text-[10px] font-bold text-white/65">اختر شكل رسائلك قدام الكل</span><button type="button" onclick="showGuideModal('bubbles')" class="shf-help-q">؟</button></div>
+            ${Object.keys(SHAFAYEF_CHAT_BUBBLES).filter(k => !SHAFAYEF_CHAT_BUBBLES[k].ownerOnly || prof.is_owner).map(bk => {
+              const bb = SHAFAYEF_CHAT_BUBBLES[bk];
+              const isSel = _curBubble === bk;
+              const unlocked = bb.price === 0 || prof.is_owner || _ownedBubs.includes(bk);
+              return `<div class="p-2.5 rounded-2xl border ${isSel ? 'border-cyan-400 bg-cyan-500/12' : 'border-white/10 bg-white/[0.03]'} flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="inline-block px-3 py-1 rounded-xl text-[10px] font-bold text-white ${bb.cls || 'bg-white/10 border border-white/15'}">أهلاً يا ${escapeHtml(prof.display_name || 'صديق')}</div>
+                  <div class="text-[9px] text-white/60 mt-1">${escapeHtml(bb.label)} • ${escapeHtml(bb.desc)}</div>
+                </div>
+                ${isMe ? `<button type="button" onclick="buyOrEquipItem('bubble','${bk}',${bb.price})" class="px-2.5 py-1.5 rounded-xl text-[10px] font-black shrink-0 ${isSel ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : (unlocked ? 'bg-white/10 text-white border border-white/15' : 'bg-amber-500/20 text-amber-200 border border-amber-400/45')}">${isSel ? 'مفعّل' : (unlocked ? 'تفعيل' : bb.price + ' نقطة')}</button>` : ''}
+              </div>`;
+            }).join('')}
+          </div>`
+        : tab === 'frames'
         ? `<div class="grid grid-cols-2 gap-2">
             ${frameKeys.map(fk => {
               const unlocked = fk === 'none' || earned.includes(fk) || (fk === 'owner' && prof.is_owner);
@@ -5532,7 +5816,7 @@
                 <div class="text-[10px] font-black text-white leading-tight">${escapeHtml(SHAFAYEF_FRAME_LABELS[fk])}</div>
                 ${isMe ? (unlocked
                   ? `<button type="button" onclick="equipProfileFrame('${fk}')" class="w-full py-1 rounded-lg text-[10px] font-black ${isSel ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400/40' : 'bg-white/10 hover:bg-white/20 text-white border border-white/15'}">${isSel ? 'مفعّل' : 'تفعيل'}</button>`
-                  : `<span class="text-[9px] text-white/50">مغلق — احصل على الوسام</span>`) : ''}
+                  : `<button type="button" onclick="buyOrEquipItem('frame','${fk}',${SHAFAYEF_FRAME_PRICES[fk] || 80})" class="w-full py-1 rounded-lg text-[9px] font-black bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-400/45">${SHAFAYEF_FRAME_PRICES[fk] || 80} نقطة</button>`) : ''}
               </div>`;
             }).join('')}
           </div>`
@@ -5552,6 +5836,21 @@
                   </div>
                 </div>`;
               }).join('')}
+              <div class="pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between mb-1.5 px-1"><span class="text-[10px] font-black text-cyan-200">خلفيات بطاقة البروفايل</span><button type="button" onclick="showGuideModal('effects')" class="shf-help-q">؟</button></div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${Object.keys(SHAFAYEF_PROFILE_BGS).filter(k => !SHAFAYEF_PROFILE_BGS[k].ownerOnly || prof.is_owner).map(pk => {
+                    const bg = SHAFAYEF_PROFILE_BGS[pk];
+                    const isSel = _curPbg === pk;
+                    const unlocked = bg.price === 0 || prof.is_owner || _ownedPbgs.includes(pk);
+                    return `<div class="p-2 rounded-xl border ${isSel ? 'border-cyan-400' : 'border-white/15'} ${bg.cls || 'bg-white/5'} text-center">
+                      <div class="text-[10px] font-black text-white">${escapeHtml(bg.label)}</div>
+                      <div class="text-[8.5px] text-white/60 mb-1.5">${escapeHtml(bg.desc)}</div>
+                      ${isMe ? `<button type="button" onclick="buyOrEquipItem('pbg','${pk}',${bg.price})" class="w-full py-1 rounded-lg text-[9px] font-black ${isSel ? 'bg-emerald-500/30 text-emerald-200' : (unlocked ? 'bg-white/15 text-white' : 'bg-amber-500/25 text-amber-100')}">${isSel ? 'مفعّل' : (unlocked ? 'تفعيل' : bg.price + ' نقطة')}</button>` : ''}
+                    </div>`;
+                  }).join('')}
+                </div>
+              </div>
             </div>`
           : `<div class="grid grid-cols-2 gap-1.5">
               ${allBadgeKeys.map(k => {
@@ -5577,7 +5876,7 @@
             </div>`;
 
       ov.innerHTML = `
-        <div class="w-full max-w-sm rounded-3xl glass border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_28px_rgba(255,30,66,0.35)]' : 'border-white/20'} p-4 relative max-h-[90vh] overflow-y-auto">
+        <div class="w-full max-w-sm rounded-3xl glass ${((st && st.profile_bg && SHAFAYEF_PROFILE_BGS[st.profile_bg]) ? SHAFAYEF_PROFILE_BGS[st.profile_bg].cls : (prof.is_owner ? 'shf-pbg-owner_imperial' : ''))} border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_28px_rgba(255,30,66,0.35)]' : 'border-white/20'} p-4 relative max-h-[90vh] overflow-y-auto">
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
           <div class="shf-hero-pill ${prof.is_owner ? 'is-owner-pill' : ''} mt-3">
             <div class="shf-frame-wrap ${((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none')) === 'owner' ? 'shf-frame-owner' : ''}">
@@ -5606,9 +5905,24 @@
             <div class="p-2 rounded-xl bg-white/5 border border-white/10 text-xs text-white/85">${escapeHtml(prof.bio || 'مفيش سيرة ذاتية لسه.')}</div>
           </div>
 
-          <div class="flex gap-1.5 mb-2.5">
+          ${(() => {
+            const lv = getUserLevelInfo(prof);
+            return `<div class="mb-2.5 p-2 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between text-[10px] font-black mb-1">
+                  <span class="text-cyan-300">LVL ${lv.lvl}</span>
+                  <span class="text-white/60">${lv.curInLvl}/100 XP</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 via-purple-400 to-pink-500" style="width:${lv.curInLvl}%"></div></div>
+              </div>
+              <div class="px-2.5 py-1 rounded-xl bg-amber-500/20 border border-amber-400/45 text-[11px] font-black text-amber-200 shrink-0">${lv.coins} نقطة</div>
+              <button type="button" onclick="showGuideModal('vault')" class="shf-help-q" title="إزاي أكسب نقاط؟">؟</button>
+            </div>`;
+          })()}
+          <div class="flex gap-1 mb-2.5">
             ${tabBtn('medals', 'أوسمة')}
             ${tabBtn('frames', 'إطارات')}
+            ${tabBtn('bubbles', 'فقاعات')}
             ${tabBtn('effects', 'تأثيرات')}
           </div>
 
