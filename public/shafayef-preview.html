@@ -1312,7 +1312,16 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v42_owner_mythic_pink_gift_bag';
+      window.__SHAFAYEF_APP_VERSION = 'v43_one_time_reregister_prompt';
+      try {
+        if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
+          localStorage.setItem('shafayef_force_reset_once_v43', '1');
+          localStorage.removeItem('shafayef_user');
+          sessionStorage.removeItem('shafayef_active_room');
+          document.cookie = 'shafayef_user=; path=/; max-age=0; SameSite=Lax';
+          window.__SHF_SKIP_AUTO_RESTORE_ONCE = true;
+        }
+      } catch (e) {}
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -5710,7 +5719,7 @@
           state.profile = existing;
           cacheProfile(existing);
           // If local user was missing (e.g. cleared storage) restore straight from Supabase profile!
-          if (!myName && existing.display_name && state.screen === 'age-gate') {
+          if (!window.__SHF_SKIP_AUTO_RESTORE_ONCE && !myName && existing.display_name && state.screen === 'age-gate') {
             state.user = { name: existing.display_name, age: 18, gender: existing.gender || 'male' };
             state.followedClicked = true;
             const _uJson = JSON.stringify({ ...state.user, followed: true });
