@@ -450,12 +450,26 @@
 
   
     /* v21: WePlay Transparent Voice Seats & Ornate Metallic Badges */
-    .shf-seat-grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 6px; }
-    .shf-seat-grid-16 { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 74px; gap: 8px 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .shf-seat-grid-8 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 4px; padding: 12px 4px 6px; }
+    .shf-seat-grid-16 { display: grid; grid-template-rows: repeat(2, auto); grid-auto-flow: column; grid-auto-columns: 78px; gap: 14px 6px; overflow-x: auto; padding: 16px 10px 10px; scrollbar-width: none; }
     .shf-seat-grid-16::-webkit-scrollbar { display: none; }
-    .shf-seat-vip-top { display: flex; justify-content: center; gap: 30px; margin-bottom: 4px; }
-    .shf-seat-vip-bot { display: grid; grid-template-rows: repeat(1, auto); grid-auto-flow: column; grid-auto-columns: 70px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-    .shf-seat-vip-bot::-webkit-scrollbar { display: none; }
+    .shf-seat-vip-top {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      justify-items: center;
+      max-width: 220px;
+      margin: 0 auto 10px;
+      padding: 12px 8px 8px;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at center, rgba(168,85,247,0.14), rgba(236,72,153,0.06) 58%, transparent 80%);
+    }
+    .shf-seat-vip-bot {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px 4px;
+      padding: 6px 4px 6px;
+      overflow: visible;
+    }
     .shf-seat-empty {
       width: 44px; height: 44px; border-radius: 999px;
       background: rgba(255,255,255,0.03);
@@ -585,10 +599,10 @@
       z-index: 12;
       background: transparent !important;
       border: none !important;
-      padding: 12px 10px 6px;
+      padding: 8px 8px 4px;
       overflow: visible;
       transition: max-height .24s ease, opacity .2s ease, padding .2s ease;
-      max-height: 255px;
+      max-height: 360px;
     }
     #room-voice-stage.stage-hidden {
       max-height: 0 !important;
@@ -608,11 +622,11 @@
       padding-bottom: 10px;
     }
     .shf-seat-empty {
-      width: 40px; height: 40px; border-radius: 999px;
-      background: rgba(255,255,255,0.02);
-      border: 1px dashed rgba(255,255,255,0.16);
+      width: 42px; height: 42px; border-radius: 999px;
+      background: rgba(255,255,255,0.025);
+      border: 1px dashed rgba(255,255,255,0.18);
       display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.28); font-size: 15px; font-weight: 300;
+      color: rgba(255,255,255,0.32); font-size: 16px; font-weight: 300;
       margin: 0 auto;
     }
     .shf-seat-occupied {
@@ -1028,6 +1042,14 @@
     .shf-pbg-shafeh_ai {
       background: linear-gradient(to bottom, rgba(8,6,20,0.32), rgba(8,8,18,0.90) 68%, rgba(6,6,14,0.98)), url('/assets/bg-shafeh-ai.jpg') center top / cover no-repeat !important;
     }
+    @keyframes shfAiKickShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shf-ai-kick-shake { animation: shfAiKickShake 0.36s ease; }
     .shf-shafeh-name-metal {
       background: linear-gradient(90deg, #22d3ee, #ffffff, #f472b6, #a78bfa, #22d3ee);
       background-size: 240% auto;
@@ -1266,7 +1288,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v35_fix_reload_loop_biting_shafeh';
+      window.__SHAFAYEF_APP_VERSION = 'v37_inline_shafeh_kick_alert';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -5799,7 +5821,20 @@
       const clean = String(targetName || '').trim();
       if (!clean) return;
       if (clean === 'شفه' || clean === 'شفه AI' || clean === 'bot-shafayef') {
-        showToast('لا يمكن طرد شفه AI', 'error');
+        const box = document.getElementById('shf-ai-kick-alert');
+        if (box) {
+          box.textContent = 'لا يمكن طرد شفه AI';
+          box.classList.remove('hidden', 'shf-ai-kick-shake');
+          void box.offsetWidth;
+          box.classList.add('shf-ai-kick-shake');
+          clearTimeout(window._shfAiKickTimer);
+          window._shfAiKickTimer = setTimeout(() => {
+            const el = document.getElementById('shf-ai-kick-alert');
+            if (el) el.classList.add('hidden');
+          }, 3200);
+        } else {
+          showToast('لا يمكن طرد شفه AI', 'error');
+        }
         return;
       }
       if (!canCurrentUserKick()) {
@@ -5992,7 +6027,8 @@
         const canKick = canCurrentUserKick();
         const safeKickTarget = escapeHtml(prof.is_ai ? 'شفه' : (prof.display_name || '')).replace(/'/g, '');
         const kickBtnHtml = canKick
-          ? `<button type="button" onclick="kickRoomMember('${safeKickTarget}')" class="w-full mt-2 py-2 rounded-2xl bg-rose-600/25 hover:bg-rose-600/45 border border-rose-400/55 text-xs font-black text-rose-100 transition">طرد من الغرفة</button>`
+          ? `<div id="shf-ai-kick-alert" class="hidden mt-2 py-2 px-3 rounded-2xl bg-rose-950/90 border border-rose-400/75 text-center text-xs font-black text-rose-100 shadow-[0_0_18px_rgba(244,63,94,0.45)]"></div>
+            <button type="button" onclick="kickRoomMember('${safeKickTarget}')" class="w-full mt-2 py-2 rounded-2xl bg-rose-600/25 hover:bg-rose-600/45 border border-rose-400/55 text-xs font-black text-rose-100 transition">طرد من الغرفة</button>`
           : '';
         ov.innerHTML = `
           <div class="w-full max-w-[330px] rounded-[32px] glass ${cardBgCls} border ${cardBorderCls} p-4 relative shadow-2xl">
