@@ -1039,6 +1039,30 @@
       50% { filter: drop-shadow(0 0 14px rgba(236,72,153,0.95)) drop-shadow(0 0 7px rgba(56,189,248,0.95)); }
     }
     .shf-frame-png-ai { animation: shfRealFrameGlowAi 2.1s ease-in-out infinite; }
+    @keyframes shfRealFrameGlowPink {
+      0%, 100% { filter: drop-shadow(0 0 7px rgba(244,114,182,0.85)) drop-shadow(0 0 3px rgba(251,191,36,0.5)); }
+      50% { filter: drop-shadow(0 0 15px rgba(236,72,153,1)) drop-shadow(0 0 8px rgba(253,242,248,0.85)); }
+    }
+    .shf-frame-png-pink { animation: shfRealFrameGlowPink 2.2s ease-in-out infinite; }
+    .shf-entry-mythic-pink {
+      background: linear-gradient(90deg, rgba(131,24,67,0.94), rgba(236,72,153,0.92), rgba(251,191,36,0.88), rgba(131,24,67,0.94));
+      border: 1.5px solid rgba(253,242,248,0.85);
+      box-shadow: 0 0 28px rgba(236,72,153,0.85), 0 0 12px rgba(251,191,36,0.55);
+      color: #fff;
+    }
+    @keyframes shfBagFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.06); }
+    }
+    .shf-gift-bag-fab {
+      position: fixed; bottom: 132px; left: 14px; z-index: 9400;
+      width: 48px; height: 48px; border-radius: 18px;
+      background: linear-gradient(135deg, #ec4899, #be185d 55%, #f59e0b);
+      border: 1.5px solid rgba(255,255,255,0.75);
+      box-shadow: 0 0 22px rgba(236,72,153,0.75), 0 8px 20px rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; animation: shfBagFloat 2.4s ease-in-out infinite;
+    }
     .shf-pbg-shafeh_ai {
       background: linear-gradient(to bottom, rgba(8,6,20,0.32), rgba(8,8,18,0.90) 68%, rgba(6,6,14,0.98)), url('/assets/bg-shafeh-ai.jpg') center top / cover no-repeat !important;
     }
@@ -1288,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v41_remove_key_rename_to_truth_dare';
+      window.__SHAFAYEF_APP_VERSION = 'v42_owner_mythic_pink_gift_bag';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -2111,6 +2135,7 @@
         .on('broadcast', { event: 'seat-reaction' }, ({ payload }) => handleSeatReactionBroadcast(payload))
         .on('broadcast', { event: 'seat-move' }, ({ payload }) => handleSeatMoveBroadcast(payload))
         .on('broadcast', { event: 'member-kick' }, ({ payload }) => handleMemberKickBroadcast(payload))
+        .on('broadcast', { event: 'mythic-gift-sent' }, ({ payload }) => handleMythicGiftBroadcast(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
           const room = getActiveRoom();
@@ -3843,6 +3868,7 @@
     // 8) RENDER FUNCTIONS
     // =========================================================
     function render() {
+      setTimeout(() => { if (typeof updateOwnerGiftBagFab === 'function') updateOwnerGiftBagFab(); }, 60);
       const app = document.getElementById('app');
       if (state.screen === 'age-gate') app.innerHTML = viewAgeGate();
       else if (state.screen === 'blocked') app.innerHTML = viewBlocked();
@@ -4270,7 +4296,8 @@
         ? 'shafeh_ai'
         : (prof
           ? (prof.is_owner ? ((prof.stats && prof.stats.equipped_frame) || 'owner')
-            : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none'))
+            : ((prof.stats && prof.stats.equipped_frame === 'mythic_pink' && prof.stats.mythic_pink_owned) ? 'mythic_pink'
+            : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none')))
           : 'none');
       const frameSvg = getOrnateFrameSvg(eqFrameKey);
       const waveActive = !isBot && isMusicCurrentlyPlaying();
@@ -4565,6 +4592,18 @@
       box.innerHTML = room.messages.map(m => {
         if (m.type === 'system') {
           return `<div class="text-center text-[11px] font-bold text-cyan-200/80 py-1 msg-pop">${escapeHtml(m.text)}</div>`;
+        }
+        if (m.type === 'mythic-gift') {
+          return `<div class="my-2 mx-auto max-w-[90%] rounded-3xl p-3 bg-gradient-to-l from-pink-900/75 via-fuchsia-900/70 to-amber-900/60 border border-pink-300/70 shadow-[0_0_24px_rgba(236,72,153,0.45)] flex items-center gap-3 msg-pop">
+            <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
+              <img src="/assets/frame-pink-mythic.png" class="w-14 h-14 object-contain shf-frame-png-pink" alt="" />
+            </div>
+            <div class="min-w-0 flex-1 text-right">
+              <div class="text-[11px] font-black text-pink-200">هدية ميثيك حصرية 🎁</div>
+              <div class="text-xs font-extrabold text-white leading-snug mt-0.5">${escapeHtml(m.text)}</div>
+              <div class="text-[9px] text-amber-200/90 mt-0.5">إطار الميثيك الوردي + تأثير الدخول الوردي الميثيك (نسخة واحدة فقط)</div>
+            </div>
+          </div>`;
         }
         const isMe = m.senderId === 'me';
         const isAi = m.senderId === 'bot-shafayef';
@@ -5106,6 +5145,7 @@
 
     const SHAFAYEF_FRAME_LABELS = {
       owner: 'الإطار الملكي الإمبراطوري',
+      mythic_pink: 'إطار الميثيك الوردي',
       survivor: 'إطار الماس البلاتيني',
       daredevil: 'إطار اللهب الذهبي',
       dj: 'إطار الأسطوانة الذهبية',
@@ -5129,6 +5169,9 @@
       }
       if (frameKey === 'shafeh_ai') {
         return `<img src="/assets/frame-shafeh.png" class="shf-frame-png-layer shf-frame-png-ai" alt="" />`;
+      }
+      if (frameKey === 'mythic_pink') {
+        return `<img src="/assets/frame-pink-mythic.png" class="shf-frame-png-layer shf-frame-png-pink" alt="" />`;
       }
       if (frameKey === 'dj') {
         return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
@@ -5751,6 +5794,14 @@
     }
 
     const SHAFAYEF_ENTRY_EFFECTS = {
+      mythic_pink: {
+        label: 'الدخول الوردي الميثيك',
+        desc: 'تأثير حصري ونادر جداً (نسخة واحدة في الموقع فقط)',
+        cls: 'shf-entry-banner shf-entry-mythic-pink',
+        textCls: 'text-pink-100',
+        phrase: 'انضم صاحب الهدية الميثيك',
+        mythicOnly: true
+      },
       owner_royal: {
         label: 'الدخول الملكي',
         desc: 'بانر أحمر/فضي حصري لمالك الموقع (ID #1)',
@@ -6046,6 +6097,167 @@
       document.body.appendChild(ov);
     }
 
+    function canOwnerSendMythicGift() {
+      return !!(state.profile && state.profile.is_owner && !(state.profile.stats && state.profile.stats.owner_mythic_gift_sent));
+    }
+
+    function updateOwnerGiftBagFab() {
+      const existing = document.getElementById('shf-owner-gift-bag-fab');
+      const shouldShow = canOwnerSendMythicGift() && state.screen === 'room';
+      if (!shouldShow) {
+        if (existing) existing.remove();
+        return;
+      }
+      if (existing) return;
+      const btn = document.createElement('button');
+      btn.id = 'shf-owner-gift-bag-fab';
+      btn.type = 'button';
+      btn.className = 'shf-gift-bag-fab';
+      btn.title = 'شنطة الهدايا الميثيك (للمالك فقط)';
+      btn.onclick = openOwnerGiftBagModal;
+      btn.innerHTML = `<svg class="w-6 h-6 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`;
+      document.body.appendChild(btn);
+    }
+
+    function openOwnerGiftBagModal() {
+      if (!canOwnerSendMythicGift()) {
+        updateOwnerGiftBagFab();
+        return;
+      }
+      let ov = document.getElementById('shf-gift-bag-modal');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'shf-gift-bag-modal';
+      ov.className = 'fixed inset-0 z-[10050] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl glass border border-pink-400/65 shadow-[0_0_32px_rgba(236,72,153,0.45)] p-5 relative text-center">
+          <button type="button" onclick="document.getElementById('shf-gift-bag-modal')?.remove()" class="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/10 text-white text-xs font-black">✕</button>
+          <div class="text-sm font-black text-pink-200 mt-1 mb-1">شنطة الهدايا الميثيك (نسخة واحدة)</div>
+          <p class="text-[11px] text-white/70 mb-4 leading-relaxed">اضغط على بروفايل أي عضو داخل الغرفة وهتلاقي زرار <span class="text-pink-300 font-black">«إهداء الحزمة الميثيك»</span>. بعد الإرسال هتروح من عندك وتبقى حصرية ليه هو بس!</p>
+          <div class="grid grid-cols-2 gap-2.5 mb-4">
+            <div class="p-3 rounded-2xl bg-pink-500/12 border border-pink-300/40 flex flex-col items-center gap-1.5">
+              <img src="/assets/frame-pink-mythic.png" class="w-16 h-16 object-contain shf-frame-png-pink" alt="" />
+              <div class="text-[10px] font-black text-white">إطار الميثيك الوردي</div>
+              <div class="text-[8.5px] text-pink-200/80">ميثيك حصري</div>
+            </div>
+            <div class="p-3 rounded-2xl bg-fuchsia-500/12 border border-amber-300/40 flex flex-col items-center justify-center gap-2">
+              <div class="px-2.5 py-1 rounded-full shf-entry-mythic-pink text-[9px] font-black">دخول ميثيك</div>
+              <div class="text-[10px] font-black text-white">تأثير الدخول الوردي</div>
+              <button type="button" onclick="previewEntryEffect('mythic_pink', 'عضو محظوظ')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[9px] font-black text-cyan-200">معاينة</button>
+            </div>
+          </div>
+          <button type="button" onclick="document.getElementById('shf-gift-bag-modal')?.remove()" class="w-full py-2.5 rounded-2xl btn-neon text-xs font-black text-white">تمام — هختار الشخص دلوقتي</button>
+        </div>`;
+      document.body.appendChild(ov);
+    }
+
+    async function sendMythicGiftToUser(targetId, targetName) {
+      if (!canOwnerSendMythicGift()) {
+        showToast('الحزمة الميثيك اتبعتت بالفعل', 'error');
+        return;
+      }
+      if (!sb || !targetId) {
+        showToast('تعذر الاتصال بقاعدة البيانات حالياً', 'error');
+        return;
+      }
+      const cleanName = String(targetName || 'عضو').trim();
+      if (!confirm('متأكد إنك عايز تهدي «إطار الميثيك الوردي + تأثير الدخول الوردي» لـ ' + cleanName + '؟\nالهدية دي نسخة واحدة فقط وهتختفي الشنطة من عندك نهائياً!')) return;
+
+      try {
+        // 1. Read & update recipient profile
+        const { data: rec } = await sb.from('profiles').select('id,display_name,stats').eq('id', Number(targetId)).maybeSingle();
+        if (!rec) {
+          showToast('ملقيناش حساب العضو ده', 'error');
+          return;
+        }
+        const recStats = Object.assign({}, rec.stats || {}, {
+          mythic_pink_owned: true,
+          equipped_frame: 'mythic_pink',
+          entry_effect: 'mythic_pink',
+          mythic_pink_from: (state.user && state.user.name) || 'المالك'
+        });
+        const { error: recErr } = await sb.from('profiles').update({ stats: recStats }).eq('id', Number(targetId));
+        if (recErr) throw recErr;
+
+        // 2. Mark owner's gift bag as permanently sent
+        const ownerStats = Object.assign({}, (state.profile && state.profile.stats) || {}, {
+          owner_mythic_gift_sent: true,
+          owner_mythic_gift_to: cleanName
+        });
+        await sb.from('profiles').update({ stats: ownerStats }).eq('device_key', getOrCreateDeviceKey());
+        if (state.profile) state.profile.stats = ownerStats;
+
+        // Update cached recipient immediately
+        if (state.profilesById[Number(targetId)]) state.profilesById[Number(targetId)].stats = recStats;
+        if (state.profilesCache[cleanName]) state.profilesCache[cleanName].stats = recStats;
+
+        // Remove floating bag & profile modal
+        updateOwnerGiftBagFab();
+        document.getElementById('shf-profile-modal')?.remove();
+        document.getElementById('shf-gift-bag-modal')?.remove();
+
+        // Add chat announcement card & broadcast live
+        const senderName = (state.user && state.user.name) || 'المالك';
+        const giftMsg = {
+          id: 'mythic-gift-' + Date.now(),
+          type: 'mythic-gift',
+          text: `${senderName} أهدى الهدية الميثيك الحصرية إلى ${cleanName}`,
+          time: getTimeNow(),
+          reactions: {},
+          replyTo: null
+        };
+        const room = getActiveRoom();
+        if (room) {
+          room.messages.push(giftMsg);
+          renderRoomChatMessages();
+          renderRoomVoiceSection();
+          scrollChatBottom();
+        }
+        try {
+          sendRoomBroadcast('mythic-gift-sent', {
+            senderName,
+            targetId: Number(targetId),
+            targetName: cleanName,
+            text: giftMsg.text
+          });
+        } catch (e) {}
+        showToast('تم إرسال الهدية الميثيك الحصرية لـ ' + cleanName, 'success');
+      } catch (e) {
+        showToast('تعذر إرسال الهدية — جرب تاني', 'error');
+      }
+    }
+
+    async function handleMythicGiftBroadcast(payload) {
+      if (!payload) return;
+      const room = getActiveRoom();
+      if (room) {
+        room.messages.push({
+          id: 'mythic-gift-' + Date.now(),
+          type: 'mythic-gift',
+          text: payload.text || (`${payload.senderName || 'المالك'} أهدى الهدية الميثيك الحصرية إلى ${payload.targetName || ''}`),
+          time: getTimeNow(),
+          reactions: {},
+          replyTo: null
+        });
+        renderRoomChatMessages();
+        scrollChatBottom();
+      }
+      if (state.profile && Number(state.profile.id) === Number(payload.targetId)) {
+        state.profile.stats = Object.assign({}, state.profile.stats || {}, {
+          mythic_pink_owned: true,
+          equipped_frame: 'mythic_pink',
+          entry_effect: 'mythic_pink',
+          mythic_pink_from: payload.senderName || 'المالك'
+        });
+        cacheProfile(state.profile);
+        showToast('مبروك! استلمت الهدية الميثيك الحصرية (إطار + تأثير دخول) — تقدر تفعلها من بروفايلك!', 'success');
+        previewEntryEffect('mythic_pink', state.profile.display_name || '');
+      }
+      if (typeof ensureMyProfile === 'function') await ensureMyProfile();
+      renderRoomVoiceSection();
+    }
+
     function getShafehAiProfile() {
       const allKeys = Object.keys(SHAFAYEF_BADGES);
       return {
@@ -6169,8 +6381,8 @@
         return `<button type="button" onclick="openProfileModal(${targetName ? "'" + escapeHtml(targetName).replace(/'/g, '') + "'" : 'null'}, '${id}')" class="flex-1 py-1.5 rounded-xl text-[11px] font-black transition ${act ? 'bg-gradient-to-l from-cyan-500/35 to-purple-500/35 border border-cyan-400/50 text-white' : 'bg-white/5 border border-white/10 text-white/60'}">${label}</button>`;
       };
 
-      const frameKeys = Object.keys(SHAFAYEF_FRAME_LABELS).filter(k => k !== 'owner' || prof.is_owner);
-      const effectKeys = Object.keys(SHAFAYEF_ENTRY_EFFECTS).filter(k => !SHAFAYEF_ENTRY_EFFECTS[k].ownerOnly || prof.is_owner);
+      const frameKeys = Object.keys(SHAFAYEF_FRAME_LABELS).filter(k => (k !== 'owner' || prof.is_owner) && (k !== 'mythic_pink' || !!(prof.stats && prof.stats.mythic_pink_owned)));
+      const effectKeys = Object.keys(SHAFAYEF_ENTRY_EFFECTS).filter(k => (!SHAFAYEF_ENTRY_EFFECTS[k].ownerOnly || prof.is_owner) && (!SHAFAYEF_ENTRY_EFFECTS[k].mythicOnly || !!(prof.stats && prof.stats.mythic_pink_owned)));
 
       const _curBubble = (st && st.chat_bubble) || (prof.is_owner ? 'royal_rs' : 'none');
       const _curPbg = (st && st.profile_bg) || (prof.is_owner ? 'owner_imperial' : 'none');
@@ -6195,7 +6407,7 @@
         : tab === 'frames'
         ? `<div class="grid grid-cols-2 gap-2">
             ${frameKeys.map(fk => {
-              const unlocked = fk === 'none' || earned.includes(fk) || (fk === 'owner' && prof.is_owner);
+              const unlocked = fk === 'none' || earned.includes(fk) || (fk === 'owner' && prof.is_owner) || (fk === 'mythic_pink' && !!(prof.stats && prof.stats.mythic_pink_owned));
               const isSel = curEqFrame === fk;
               const fCls = fk === 'none' ? '' : ('shf-frame-wrap shf-frame-' + fk);
               return `<div class="p-2.5 rounded-2xl border ${isSel ? 'border-cyan-400 bg-cyan-500/15' : 'border-white/10 bg-white/[0.03]'} flex flex-col items-center text-center gap-1.5 ${unlocked ? '' : 'opacity-55'}">
@@ -6309,6 +6521,11 @@
                 <button type="button" onclick="sendFriendRequest(${Number(prof.id)})" class="flex-1 py-2 rounded-2xl bg-cyan-500/25 hover:bg-cyan-500/40 border border-cyan-400/45 text-xs font-black text-white transition">إضافة صديق</button>
                 <button type="button" onclick="openDmModal(${Number(prof.id)}, '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')" class="flex-1 py-2 rounded-2xl bg-pink-500/25 hover:bg-pink-500/40 border border-pink-400/45 text-xs font-black text-white transition">رسالة خاصة</button>
               </div>
+            ` : ''}
+            ${!prof.is_ai && prof.id && prof.id !== '—' && canOwnerSendMythicGift() ? `
+              <button type="button" onclick="sendMythicGiftToUser(${Number(prof.id)}, '${escapeHtml(prof.display_name || '').replace(/'/g, '')}')" class="w-full mt-2 py-2.5 rounded-2xl bg-gradient-to-l from-pink-500 via-fuchsia-500 to-amber-500 border border-pink-200/80 shadow-[0_0_18px_rgba(236,72,153,0.55)] text-xs font-black text-white transition hover:opacity-95">
+                إهداء الحزمة الميثيك 🎁
+              </button>
             ` : ''}
             ${kickBtnHtml}
           </div>`;
