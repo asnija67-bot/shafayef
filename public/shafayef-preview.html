@@ -836,7 +836,10 @@
       content: none !important;
     }
     .shf-frame-owner {
-      box-shadow: 0 0 22px rgba(255,30,66,0.62), 0 0 10px rgba(251,191,36,0.45) !important;
+      background: linear-gradient(135deg, #ff1e42, #f8fafc, #991b1b, #e2e8f0, #ff2e54) !important;
+      background-size: 300% 300% !important;
+      animation: shfRedSilverShimmer 3s ease infinite !important;
+      box-shadow: 0 0 20px rgba(255,30,66,0.58), 0 0 8px rgba(241,245,249,0.48) !important;
       border-radius: 999px;
       animation: shfOwnerAura 2.8s ease-in-out infinite !important;
     }
@@ -856,6 +859,40 @@
       backdrop-filter: blur(18px);
       box-shadow: 0 16px 40px rgba(0,0,0,0.65);
       padding: 10px;
+    }
+
+  
+    /* === v28: Royal Hero Capsule Pill (Static Red/Silver Glow) & Gift Claim Modal === */
+    @keyframes shfRedSilverShimmer {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .shf-hero-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(125deg, rgba(15,23,42,0.88), rgba(69,10,20,0.68), rgba(15,23,42,0.88));
+      border: 1.5px solid rgba(255,255,255,0.2);
+      box-shadow: 0 8px 26px rgba(0,0,0,0.45);
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .shf-hero-pill.is-owner-pill {
+      border: 1.8px solid rgba(248,113,113,0.85);
+      box-shadow: 0 0 24px rgba(255,30,66,0.42), inset 0 0 18px rgba(226,232,240,0.12);
+      background: linear-gradient(115deg, rgba(20,10,18,0.92), rgba(127,29,29,0.55), rgba(30,41,59,0.85), rgba(20,10,18,0.92));
+      background-size: 240% 240%;
+      animation: shfRedSilverShimmer 4.5s ease infinite;
+    }
+    .shf-owner-ring-shimmer {
+      background: linear-gradient(135deg, #ff1e42, #f8fafc, #991b1b, #e2e8f0, #ff2e54) !important;
+      background-size: 300% 300% !important;
+      animation: shfRedSilverShimmer 3s ease infinite !important;
+      box-shadow: 0 0 20px rgba(255,30,66,0.58), 0 0 8px rgba(241,245,249,0.5) !important;
     }
 
   </style>
@@ -1086,7 +1123,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v27_weplay_frames_waves_reactions_seats';
+      window.__SHAFAYEF_APP_VERSION = 'v28_royal_hero_pill_silverred_crown_gifts';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -4890,33 +4927,29 @@
       if (frameKey === 'owner') {
         return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
           <defs>
-            <linearGradient id="foRing" x1="0" y1="0" x2="100" y2="100">
+            <linearGradient id="foRingRS" x1="0" y1="0" x2="100" y2="100">
               <stop offset="0%" stop-color="#ff1e42"/>
-              <stop offset="32%" stop-color="#ffffff"/>
-              <stop offset="64%" stop-color="#fbbf24"/>
-              <stop offset="100%" stop-color="#991b1b"/>
-            </linearGradient>
-            <linearGradient id="foWing" x1="0" y1="0" x2="0" y2="100">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="55%" stop-color="#f8fafc"/>
+              <stop offset="30%" stop-color="#f8fafc"/>
+              <stop offset="58%" stop-color="#be123c"/>
+              <stop offset="82%" stop-color="#cbd5e1"/>
               <stop offset="100%" stop-color="#ff1e42"/>
             </linearGradient>
+            <linearGradient id="foCrownRS" x1="0" y1="0" x2="0" y2="16">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#ff2e54"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </linearGradient>
           </defs>
-          <!-- Royal Wings -->
-          <path d="M12 46 C2 34, 4 22, 16 26 C11 33, 14 40, 20 43 Z" fill="url(#foWing)" opacity="0.92"/>
-          <path d="M11 54 C3 50, 2 41, 10 42 C10 47, 13 51, 18 52 Z" fill="url(#foWing)" opacity="0.78"/>
-          <path d="M88 46 C98 34, 96 22, 84 26 C89 33, 86 40, 80 43 Z" fill="url(#foWing)" opacity="0.92"/>
-          <path d="M89 54 C97 50, 98 41, 90 42 C90 47, 87 51, 82 52 Z" fill="url(#foWing)" opacity="0.78"/>
-          <!-- Smooth shimmering outer ring -->
-          <circle cx="50" cy="50" r="39.5" stroke="url(#foRing)" stroke-width="3.2" class="shf-spin-ring"/>
-          <circle cx="50" cy="50" r="36.2" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.75" class="shf-spin-ring"/>
-          <!-- Royal Crown Crest on Top -->
-          <path d="M36 14 L39 4 L46 10 L50 1 L54 10 L61 4 L64 14 Z" fill="url(#foWing)" stroke="#991b1b" stroke-width="1"/>
-          <circle cx="50" cy="3.5" r="2" fill="#ff1e42"/>
-          <!-- Twinkling Stars -->
-          <path d="M22 20 L23.4 23.2 L26.6 24.6 L23.4 26 L22 29.2 L20.6 26 L17.4 24.6 L20.6 23.2 Z" fill="#fef08a" class="shf-spark"/>
-          <path d="M78 21 L79.2 23.8 L82 25 L79.2 26.2 L78 29 L76.8 26.2 L74 25 L76.8 23.8 Z" fill="#f8fafc" class="shf-spark d2"/>
-          <path d="M50 86 L51.3 89 L54.3 90.3 L51.3 91.6 L50 94.6 L48.7 91.6 L45.7 90.3 L48.7 89 Z" fill="#ff2e54" class="shf-spark d3"/>
+          <!-- Pure Red & Silver Metallic Shimmering Ring (NO yellow wings!) -->
+          <circle cx="50" cy="50" r="39.5" stroke="url(#foRingRS)" stroke-width="3.6" class="shf-spin-ring"/>
+          <circle cx="50" cy="50" r="35.8" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="5 5" opacity="0.72"/>
+          <!-- Sleek Royal Crown ONLY on top -->
+          <path d="M37 13 L40 3.5 L46.2 9.5 L50 0.8 L53.8 9.5 L60 3.5 L63 13 Z" fill="url(#foCrownRS)" stroke="#f8fafc" stroke-width="0.9"/>
+          <circle cx="50" cy="3.2" r="1.6" fill="#ffffff"/>
+          <!-- Subtle silver/red sparkles -->
+          <path d="M21 22 L22.2 24.8 L25 26 L22.2 27.2 L21 30 L19.8 27.2 L17 26 L19.8 24.8 Z" fill="#f8fafc" class="shf-spark"/>
+          <path d="M79 22 L80.1 24.6 L82.7 25.7 L80.1 26.8 L79 29.4 L77.9 26.8 L75.3 25.7 L77.9 24.6 Z" fill="#ff2e54" class="shf-spark d2"/>
+          <circle cx="50" cy="89.5" r="1.7" fill="#f8fafc" class="shf-spark d3"/>
         </svg>`;
       }
       if (frameKey === 'survivor') {
@@ -5306,11 +5339,11 @@
       state.profile.stats = stats;
       try {
         await sb.from('profiles').update({ stats, updated_at: new Date().toISOString() }).eq('device_key', state.profile.device_key);
-        if (statKey === 'messages' && stats.messages >= 200) unlockMyBadge('chatter');
-        if (statKey === 'photos' && stats.photos >= 40) unlockMyBadge('photographer');
-        if (statKey === 'games' && stats.games >= 25) unlockMyBadge('daredevil');
-        if (statKey === 'punishments' && stats.punishments >= 15) unlockMyBadge('survivor');
-        if (statKey === 'songs' && stats.songs >= 20) unlockMyBadge('dj');
+        if (statKey === 'messages' && stats.messages === 200) showToast('أنهيت مهمة نجم الشات! افتح البروفايل لاستلام هديتك', 'success');
+        if (statKey === 'photos' && stats.photos === 40) showToast('أنهيت مهمة مصوّر الغرفة! افتح البروفايل لاستلام هديتك', 'success');
+        if (statKey === 'games' && stats.games === 25) showToast('أنهيت مهمة جريء المفتاح! افتح البروفايل لاستلام هديتك', 'success');
+        if (statKey === 'punishments' && stats.punishments === 15) showToast('أنهيت مهمة صامد! افتح البروفايل لاستلام هديتك', 'success');
+        if (statKey === 'songs' && stats.songs === 20) showToast('أنهيت مهمة DJ السهرة! افتح البروفايل لاستلام هديتك', 'success');
       } catch (e) {}
     }
 
@@ -5382,6 +5415,54 @@
       } catch (e) {}
       showToast('تم تفعيل تأثير الدخول', 'success');
       openProfileModal(null, 'effects');
+    }
+
+
+    const SHAFAYEF_BADGE_GOALS = {
+      chatter: { stat: 'messages', goal: 200, unit: 'رسالة', effect: 'neon_wave' },
+      photographer: { stat: 'photos', goal: 40, unit: 'صورة', effect: 'ice_frost' },
+      daredevil: { stat: 'games', goal: 25, unit: 'تحدي', effect: 'gold_stars' },
+      survivor: { stat: 'punishments', goal: 15, unit: 'عقاب', effect: 'neon_wave' },
+      dj: { stat: 'songs', goal: 20, unit: 'أغنية', effect: 'gold_stars' }
+    };
+
+    async function claimMissionReward(badgeKey) {
+      if (!state.profile || !SHAFAYEF_BADGES[badgeKey]) return;
+      const meta = SHAFAYEF_BADGE_GOALS[badgeKey];
+      const b = SHAFAYEF_BADGES[badgeKey];
+      const st = state.profile.stats || {};
+      if (meta && (st[meta.stat] || 0) < meta.goal) {
+        showToast('لسه ما خلصتش المهمة دي!', 'info');
+        return;
+      }
+      await unlockMyBadge(badgeKey);
+      // Celebration Gift Modal showing Medal + Matching Frame + Entry Effect!
+      let old = document.getElementById('shf-gift-modal');
+      if (old) old.remove();
+      const m = document.createElement('div');
+      m.id = 'shf-gift-modal';
+      m.className = 'fixed inset-0 z-[10000] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+      m.onclick = (e) => { if (e.target === m) m.remove(); };
+      const fxName = (meta && SHAFAYEF_ENTRY_EFFECTS[meta.effect]) ? SHAFAYEF_ENTRY_EFFECTS[meta.effect].label : 'تأثير خاص';
+      m.innerHTML = `<div class="w-full max-w-xs rounded-3xl glass border border-amber-400/60 p-5 text-center shadow-[0_0_40px_rgba(251,191,36,0.35)]">
+        <div class="text-xs font-black text-amber-300 mb-2">مبروك! استلمت هديتك</div>
+        <div class="flex items-center justify-center my-3">
+          <div class="shf-frame-wrap shf-frame-${badgeKey}">
+            ${getOrnateFrameSvg(badgeKey)}
+            <div class="w-16 h-16 rounded-full bg-white/10 flex items-center justify-center overflow-hidden">
+              ${state.profile.avatar_url ? `<img src="${state.profile.avatar_url}" class="w-full h-full object-cover" />` : `<div class="scale-150">${b.svg}</div>`}
+            </div>
+          </div>
+        </div>
+        <div class="text-base font-black text-white mb-1">${escapeHtml(b.label)}</div>
+        <div class="space-y-1 text-[11px] text-white/80 mb-4">
+          <div>وسام: <span class="text-cyan-300 font-black">${escapeHtml(b.label)}</span></div>
+          <div>إطار: <span class="text-pink-300 font-black">${escapeHtml(SHAFAYEF_FRAME_LABELS[badgeKey] || b.label)}</span></div>
+          <div>تأثير دخول: <span class="text-amber-200 font-black">${escapeHtml(fxName)}</span></div>
+        </div>
+        <button type="button" onclick="document.getElementById('shf-gift-modal')?.remove(); openProfileModal(null, 'frames');" class="w-full py-2.5 rounded-2xl btn-neon text-xs font-black text-white">تصفح واستخدم هديتك</button>
+      </div>`;
+      document.body.appendChild(m);
     }
 
     function openProfileModal(targetName, initialTab) {
@@ -5478,7 +5559,9 @@
                     </div>
                   </div>
                   <div class="text-[8.5px] text-white/65 leading-tight">${escapeHtml(b.desc)}</div>
-                  ${ms && !has ? `<div class="mt-0.5"><div class="flex justify-between text-[8px] text-white/60 mb-0.5"><span>التقدم</span><span>${Math.min(ms.cur, ms.goal)}/${ms.goal} ${ms.unit}</span></div><div class="h-1 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-pink-500" style="width:${pct}%"></div></div></div>` : ''}
+                  ${ms && !has ? (ms.cur >= ms.goal
+  ? `<button type="button" onclick="claimMissionReward('${k}')" class="mt-1 w-full py-1 rounded-lg bg-gradient-to-l from-amber-500 to-pink-500 text-[9px] font-black text-white shadow">استلام الهدية!</button>`
+  : `<div class="mt-0.5"><div class="flex justify-between text-[8px] text-white/60 mb-0.5"><span>التقدم</span><span>${Math.min(ms.cur, ms.goal)}/${ms.goal} ${ms.unit}</span></div><div class="h-1 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-pink-500" style="width:${pct}%"></div></div></div>`) : ''}
                 </div>`;
               }).join('')}
             </div>`;
@@ -5486,16 +5569,18 @@
       ov.innerHTML = `
         <div class="w-full max-w-sm rounded-3xl glass border ${prof.is_owner ? 'border-red-400/75 shadow-[0_0_28px_rgba(255,30,66,0.35)]' : 'border-white/20'} p-4 relative max-h-[90vh] overflow-y-auto">
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
-          <div class="flex flex-col items-center text-center mb-3">
-            <div class="${getEquippedFrameClass(prof)} mb-2">
+          <div class="shf-hero-pill ${prof.is_owner ? 'is-owner-pill' : ''} mt-3">
+            <div class="shf-frame-wrap ${((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none')) === 'owner' ? 'shf-frame-owner' : ''}">
               ${getOrnateFrameSvg((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none'))}
-              <div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400' : 'border-cyan-400/60'}">
+              <div class="relative w-16 h-16 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-slate-200/80' : 'border-cyan-400/60'}">
                 ${avHtml}
               </div>
             </div>
-            <h3 class="text-xl font-black ${prof.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(prof.display_name || '')}</h3>
-            <div class="flex flex-wrap items-center justify-center gap-1.5 mt-1.5">
-              ${earned.length ? renderUserBadgesHtml(prof, false) : '<span class="text-[11px] text-white/45">لا توجد شارات بعد</span>'}
+            <div class="min-w-0 flex-1 text-right">
+              <h3 class="text-lg font-black truncate ${prof.is_owner ? 'owner-name-metal' : 'text-white'}">${escapeHtml(prof.display_name || '')}</h3>
+              <div class="flex flex-wrap items-center gap-1 mt-1">
+                ${earned.length ? renderUserBadgesHtml(prof, false) : '<span class="text-[10px] text-white/45">لا توجد شارات بعد</span>'}
+              </div>
             </div>
           </div>
 
