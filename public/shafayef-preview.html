@@ -744,6 +744,120 @@
       z-index: 6;
     }
 
+  
+    /* === v27: WePlay Ornate Animated Frames, Music Waves, Seat Reactions & Soft Chat Fade === */
+    #chat-messages-box {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 14px, #000 34px, #000 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.65) 14px, #000 34px, #000 100%);
+    }
+
+    @keyframes shfRingGlowSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes shfSparkleTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes shfMusicWavePulse {
+      0% { transform: scale(1); opacity: 0.82; }
+      100% { transform: scale(1.72); opacity: 0; }
+    }
+    @keyframes shfSeatReactionPop {
+      0% { transform: translate(-50%, 6px) scale(0.25); opacity: 0; }
+      16% { transform: translate(-50%, -4px) scale(1.22); opacity: 1; }
+      28% { transform: translate(-50%, -2px) scale(1.0); opacity: 1; }
+      78% { transform: translate(-50%, -8px) scale(1.04); opacity: 1; }
+      100% { transform: translate(-50%, -22px) scale(0.72); opacity: 0; }
+    }
+
+    /* Circular Music Wave Rings */
+    .shf-music-wave {
+      position: absolute;
+      inset: -3px;
+      border-radius: 999px;
+      border: 2px solid rgba(56, 189, 248, 0.82);
+      pointer-events: none;
+      z-index: 1;
+      animation: shfMusicWavePulse 1.85s ease-out infinite;
+    }
+    .shf-music-wave.w2 {
+      border-color: rgba(236, 72, 153, 0.72);
+      animation-delay: 0.62s;
+    }
+    .shf-music-wave.w3 {
+      border-color: rgba(251, 191, 36, 0.65);
+      animation-delay: 1.24s;
+    }
+
+    /* Animated Emoji Reaction Overlay directly on Avatar */
+    .shf-seat-reaction-fx {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      line-height: 1;
+      z-index: 20;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.65));
+      animation: shfSeatReactionPop 3.2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    /* Strictly circular SVG frame overlay container (never wraps name/badges!) */
+    .shf-frame-svg-layer {
+      position: absolute;
+      inset: -11px;
+      width: calc(100% + 22px);
+      height: calc(100% + 22px);
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+    .shf-frame-svg-layer .shf-spin-ring {
+      transform-origin: 50% 50%;
+      animation: shfRingGlowSpin 5.2s linear infinite;
+    }
+    .shf-frame-svg-layer .shf-spark {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: shfSparkleTwinkle 1.6s ease-in-out infinite;
+    }
+    .shf-frame-svg-layer .shf-spark.d2 { animation-delay: 0.55s; }
+    .shf-frame-svg-layer .shf-spark.d3 { animation-delay: 1.1s; }
+
+    /* Clean up old pseudo-element borders so ornate SVGs shine purely */
+    .shf-frame-wrap::before {
+      display: none !important;
+      content: none !important;
+    }
+    .shf-frame-owner {
+      box-shadow: 0 0 22px rgba(255,30,66,0.62), 0 0 10px rgba(251,191,36,0.45) !important;
+      border-radius: 999px;
+      animation: shfOwnerAura 2.8s ease-in-out infinite !important;
+    }
+
+    /* Seat Reaction Picker Popover */
+    .shf-rx-picker {
+      position: absolute;
+      bottom: 66px;
+      right: 10px;
+      left: 10px;
+      max-width: 380px;
+      margin: 0 auto;
+      z-index: 60;
+      border-radius: 22px;
+      background: rgba(13, 16, 30, 0.94);
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+      padding: 10px;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -972,7 +1086,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v26_static_frames_tabs_effects_harder';
+      window.__SHAFAYEF_APP_VERSION = 'v27_weplay_frames_waves_reactions_seats';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -1792,6 +1906,8 @@
         .on('broadcast', { event: 'music-sync' }, ({ payload }) => handleMusicSyncBroadcast(payload))
         .on('broadcast', { event: 'game-sync' }, ({ payload }) => handleGameSyncBroadcast(payload))
         .on('broadcast', { event: 'image-msg' }, ({ payload }) => handleIncomingImageMsg(payload))
+        .on('broadcast', { event: 'seat-reaction' }, ({ payload }) => handleSeatReactionBroadcast(payload))
+        .on('broadcast', { event: 'seat-move' }, ({ payload }) => handleSeatMoveBroadcast(payload))
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
           const row = payload.new;
           const room = getActiveRoom();
@@ -3855,6 +3971,9 @@
                   <button id="room-music-pop-btn" onclick="toggleRoomPopover('music')" title="تشغيل أغاني" class="px-3 py-1 rounded-full hover:bg-pink-500/25 border border-transparent hover:border-pink-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
                     <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>أغاني</span>
                   </button>
+                  <button type="button" onclick="toggleSeatReactionPicker(event)" title="إيموجي متحرك على البروفايل" class="px-2.5 py-1 rounded-full hover:bg-amber-500/25 border border-transparent hover:border-amber-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
+                    <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                  </button>
                   <button id="room-voice-pop-btn" onclick="toggleRoomPopover('voice')" title="تغيير الصوت" class="px-3 py-1 rounded-full hover:bg-purple-500/25 border border-transparent hover:border-purple-400/35 text-[11px] font-extrabold text-white/90 flex items-center gap-1 transition">
                     <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="8" x2="4" y2="16"/><line x1="8" y1="5" x2="8" y2="19"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="16" y1="4" x2="16" y2="20"/><line x1="20" y1="8" x2="20" y2="16"/></svg><span>الصوت</span>
                   </button>
@@ -3928,30 +4047,38 @@
 
     const OWNER_CROWN_CAP_SVG = `<svg class="shf-owner-crown-cap" viewBox="0 0 24 18" fill="none"><defs><linearGradient id="gCrownCap" x1="0" y1="0" x2="24" y2="18"><stop stop-color="#fde047"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#ff1e42"/></linearGradient></defs><path d="M2 15L4 5L9.5 9.5L12 2L14.5 9.5L20 5L22 15H2Z" fill="url(#gCrownCap)" stroke="#991b1b" stroke-width="1.2"/></svg>`;
 
-    function renderSeatTile(m) {
+    function renderSeatTile(m, slotIdx) {
       if (!m) {
-        return `<div class="flex flex-col items-center gap-0.5"><div class="shf-seat-empty">+</div><span class="text-[8px] text-white/25">فارغ</span></div>`;
+        return `<div onclick="moveToSeat(${slotIdx})" class="shf-seat-interactive flex flex-col items-center gap-0.5 cursor-pointer group"><div class="shf-seat-empty group-hover:border-cyan-400 group-hover:text-white transition">+</div><span class="text-[8px] text-white/25 group-hover:text-cyan-200">فارغ</span></div>`;
       }
       const isBot = m.id === 'bot-shafayef';
       const prof = !isBot ? lookupProfileByName(m.name) : null;
       const isOwner = !!(prof && prof.is_owner);
       const isCurrentTurn = state.game.active && state.game.currentPlayerId === m.id;
-      const frameCls = getEquippedFrameClass(prof);
+      const eqFrameKey = prof
+        ? (prof.is_owner ? ((prof.stats && prof.stats.equipped_frame) || 'owner')
+          : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none'))
+        : 'none';
+      const frameSvg = getOrnateFrameSvg(eqFrameKey);
+      const waveActive = !isBot && isMusicCurrentlyPlaying();
+      const rx = state.activeSeatReactions && state.activeSeatReactions[String(m.name || '').trim()];
       const av = (prof && prof.avatar_url)
         ? `<img src="${prof.avatar_url}" class="w-full h-full object-cover rounded-full" />`
         : `<span class="text-lg">${escapeHtml(m.avatar || '')}</span>`;
       const micBadge = m.micOpen
-        ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/70 flex items-center justify-center"><svg class="w-2.5 h-2.5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg></span>`
-        : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/70 flex items-center justify-center"><svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></span>`;
+        ? `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-500 border border-white/70 flex items-center justify-center z-10"><svg class="w-2.5 h-2.5 text-slate-950" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg></span>`
+        : `<span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-600 border border-white/70 flex items-center justify-center z-10"><svg class="w-2.5 h-2.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="2" y1="2" x2="22" y2="22"/><path d="M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M9 9v3a3 3 0 0 0 5.12 2.12"/></svg></span>`;
       const clickAttr = !isBot ? `onclick="openProfileModal('${escapeHtml(m.name).replace(/'/g, '')}')"` : '';
       const badgesHtml = prof ? renderUserBadgesHtml(prof, true) : '';
       return `<div ${clickAttr} class="shf-seat-interactive flex flex-col items-center gap-0.5 min-w-0 ${isCurrentTurn ? 'scale-105' : ''} transition">
-        <div class="${frameCls}">
-          ${isOwner ? OWNER_CROWN_CAP_SVG : ''}
+        <div class="shf-frame-wrap ${eqFrameKey === 'owner' ? 'shf-frame-owner' : ''}">
+          ${waveActive ? '<span class="shf-music-wave"></span><span class="shf-music-wave w2"></span><span class="shf-music-wave w3"></span>' : ''}
+          ${frameSvg}
           <div data-member-ring="${m.id}" class="shf-seat-occupied ${isOwner ? 'is-owner' : ''} ${m.speaking ? 'is-speaking' : ''} ${isCurrentTurn ? 'ring-2 ring-pink-400' : ''}">
             ${av}
             ${micBadge}
           </div>
+          ${rx ? `<div class="shf-seat-reaction-fx">${rx.emoji}</div>` : ''}
         </div>
         <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'text-pink-300' : 'text-white')}">${escapeHtml(m.name)}</span>
         ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
@@ -3974,17 +4101,53 @@
           ? (k === '8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : k === 'vip10' ? 'bg-pink-500/30 border-pink-400 text-white' : 'bg-purple-500/30 border-purple-400 text-white')
           : 'bg-white/5 border-white/15 text-white/60');
       });
+
+      const total = layout === '16' ? 16 : (layout === 'vip10' ? 10 : 8);
+      const slots = new Array(total).fill(null);
       const members = (room.members || []).slice();
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      if (myName && typeof state.seatIndexMap[myName] !== 'number') {
+        try {
+          const savedIdx = parseInt(localStorage.getItem('shafayef_my_seat_idx') || '', 10);
+          if (!isNaN(savedIdx) && savedIdx >= 0 && savedIdx < total) state.seatIndexMap[myName] = savedIdx;
+        } catch (e) {}
+      }
+
+      // First place members with explicit saved seat index
+      const placed = new Set();
+      members.forEach(m => {
+        if (m.id === 'bot-shafayef') return;
+        const idx = state.seatIndexMap[String(m.name || '').trim()];
+        if (typeof idx === 'number' && idx >= 0 && idx < total && !slots[idx]) {
+          slots[idx] = m;
+          placed.add(m.id);
+        }
+      });
+
+      // Place remaining humans starting from index 0
+      members.forEach(m => {
+        if (m.id === 'bot-shafayef' || placed.has(m.id)) return;
+        const free = slots.findIndex(x => x === null);
+        if (free !== -1) { slots[free] = m; placed.add(m.id); }
+      });
+
+      // Place bot 'شفه': in 2+8 VIP mode ALWAYS sit in the bottom 8 row (index >= 2), NEVER top 2!
+      const bot = members.find(m => m.id === 'bot-shafayef');
+      if (bot) {
+        const startBotIdx = layout === 'vip10' ? 2 : 0;
+        let botSlot = -1;
+        for (let i = startBotIdx; i < total; i++) {
+          if (slots[i] === null) { botSlot = i; break; }
+        }
+        if (botSlot !== -1) slots[botSlot] = bot;
+      }
+
       if (layout === 'vip10') {
-        const top2 = [members[0] || null, members[1] || null];
-        const bot8 = [];
-        for (let i = 2; i < 10; i++) bot8.push(members[i] || null);
-        box.innerHTML = `<div class="shf-seat-vip-top">${top2.map(renderSeatTile).join('')}</div><div class="shf-seat-vip-bot">${bot8.map(renderSeatTile).join('')}</div>`;
+        const top2 = slots.slice(0, 2);
+        const bot8 = slots.slice(2, 10);
+        box.innerHTML = `<div class="shf-seat-vip-top">${top2.map((m, i) => renderSeatTile(m, i)).join('')}</div><div class="shf-seat-vip-bot">${bot8.map((m, i) => renderSeatTile(m, i + 2)).join('')}</div>`;
       } else {
-        const total = layout === '16' ? 16 : 8;
-        const slots = [];
-        for (let i = 0; i < total; i++) slots.push(members[i] || null);
-        box.innerHTML = `<div class="${total === 16 ? 'shf-seat-grid-16' : 'shf-seat-grid-8'}">${slots.map(renderSeatTile).join('')}</div>`;
+        box.innerHTML = `<div class="${total === 16 ? 'shf-seat-grid-16' : 'shf-seat-grid-8'}">${slots.map((m, i) => renderSeatTile(m, i)).join('')}</div>`;
       }
 
       if (micSlot) {
@@ -4014,14 +4177,14 @@
       } else {
         el.pause();
       }
-      updateLocalMusicUi();
+      updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();
     }
 
     function seekLocalMusic(val) {
       const el = document.getElementById('room-local-audio');
       if (!el || !el.duration || !isFinite(el.duration)) return;
       el.currentTime = (Number(val) / 1000) * el.duration;
-      updateLocalMusicUi();
+      updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();
     }
 
     function setLocalMusicVolume(val) {
@@ -4094,7 +4257,7 @@
               <input id="music-vol-bar" type="range" min="0" max="100" value="${mv}" class="w-28 sm:w-36 h-1.5 accent-cyan-400 cursor-pointer" oninput="setLocalMusicVolume(this.value)" />
               <span id="music-vol-pct" class="text-[10px] font-bold text-cyan-200">${mv}%</span>
             </div>
-            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi();"></audio>
+            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();"></audio>
           </div>`;
       } else {
         const ytSrc = state.music.embedType === 'YouTube' && !state.music.embedUrl.includes('enablejsapi=')
@@ -4722,6 +4885,199 @@
       none: 'بدون إطار'
     };
 
+    function getOrnateFrameSvg(frameKey) {
+      if (!frameKey || frameKey === 'none') return '';
+      if (frameKey === 'owner') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs>
+            <linearGradient id="foRing" x1="0" y1="0" x2="100" y2="100">
+              <stop offset="0%" stop-color="#ff1e42"/>
+              <stop offset="32%" stop-color="#ffffff"/>
+              <stop offset="64%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </linearGradient>
+            <linearGradient id="foWing" x1="0" y1="0" x2="0" y2="100">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#ff1e42"/>
+            </linearGradient>
+          </defs>
+          <!-- Royal Wings -->
+          <path d="M12 46 C2 34, 4 22, 16 26 C11 33, 14 40, 20 43 Z" fill="url(#foWing)" opacity="0.92"/>
+          <path d="M11 54 C3 50, 2 41, 10 42 C10 47, 13 51, 18 52 Z" fill="url(#foWing)" opacity="0.78"/>
+          <path d="M88 46 C98 34, 96 22, 84 26 C89 33, 86 40, 80 43 Z" fill="url(#foWing)" opacity="0.92"/>
+          <path d="M89 54 C97 50, 98 41, 90 42 C90 47, 87 51, 82 52 Z" fill="url(#foWing)" opacity="0.78"/>
+          <!-- Smooth shimmering outer ring -->
+          <circle cx="50" cy="50" r="39.5" stroke="url(#foRing)" stroke-width="3.2" class="shf-spin-ring"/>
+          <circle cx="50" cy="50" r="36.2" stroke="#f8fafc" stroke-width="0.9" stroke-dasharray="6 4" opacity="0.75" class="shf-spin-ring"/>
+          <!-- Royal Crown Crest on Top -->
+          <path d="M36 14 L39 4 L46 10 L50 1 L54 10 L61 4 L64 14 Z" fill="url(#foWing)" stroke="#991b1b" stroke-width="1"/>
+          <circle cx="50" cy="3.5" r="2" fill="#ff1e42"/>
+          <!-- Twinkling Stars -->
+          <path d="M22 20 L23.4 23.2 L26.6 24.6 L23.4 26 L22 29.2 L20.6 26 L17.4 24.6 L20.6 23.2 Z" fill="#fef08a" class="shf-spark"/>
+          <path d="M78 21 L79.2 23.8 L82 25 L79.2 26.2 L78 29 L76.8 26.2 L74 25 L76.8 23.8 Z" fill="#f8fafc" class="shf-spark d2"/>
+          <path d="M50 86 L51.3 89 L54.3 90.3 L51.3 91.6 L50 94.6 L48.7 91.6 L45.7 90.3 L48.7 89 Z" fill="#ff2e54" class="shf-spark d3"/>
+        </svg>`;
+      }
+      if (frameKey === 'survivor') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fdRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#e0f2fe"/><stop offset=".45" stop-color="#c084fc"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="39" stroke="url(#fdRing)" stroke-width="3" class="shf-spin-ring"/>
+          <polygon points="50,6 54,13 50,18 46,13" fill="#e0f2fe" stroke="#a855f7" stroke-width="0.9" class="shf-spark"/>
+          <polygon points="88,50 82,54 78,50 82,46" fill="#c084fc" class="shf-spark d2"/>
+          <polygon points="12,50 18,54 22,50 18,46" fill="#34d399" class="shf-spark d3"/>
+          <polygon points="50,94 54,87 50,82 46,87" fill="#e0f2fe" class="shf-spark d2"/>
+        </svg>`;
+      }
+      if (frameKey === 'daredevil') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fgRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#fef08a"/><stop offset=".5" stop-color="#f97316"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="39" stroke="url(#fgRing)" stroke-width="3.2" stroke-dasharray="18 5" class="shf-spin-ring"/>
+          <path d="M50 5 C53 10, 56 12, 53 17 C50 15, 47 17, 47 13 C47 10, 48.5 7.5, 50 5 Z" fill="#fef08a" stroke="#f97316" stroke-width="0.8" class="shf-spark"/>
+          <circle cx="19" cy="28" r="2.2" fill="#fde047" class="shf-spark d2"/>
+          <circle cx="81" cy="72" r="2.4" fill="#fb923c" class="shf-spark d3"/>
+        </svg>`;
+      }
+      if (frameKey === 'dj') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fdjRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#fde047"/><stop offset=".5" stop-color="#ec4899"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="39" stroke="url(#fdjRing)" stroke-width="3" stroke-dasharray="10 4" class="shf-spin-ring"/>
+          <circle cx="50" cy="50" r="43" stroke="#ec4899" stroke-width="1" stroke-dasharray="4 9" opacity="0.7" class="shf-spin-ring"/>
+          <path d="M18 18 L20 22 L24 24 L20 26 L18 30 L16 26 L12 24 L16 22 Z" fill="#fde047" class="shf-spark"/>
+          <path d="M82 70 L84 74 L88 76 L84 78 L82 82 L80 78 L76 76 L80 74 Z" fill="#ec4899" class="shf-spark d2"/>
+        </svg>`;
+      }
+      if (frameKey === 'chatter') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fchRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#f8fafc"/><stop offset=".5" stop-color="#22d3ee"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="38.8" stroke="url(#fchRing)" stroke-width="2.6" class="shf-spin-ring"/>
+          <circle cx="24" cy="20" r="2.2" fill="#e0f2fe" class="shf-spark"/>
+          <circle cx="77" cy="79" r="2" fill="#38bdf8" class="shf-spark d2"/>
+        </svg>`;
+      }
+      if (frameKey === 'photographer') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fphRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#f1f5f9"/><stop offset=".5" stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="38.8" stroke="url(#fphRing)" stroke-width="2.6" stroke-dasharray="14 6" class="shf-spin-ring"/>
+          <path d="M80 18 L82 22 L86 24 L82 26 L80 30 L78 26 L74 24 L78 22 Z" fill="#99f6e4" class="shf-spark"/>
+        </svg>`;
+      }
+      if (frameKey === 'voice_star') {
+        return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+          <defs><linearGradient id="fvsRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#f8fafc"/><stop offset=".55" stop-color="#34d399"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs>
+          <circle cx="50" cy="50" r="38.8" stroke="url(#fvsRing)" stroke-width="2.6" class="shf-spin-ring"/>
+          <circle cx="50" cy="11" r="2.4" fill="#a7f3d0" class="shf-spark"/>
+          <circle cx="50" cy="89" r="2.4" fill="#34d399" class="shf-spark d2"/>
+        </svg>`;
+      }
+      // xmas2027 default sparkling silver frost frame
+      return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
+        <defs><linearGradient id="fxmRing" x1="0" y1="0" x2="100" y2="100"><stop stop-color="#ffffff"/><stop offset=".5" stop-color="#7dd3fc"/><stop offset="1" stop-color="#cbd5e1"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="38.8" stroke="url(#fxmRing)" stroke-width="2.5" stroke-dasharray="12 5" class="shf-spin-ring"/>
+        <path d="M50 5 L51.6 9 L55.6 10.6 L51.6 12.2 L50 16.2 L48.4 12.2 L44.4 10.6 L48.4 9 Z" fill="#ffffff" class="shf-spark"/>
+        <circle cx="19" cy="74" r="1.9" fill="#bae6fd" class="shf-spark d2"/>
+        <circle cx="81" cy="26" r="1.9" fill="#e0f2fe" class="shf-spark d3"/>
+      </svg>`;
+    }
+
+    const SHAFAYEF_SEAT_REACTIONS = [
+      { emoji: '🎉', label: 'احتفال' },
+      { emoji: '❤️', label: 'أحبك' },
+      { emoji: '😂', label: 'ضحك' },
+      { emoji: '🔥', label: 'حماس' },
+      { emoji: '👏', label: 'تصفيق' },
+      { emoji: '💋', label: 'قبلة' },
+      { emoji: '🎧', label: 'DJ' },
+      { emoji: '✨', label: 'لمعان' },
+      { emoji: '🏆', label: 'كسبت' },
+      { emoji: '🎲', label: 'حظ' },
+      { emoji: '😎', label: 'ثقة' },
+      { emoji: '🥳', label: 'سهرة' }
+    ];
+
+    state.seatIndexMap = state.seatIndexMap || {};
+    state.activeSeatReactions = state.activeSeatReactions || {};
+
+    function toggleSeatReactionPicker(ev) {
+      if (ev) ev.stopPropagation();
+      let p = document.getElementById('shf-rx-picker');
+      if (p) { p.remove(); return; }
+      p = document.createElement('div');
+      p.id = 'shf-rx-picker';
+      p.className = 'shf-rx-picker';
+      p.innerHTML = `<div class="flex items-center justify-between mb-2 px-1">
+        <span class="text-[11px] font-black text-white">تفاعلات البروفايل المتحركة</span>
+        <button type="button" onclick="document.getElementById('shf-rx-picker')?.remove()" class="text-white/60 hover:text-white text-xs font-black px-1">✕</button>
+      </div>
+      <div class="grid grid-cols-4 gap-1.5">
+        ${SHAFAYEF_SEAT_REACTIONS.map(r => `<button type="button" onclick="sendSeatReaction('${r.emoji}')" class="flex flex-col items-center gap-0.5 py-2 rounded-xl bg-white/5 hover:bg-pink-500/25 border border-white/10 transition">
+          <span class="text-2xl leading-none">${r.emoji}</span>
+          <span class="text-[9px] font-bold text-white/75">${r.label}</span>
+        </button>`).join('')}
+      </div>`;
+      document.body.appendChild(p);
+    }
+
+    function playSeatReactionOnUi(memberName, emoji) {
+      const key = String(memberName || '').trim();
+      if (!key || !emoji) return;
+      state.activeSeatReactions[key] = { emoji, ts: Date.now() };
+      if (state.screen === 'room') renderRoomVoiceSection();
+      setTimeout(() => {
+        if (state.activeSeatReactions[key] && Date.now() - state.activeSeatReactions[key].ts >= 3100) {
+          delete state.activeSeatReactions[key];
+          if (state.screen === 'room') renderRoomVoiceSection();
+        }
+      }, 3300);
+    }
+
+    function sendSeatReaction(emoji) {
+      document.getElementById('shf-rx-picker')?.remove();
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      if (!myName) return;
+      playSeatReactionOnUi(myName, emoji);
+      try {
+        if (typeof sendRoomBroadcast === 'function') {
+          sendRoomBroadcast('seat-reaction', { name: myName, emoji });
+        }
+      } catch (e) {}
+    }
+
+    function handleSeatReactionBroadcast(payload) {
+      if (!payload || !payload.name || !payload.emoji) return;
+      playSeatReactionOnUi(payload.name, payload.emoji);
+    }
+
+    function moveToSeat(slotIdx) {
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      if (!myName) return;
+      state.seatIndexMap[myName] = slotIdx;
+      try { localStorage.setItem('shafayef_my_seat_idx', String(slotIdx)); } catch (e) {}
+      try {
+        if (typeof sendRoomBroadcast === 'function') {
+          sendRoomBroadcast('seat-move', { name: myName, slotIdx });
+        }
+      } catch (e) {}
+      if (state.screen === 'room') renderRoomVoiceSection();
+      showToast('انتقلت للمقعد رقم ' + (slotIdx + 1), 'success');
+    }
+
+    function handleSeatMoveBroadcast(payload) {
+      if (!payload || !payload.name || typeof payload.slotIdx !== 'number') return;
+      state.seatIndexMap[String(payload.name).trim()] = payload.slotIdx;
+      if (state.screen === 'room') renderRoomVoiceSection();
+    }
+
+    function isMusicCurrentlyPlaying() {
+      try {
+        const el = document.getElementById('room-local-audio');
+        if (el && !el.paused && el.currentSrc) return true;
+        if (state.music && state.music.embedUrl) return true;
+      } catch (e) {}
+      return false;
+    }
+
+
     async function equipProfileFrame(frameKey) {
       if (!sb || !state.profile) return;
       const stats = { ...(state.profile.stats || {}), equipped_frame: frameKey };
@@ -5080,7 +5436,7 @@
               const fCls = fk === 'none' ? '' : ('shf-frame-wrap shf-frame-' + fk);
               return `<div class="p-2.5 rounded-2xl border ${isSel ? 'border-cyan-400 bg-cyan-500/15' : 'border-white/10 bg-white/[0.03]'} flex flex-col items-center text-center gap-1.5 ${unlocked ? '' : 'opacity-55'}">
                 <div class="h-14 flex items-center justify-center">
-                  <div class="${fCls}">${fk === 'owner' ? OWNER_CROWN_CAP_SVG : ''}<div class="w-11 h-11 rounded-full overflow-hidden bg-white/10 border border-white/25 flex items-center justify-center">${miniAvHtml}</div></div>
+                  <div class="${fCls}">${getOrnateFrameSvg(fk)}<div class="w-11 h-11 rounded-full overflow-hidden bg-white/10 border border-white/25 flex items-center justify-center">${miniAvHtml}</div></div>
                 </div>
                 <div class="text-[10px] font-black text-white leading-tight">${escapeHtml(SHAFAYEF_FRAME_LABELS[fk])}</div>
                 ${isMe ? (unlocked
@@ -5132,7 +5488,7 @@
           <button onclick="document.getElementById('shf-profile-modal')?.remove()" class="absolute top-3 left-3 w-8 h-8 rounded-full glass-soft text-white text-sm font-black">✕</button>
           <div class="flex flex-col items-center text-center mb-3">
             <div class="${getEquippedFrameClass(prof)} mb-2">
-              ${prof.is_owner ? OWNER_CROWN_CAP_SVG : ''}
+              ${getOrnateFrameSvg((st && st.equipped_frame) || (prof.is_owner ? 'owner' : 'none'))}
               <div class="relative w-20 h-20 rounded-full flex items-center justify-center overflow-hidden bg-white/10 border-2 ${prof.is_owner ? 'border-red-400' : 'border-cyan-400/60'}">
                 ${avHtml}
               </div>
