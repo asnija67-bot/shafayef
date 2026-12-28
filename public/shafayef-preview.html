@@ -1288,7 +1288,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v38_entry_spot_and_seat_numbers';
+      window.__SHAFAYEF_APP_VERSION = 'v39_4vault_zero_signup_account_recovery';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -3881,6 +3881,9 @@
                 أنا صغير ❌
               </button>
             </div>
+            <button type="button" onclick="openRecoverAccountModal()" class="mt-4 w-full py-2.5 rounded-2xl bg-cyan-500/12 hover:bg-cyan-500/25 border border-cyan-400/35 text-xs font-extrabold text-cyan-200 transition">
+              عندك حساب قديم؟ استرجع الـ ID بدون تسجيل
+            </button>
           </div>
           ${copyrightFooter()}
         </main>`;
@@ -4651,6 +4654,12 @@
 
     // Handle invite hash link & Supabase real rooms on load
     window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const restoredDk = await restoreDeviceKeyFromAllVaults();
+        if (restoredDk && typeof ensureMyProfile === 'function') {
+          await ensureMyProfile();
+        }
+      } catch (e) {}
       render();
       await loadRoomsFromDb();
       subscribeLobbyRooms();
@@ -5279,16 +5288,251 @@
 
     state.profilesById = state.profilesById || {};
 
+    // === v39: 4-Vault Zero-Signup Account Persistence (localStorage + Cookie + IndexedDB + Cache API) ===
+    const _SHF_IDB_NAME = 'shafayef_vault';
+    const _SHF_IDB_STORE = 'keys';
+    const _SHF_CACHE_NAME = 'shafayef-id-vault-v1';
+    const _SHF_CACHE_REQ = '/__shafayef_dk__';
+
+    function _shfIdbPut(dk) {
+      try {
+        if (!window.indexedDB || !dk) return;
+        const req = indexedDB.open(_SHF_IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          try { req.result.createObjectStore(_SHF_IDB_STORE); } catch (e) {}
+        };
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction(_SHF_IDB_STORE, 'readwrite');
+            tx.objectStore(_SHF_IDB_STORE).put(dk, 'device_key');
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+
+    function _shfIdbGet() {
+      return new Promise((resolve) => {
+        try {
+          if (!window.indexedDB) return resolve('');
+          const req = indexedDB.open(_SHF_IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            try { req.result.createObjectStore(_SHF_IDB_STORE); } catch (e) {}
+          };
+          req.onerror = () => resolve('');
+          req.onsuccess = () => {
+            try {
+              const tx = req.result.transaction(_SHF_IDB_STORE, 'readonly');
+              const g = tx.objectStore(_SHF_IDB_STORE).get('device_key');
+              g.onsuccess = () => resolve((g.result && typeof g.result === 'string') ? g.result : '');
+              g.onerror = () => resolve('');
+            } catch (e) { resolve(''); }
+          };
+        } catch (e) { resolve(''); }
+      });
+    }
+
+    async function _shfCachePut(dk) {
+      try {
+        if (!window.caches || !dk) return;
+        const c = await caches.open(_SHF_CACHE_NAME);
+        await c.put(_SHF_CACHE_REQ, new Response(dk, { headers: { 'Content-Type': 'text/plain' } }));
+      } catch (e) {}
+    }
+
+    async function _shfCacheGet() {
+      try {
+        if (!window.caches) return '';
+        const c = await caches.open(_SHF_CACHE_NAME);
+        const res = await c.match(_SHF_CACHE_REQ);
+        if (!res) return '';
+        return (await res.text() || '').trim();
+      } catch (e) { return ''; }
+    }
+
+    function saveDeviceKeyToAllVaults(dk) {
+      if (!dk || !dk.startsWith('shf_')) return;
+      try { localStorage.setItem('shafayef_device_key', dk); } catch (e) {}
+      if (window._shfSetCookie) window._shfSetCookie('shafayef_device_key', dk);
+      _shfIdbPut(dk);
+      _shfCachePut(dk);
+    }
+
+    async function restoreDeviceKeyFromAllVaults() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const urlDk = (sp.get('dk') || '').trim();
+        if (urlDk && urlDk.startsWith('shf_')) {
+          saveDeviceKeyToAllVaults(urlDk);
+          sp.delete('dk');
+          const qs = sp.toString();
+          const cleanUrl = window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || '');
+          try { history.replaceState(null, '', cleanUrl); } catch (e) {}
+          return urlDk;
+        }
+      } catch (e) {}
+
+      let dk = '';
+      try { dk = (localStorage.getItem('shafayef_device_key') || '').trim(); } catch (e) {}
+      if (!dk && window._shfGetCookie) dk = (window._shfGetCookie('shafayef_device_key') || '').trim();
+      if (!dk) dk = await _shfIdbGet();
+      if (!dk) dk = await _shfCacheGet();
+      if (dk && dk.startsWith('shf_')) {
+        saveDeviceKeyToAllVaults(dk);
+        return dk;
+      }
+      return '';
+    }
+
     function getOrCreateDeviceKey() {
       let dk = '';
-      try { dk = localStorage.getItem('shafayef_device_key') || ''; } catch (e) {}
-      if (!dk && window._shfGetCookie) dk = window._shfGetCookie('shafayef_device_key') || '';
+      try { dk = (localStorage.getItem('shafayef_device_key') || '').trim(); } catch (e) {}
+      if (!dk && window._shfGetCookie) dk = (window._shfGetCookie('shafayef_device_key') || '').trim();
       if (!dk) {
         dk = 'shf_' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '_' + Math.random().toString(36).slice(2, 10)));
       }
-      try { localStorage.setItem('shafayef_device_key', dk); } catch (e) {}
-      if (window._shfSetCookie) window._shfSetCookie('shafayef_device_key', dk);
+      saveDeviceKeyToAllVaults(dk);
       return dk;
+    }
+
+    function getMyRecoveryLink() {
+      const dk = getOrCreateDeviceKey();
+      return window.location.origin + '/shafayef-preview.html?dk=' + encodeURIComponent(dk);
+    }
+
+    function copyMyRecoveryLink() {
+      const url = getMyRecoveryLink();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط استرجاع حسابك — احفظه في الملاحظات أو رسائلك', 'success')).catch(() => prompt('انسخ الرابط ده واحفظه عندك:', url));
+      } else {
+        prompt('انسخ الرابط ده واحفظه عندك:', url);
+      }
+    }
+
+    function copyMyRecoveryCode() {
+      const dk = getOrCreateDeviceKey();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(dk).then(() => showToast('تم نسخ كود استرجاع حسابك السري', 'success')).catch(() => prompt('انسخ الكود ده واحفظه عندك:', dk));
+      } else {
+        prompt('انسخ الكود ده واحفظه عندك:', dk);
+      }
+    }
+
+    function downloadMyRecoveryFile() {
+      const dk = getOrCreateDeviceKey();
+      const pid = (state.profile && state.profile.id) ? state.profile.id : 'جديد';
+      const pname = (state.profile && state.profile.display_name) || (state.user && state.user.name) || 'عضو شفايف';
+      const url = getMyRecoveryLink();
+      const content = [
+        'شفايف — ملف حفظ واسترجاع الحساب (بدون تسجيل)',
+        '===========================================',
+        'الاسم: ' + pname,
+        'رقم الـ ID: #' + pid,
+        'كود الاسترجاع السري: ' + dk,
+        'رابط الاسترجاع السحري (افتحه من أي جهاز أو متصفح):',
+        url,
+        '',
+        'مهم: لا تشارك الكود أو الرابط مع أي شخص لأنه مفتاح حسابك.'
+      ].join('\n');
+      try {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'shafayef-account-ID-' + pid + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('تم حفظ ملف استرجاع حسابك على جهازك', 'success');
+      } catch (e) {
+        prompt('انسخ الرابط ده واحفظه عندك:', url);
+      }
+    }
+
+    function extractDeviceKeyFromInput(raw) {
+      const t = String(raw || '').trim();
+      if (!t) return '';
+      const m = t.match(/shf_[A-Za-z0-9_-]{8,}/);
+      return m ? m[0] : '';
+    }
+
+    function handleRecoveryFilePick(input) {
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dk = extractDeviceKeyFromInput(String(reader.result || ''));
+        const inp = document.getElementById('shf-recover-input');
+        if (dk && inp) {
+          inp.value = dk;
+          submitRecoverAccount();
+        } else {
+          showToast('الملف ده مفيهوش كود استرجاع صحيح', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    async function submitRecoverAccount() {
+      const inp = document.getElementById('shf-recover-input');
+      const statusEl = document.getElementById('shf-recover-status');
+      const dk = extractDeviceKeyFromInput(inp ? inp.value : '');
+      if (!dk) {
+        if (statusEl) { statusEl.textContent = 'اكتب أو الصق كود استرجاع صحيح (يبدأ بـ shf_) أو رابط الاسترجاع'; statusEl.className = 'text-[11px] font-bold text-rose-300 mt-2'; }
+        return;
+      }
+      if (!sb) {
+        if (statusEl) { statusEl.textContent = 'تعذر الاتصال بالسيرفر حالياً'; statusEl.className = 'text-[11px] font-bold text-rose-300 mt-2'; }
+        return;
+      }
+      if (statusEl) { statusEl.textContent = 'جاري البحث عن حسابك...'; statusEl.className = 'text-[11px] font-bold text-cyan-200 mt-2'; }
+      try {
+        const { data: found, error } = await sb.from('profiles').select('*').eq('device_key', dk).maybeSingle();
+        if (error || !found) {
+          if (statusEl) { statusEl.textContent = 'ملقيناش حساب مربوط بالكود ده — تأكد منه وحاول تاني'; statusEl.className = 'text-[11px] font-bold text-rose-300 mt-2'; }
+          return;
+        }
+        saveDeviceKeyToAllVaults(dk);
+        state.profile = found;
+        cacheProfile(found);
+        state.user = { name: found.display_name || 'عضو شفايف', age: 18, gender: found.gender || 'male' };
+        state.followedClicked = true;
+        const _uJson = JSON.stringify({ ...state.user, followed: true });
+        try { localStorage.setItem('shafayef_user', _uJson); } catch (e) {}
+        if (window._shfSetCookie) window._shfSetCookie('shafayef_user', _uJson);
+        document.getElementById('shf-recover-modal')?.remove();
+        document.getElementById('shf-profile-modal')?.remove();
+        state.screen = 'lobby';
+        render();
+        if (typeof loadRoomsFromDb === 'function') loadRoomsFromDb();
+        showToast('تم استرجاع حسابك #' + found.id + ' بنجاح', 'success');
+      } catch (e) {
+        if (statusEl) { statusEl.textContent = 'حصل خطأ أثناء الاسترجاع — جرب تاني'; statusEl.className = 'text-[11px] font-bold text-rose-300 mt-2'; }
+      }
+    }
+
+    function openRecoverAccountModal() {
+      let ov = document.getElementById('shf-recover-modal');
+      if (ov) ov.remove();
+      ov = document.createElement('div');
+      ov.id = 'shf-recover-modal';
+      ov.className = 'fixed inset-0 z-[10060] bg-black/80 backdrop-blur-md flex items-center justify-center p-4';
+      ov.onclick = (e) => { if (e.target === ov) ov.remove(); };
+      ov.innerHTML = `
+        <div class="w-full max-w-sm rounded-3xl glass border border-cyan-400/45 p-5 relative text-center shadow-2xl">
+          <button type="button" onclick="document.getElementById('shf-recover-modal')?.remove()" class="absolute top-3 left-3 w-7 h-7 rounded-full bg-white/10 text-white text-xs font-black">✕</button>
+          <h3 class="text-base font-black text-white mt-1 mb-1">استرجاع حسابك بدون تسجيل</h3>
+          <p class="text-[11px] text-white/65 mb-3">الصق كود الاسترجاع السري أو رابط الاسترجاع السحري أو اختار ملف الحفظ</p>
+          <input id="shf-recover-input" type="text" placeholder="shf_... أو رابط الاسترجاع" class="w-full px-3 py-2.5 rounded-2xl bg-black/40 border border-white/15 focus:border-cyan-400 outline-none text-xs text-white text-center mb-2.5" dir="ltr" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="submitRecoverAccount()" class="py-2.5 rounded-2xl btn-neon text-xs font-black text-white">استرجاع الآن</button>
+            <label class="py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-black text-cyan-200 cursor-pointer">
+              اختيار ملف .txt
+              <input type="file" accept=".txt,text/plain" class="hidden" onchange="handleRecoveryFilePick(this)" />
+            </label>
+          </div>
+          <div id="shf-recover-status" class="text-[11px] text-white/50 mt-2"></div>
+        </div>`;
+      document.body.appendChild(ov);
     }
 
     function cacheProfile(p) {
@@ -6144,6 +6388,18 @@
                 </label>
                 <textarea id="shf-bio-input" rows="2" maxlength="160" placeholder="اكتب سيرتك الذاتية..." class="w-full px-3 py-2 rounded-xl bg-white/10 border border-white/15 focus:border-cyan-400 outline-none text-xs text-white">${escapeHtml(prof.bio || '')}</textarea>
                 <button type="button" onclick="saveMyBio()" class="w-full py-2 rounded-xl btn-neon text-xs font-black text-white">حفظ التغييرات</button>
+                <div class="pt-2.5 border-t border-white/10 space-y-1.5 text-right">
+                  <div class="text-[10px] font-black text-cyan-200">حماية واسترجاع حسابك (بدون جوجل ولا تسجيل)</div>
+                  <div class="text-[9px] text-white/60 leading-relaxed">احفظ رابط أو ملف الاسترجاع عشان لو مسحت المتصفح أو غيّرت موبايلك ترجّع نفس الـ ID والشارات في ثانية.</div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="copyMyRecoveryLink()" class="py-1.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/35 border border-cyan-400/40 text-[10px] font-black text-cyan-100">نسخ رابط الاسترجاع</button>
+                    <button type="button" onclick="copyMyRecoveryCode()" class="py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/40 text-[10px] font-black text-purple-100">نسخ الكود السري</button>
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" onclick="downloadMyRecoveryFile()" class="py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-[10px] font-black text-emerald-100">حفظ ملف (.txt)</button>
+                    <button type="button" onclick="openRecoverAccountModal()" class="py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-black text-white">استرجاع حساب</button>
+                  </div>
+                </div>
                 <div class="pt-2 border-t border-white/10">
                   <button type="button" onclick="logoutAccount()" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-xs font-black text-rose-200 transition">تسجيل الخروج من الحساب</button>
                 </div>
