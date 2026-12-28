@@ -455,12 +455,28 @@
     .shf-seat-vip-top { display: flex; justify-content: center; gap: 28px; margin-bottom: 10px; }
     .shf-seat-vip-bot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 4px; }
     .shf-seat-empty {
-      width: 48px; height: 48px; border-radius: 999px;
-      background: rgba(255,255,255,0.06);
-      border: 1.5px dashed rgba(255,255,255,0.28);
+      width: 44px; height: 44px; border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      border: 1.25px dashed rgba(255,255,255,0.22);
       display: flex; align-items: center; justify-content: center;
-      color: rgba(255,255,255,0.42); font-size: 20px; font-weight: 300;
+      color: rgba(255,255,255,0.36); font-size: 18px; font-weight: 300;
       margin: 0 auto; transition: .2s;
+    }
+    .shf-room-seamless {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    .shf-stage-seamless {
+      background: transparent !important;
+      border-bottom: none !important;
+    }
+    .shf-stage-fade {
+      height: 10px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.05), transparent);
+      pointer-events: none;
     }
     .shf-seat-empty:hover { border-color: rgba(56,189,248,0.65); background: rgba(56,189,248,0.12); color: #fff; }
     .shf-seat-occupied {
@@ -492,8 +508,8 @@
     .shf-badge-svg { width: 16px; height: 16px; flex-shrink: 0; display: block; }
     .shf-mini-room-fab {
       position: fixed; bottom: 84px; left: 14px; z-index: 9500;
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 14px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 8px 6px 12px; border-radius: 999px;
       background: linear-gradient(135deg, rgba(168,85,247,0.92), rgba(236,72,153,0.92));
       border: 1px solid rgba(255,255,255,0.35);
       box-shadow: 0 8px 24px rgba(0,0,0,0.5);
@@ -759,20 +775,37 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v22_friends_dm_icons_vip';
+      window.__SHAFAYEF_APP_VERSION = 'v23_seamless_seats_backmin_ownerfix';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
         try { window.location.hash = ''; } catch (e) {}
         localStorage.setItem('shafayef_theme_v', window.__SHAFAYEF_APP_VERSION);
       }
-      const saved = localStorage.getItem('shafayef_user');
+      function _shfGetCookie(name) {
+        try {
+          const m = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/([.$?*|{}()\[\]\\/+^])/g, '\\$1') + '=([^;]*)'));
+          return m ? decodeURIComponent(m[1]) : '';
+        } catch (e) { return ''; }
+      }
+      function _shfSetCookie(name, val) {
+        try {
+          document.cookie = name + '=' + encodeURIComponent(val) + '; path=/; max-age=315360000; SameSite=Lax';
+        } catch (e) {}
+      }
+      window._shfGetCookie = _shfGetCookie;
+      window._shfSetCookie = _shfSetCookie;
+      let saved = '';
+      try { saved = localStorage.getItem('shafayef_user') || ''; } catch (e) {}
+      if (!saved) saved = _shfGetCookie('shafayef_user');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.name && parsed.age >= 18 && parsed.gender && parsed.followed) {
-          state.user = { name: parsed.name, age: parsed.age, gender: parsed.gender };
+        if (parsed && parsed.name && parsed.gender && (parsed.followed || parsed.age >= 18)) {
+          state.user = { name: parsed.name, age: parsed.age || 18, gender: parsed.gender };
           state.followedClicked = true;
           state.screen = 'lobby';
+          try { localStorage.setItem('shafayef_user', JSON.stringify({ ...state.user, followed: true })); } catch (e) {}
+          _shfSetCookie('shafayef_user', JSON.stringify({ ...state.user, followed: true }));
         }
       }
     } catch (e) {}
@@ -2166,10 +2199,13 @@
       }
       playSound('success');
       try {
-        localStorage.setItem('shafayef_user', JSON.stringify({ ...state.user, followed: true }));
+        const _uJson = JSON.stringify({ ...state.user, followed: true });
+        localStorage.setItem('shafayef_user', _uJson);
+        if (window._shfSetCookie) window._shfSetCookie('shafayef_user', _uJson);
       } catch (e) {}
       state.screen = 'lobby';
       render();
+      ensureMyProfile();
       loadRoomsFromDb().then(() => {
         if (state.pendingInviteRoomId) {
           const inv = state.pendingInviteRoomId;
@@ -2347,7 +2383,12 @@
         });
       }
 
-      try { window.location.hash = 'room=' + roomId; sessionStorage.setItem('shafayef_active_room', roomId); } catch (e) {}
+      state.minimizedRoomId = '';
+      showFloatingRoomFab();
+      try {
+        history.pushState({ shafayefRoom: roomId }, '', '#room=' + roomId);
+        sessionStorage.setItem('shafayef_active_room', roomId);
+      } catch (e) {}
       lastSeenMembersMap.clear();
       updateMediaSessionForRoom();
       loadRoomMessages(roomId);
@@ -2364,8 +2405,12 @@
 
     function leaveRoom() {
       playSound('click');
-      const leavingRoomId = state.activeRoomId;
-      const room = getActiveRoom();
+      const leavingRoomId = state.activeRoomId || state.minimizedRoomId;
+      state.minimizedRoomId = '';
+      state.minimizedRoomName = '';
+      const _fab = document.getElementById('shf-mini-room-fab');
+      if (_fab) _fab.remove();
+      const room = state.rooms.find(r => r.id === leavingRoomId) || getActiveRoom();
       const othersCount = room ? room.members.filter(m => m.id !== 'me' && m.id !== 'bot-shafayef').length : 0;
       try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
       lastSeenMembersMap.clear();
@@ -3537,8 +3582,8 @@
           <header class="shrink-0 z-40 glass border-b border-white/10">
             <div class="max-w-4xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <button onclick="leaveRoom()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-rose-500/25 border border-white/10 text-xs font-extrabold text-white shrink-0">
-                  ← خروج
+                <button onclick="minimizeRoomToFriends()" class="px-2.5 py-1.5 rounded-xl glass-soft hover:bg-purple-500/25 border border-white/15 text-xs font-extrabold text-white shrink-0" title="تصغير الغرفة (الرجوع للخلف)">
+                  ← تصغير
                 </button>
                 <div class="min-w-0">
                   <h2 class="text-sm sm:text-base font-black text-white truncate leading-tight">${escapeHtml(room.name)}</h2>
@@ -3565,9 +3610,9 @@
 
           <!-- Unified Room Chat Container (Everything in ONE place) -->
           <main class="flex-1 min-h-0 max-w-4xl w-full mx-auto px-0 sm:px-4 sm:py-3 flex flex-col">
-            <section class="flex-1 min-h-0 glass sm:rounded-3xl flex flex-col overflow-hidden relative">
+            <section class="flex-1 min-h-0 shf-room-seamless sm:rounded-3xl flex flex-col overflow-hidden relative">
               <!-- WePlay-Style Transparent Voice Stage (8 / 2+8 VIP / 16 Seats) -->
-              <div class="shrink-0 px-2.5 py-2 border-b border-white/10 bg-transparent relative">
+              <div class="shrink-0 px-2.5 pt-2 pb-1 shf-stage-seamless relative">
                 <div class="flex items-center justify-between mb-1.5 px-1">
                   <div class="flex items-center gap-1">
                     <button type="button" onclick="setSeatLayout('8')" class="px-2 py-0.5 rounded-full text-[9px] font-black border transition ${(state.seatLayout||'8')==='8' ? 'bg-cyan-500/30 border-cyan-400 text-white' : 'bg-white/5 border-white/15 text-white/60'}">8</button>
@@ -3576,8 +3621,9 @@
                   </div>
                   <button type="button" onclick="openFriendsModal()" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-extrabold text-cyan-200 inline-flex items-center gap-1 transition"><svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>الأصدقاء</span></button>
                 </div>
-                <div id="room-voice-members" class="max-h-44 overflow-y-auto px-0.5 pb-1"></div>
+                <div id="room-voice-members" class="px-0.5 pb-1"></div>
               </div>
+              <div class="shf-stage-fade shrink-0"></div>
 
               <!-- Active Music Mini-Bar (Appears right inside chat when playing) -->
               <div id="room-music-minibar" class="hidden shrink-0 px-3 py-2 border-b border-pink-400/25 bg-gradient-to-l from-pink-500/15 via-purple-500/15 to-cyan-500/15"></div>
@@ -3988,7 +4034,8 @@
       const hash = window.location.hash || '';
       const m = hash.match(/^#room=([A-Za-z0-9_-]+)$/);
       if (m) {
-        if (state.screen === 'lobby') {
+        if (typeof ensureMyProfile === 'function') setTimeout(() => ensureMyProfile(), 250);
+    if (state.screen === 'lobby') {
           let exists = state.rooms.some(r => r.id === m[1]);
           if (!exists && sb) {
             try {
@@ -4415,20 +4462,26 @@
 
     state.profilesCache = state.profilesCache || {};
 
+    state.profilesById = state.profilesById || {};
+
     function getOrCreateDeviceKey() {
       let dk = '';
       try { dk = localStorage.getItem('shafayef_device_key') || ''; } catch (e) {}
+      if (!dk && window._shfGetCookie) dk = window._shfGetCookie('shafayef_device_key') || '';
       if (!dk) {
         dk = 'shf_' + ((window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now() + '_' + Math.random().toString(36).slice(2, 10)));
-        try { localStorage.setItem('shafayef_device_key', dk); } catch (e) {}
       }
+      try { localStorage.setItem('shafayef_device_key', dk); } catch (e) {}
+      if (window._shfSetCookie) window._shfSetCookie('shafayef_device_key', dk);
       return dk;
     }
 
     function cacheProfile(p) {
       if (!p) return;
+      if (p.id) state.profilesById[p.id] = p;
       if (p.display_name) state.profilesCache[p.display_name.trim()] = p;
-      if (p.device_key && state.profile && p.device_key === state.profile.device_key) {
+      const myDk = getOrCreateDeviceKey();
+      if (p.device_key && myDk && p.device_key === myDk) {
         state.profile = p;
       }
       const pill = document.getElementById('quick-my-id-pill');
@@ -4468,16 +4521,30 @@
       showToast('📋 تم نسخ الـ ID: #' + txt, 'success');
     }
 
-    function minimizeRoomToFriends() {
+    function minimizeRoomToFriends(fromPopstate) {
       const room = getActiveRoom();
-      if (room) {
-        state.minimizedRoomId = room.id;
-        state.minimizedRoomName = room.name || 'غرفة صوتية';
-      }
+      if (!room) return;
+      state.minimizedRoomId = room.id;
+      state.minimizedRoomName = room.name || 'غرفة صوتية';
       state.screen = 'lobby';
       render();
       showFloatingRoomFab();
-      showToast('👥 تم تصغير الغرفة — الصوت لسه شغال!', 'info');
+      showToast('تم تصغير الغرفة — الصوت والشات لسه شغالين', 'info');
+      if (!fromPopstate) {
+        try { if (location.hash.startsWith('#room=')) history.replaceState({ shafayefLobby: true }, '', location.pathname + location.search); } catch (e) {}
+      }
+    }
+
+    function restoreMinimizedRoom() {
+      const rid = state.minimizedRoomId;
+      if (!rid) return;
+      state.activeRoomId = rid;
+      state.minimizedRoomId = '';
+      state.screen = 'room';
+      try { history.pushState({ shafayefRoom: rid }, '', '#room=' + rid); } catch (e) {}
+      render();
+      showFloatingRoomFab();
+      if (typeof renderRoomChatMessages === 'function') renderRoomChatMessages();
     }
 
     function showFloatingRoomFab() {
@@ -4487,25 +4554,46 @@
         return;
       }
       if (!fab) {
-        fab = document.createElement('button');
+        fab = document.createElement('div');
         fab.id = 'shf-mini-room-fab';
         fab.className = 'shf-mini-room-fab';
-        fab.onclick = () => {
-          const rid = state.minimizedRoomId;
-          state.minimizedRoomId = '';
-          fab.remove();
-          if (rid) joinRoom(rid);
-        };
         document.body.appendChild(fab);
       }
-      fab.innerHTML = `<span>🎙️</span><span class="truncate max-w-[140px]">${escapeHtml(state.minimizedRoomName || 'العودة للغرفة')}</span>`;
+      fab.innerHTML = `
+        <button type="button" onclick="restoreMinimizedRoom()" class="inline-flex items-center gap-1.5 text-white font-black text-xs">
+          <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/></svg>
+          <span class="truncate max-w-[130px]">${escapeHtml(state.minimizedRoomName || 'العودة للغرفة')}</span>
+        </button>
+        <button type="button" onclick="event.stopPropagation(); leaveRoom();" title="مغادرة الغرفة نهائياً" class="w-5 h-5 rounded-full bg-black/30 hover:bg-rose-500/80 flex items-center justify-center text-[10px] font-black text-white">✕</button>
+      `;
+    }
+
+    window.addEventListener('popstate', () => {
+      if (state.screen === 'room' && state.activeRoomId) {
+        minimizeRoomToFriends(true);
+      }
+    });
+
+    function logoutAccount() {
+      if (!confirm('متأكد إنك عايز تسجل خروج من حسابك وتعيد التسجيل؟ (ID والشارات هتفضل محفوظة على جهازك)')) return;
+      try { localStorage.removeItem('shafayef_user'); } catch (e) {}
+      if (window._shfSetCookie) {
+        try { document.cookie = 'shafayef_user=; path=/; max-age=0; SameSite=Lax'; } catch (e) {}
+      }
+      try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
+      document.getElementById('shf-profile-modal')?.remove();
+      if (state.activeRoomId || state.minimizedRoomId) leaveRoom();
+      state.user = { name: '', age: null, gender: '' };
+      state.followedClicked = false;
+      state.screen = 'age-gate';
+      render();
+      showToast('تم تسجيل الخروج من الحساب', 'info');
     }
 
     async function ensureMyProfile() {
       if (!sb) return;
       const dk = getOrCreateDeviceKey();
       const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
-      if (!myName) return;
       try {
         // Load all profiles lightly so avatars/badges show everywhere immediately
         const { data: allProfs } = await sb.from('profiles').select('id,device_key,display_name,gender,avatar_url,bio,badges,stats,is_owner').limit(200);
@@ -4513,16 +4601,36 @@
 
         const { data: existing } = await sb.from('profiles').select('*').eq('device_key', dk).maybeSingle();
         if (existing) {
+          state.profile = existing;
           cacheProfile(existing);
-          if (existing.display_name !== myName) {
-            const { data: upd } = await sb.from('profiles').update({ display_name: myName, gender: state.user.gender || 'male', updated_at: new Date().toISOString() }).eq('device_key', dk).select('*').maybeSingle();
-            if (upd) cacheProfile(upd);
+          // If local user was missing (e.g. cleared storage) restore straight from Supabase profile!
+          if (!myName && existing.display_name && state.screen === 'age-gate') {
+            state.user = { name: existing.display_name, age: 18, gender: existing.gender || 'male' };
+            state.followedClicked = true;
+            const _uJson = JSON.stringify({ ...state.user, followed: true });
+            try { localStorage.setItem('shafayef_user', _uJson); } catch (e) {}
+            if (window._shfSetCookie) window._shfSetCookie('shafayef_user', _uJson);
+            state.screen = 'lobby';
+            render();
+            if (typeof loadRoomsFromDb === 'function') loadRoomsFromDb();
+          } else if (myName && existing.display_name !== myName) {
+            const oldName = existing.display_name;
+            const { data: upd } = await sb.from('profiles').update({
+              display_name: myName,
+              gender: state.user.gender || existing.gender || 'male',
+              updated_at: new Date().toISOString()
+            }).eq('device_key', dk).select('*').maybeSingle();
+            if (upd) {
+              if (oldName && state.profilesCache[oldName]) delete state.profilesCache[oldName];
+              state.profile = upd;
+              cacheProfile(upd);
+            }
           }
-          // Ensure xmas2027 badge
-          if (!Array.isArray(state.profile.badges) || !state.profile.badges.includes('xmas2027')) {
+          // Ensure xmas2027 badge without overwriting owner/other badges
+          if (state.profile && (!Array.isArray(state.profile.badges) || !state.profile.badges.includes('xmas2027'))) {
             await unlockMyBadge('xmas2027');
           }
-        } else {
+        } else if (myName) {
           const { data: created } = await sb.from('profiles').insert({
             device_key: dk,
             display_name: myName,
@@ -4533,9 +4641,17 @@
             stats: { messages: 0, photos: 0, games: 0, punishments: 0, songs: 0 },
             is_owner: false
           }).select('*').maybeSingle();
-          if (created) cacheProfile(created);
+          if (created) {
+            state.profile = created;
+            cacheProfile(created);
+          }
         }
-        if (state.screen === 'room') renderRoomChatMessages();
+        if (state.screen === 'room') {
+          if (typeof renderRoomVoiceSection === 'function') renderRoomVoiceSection();
+          if (typeof renderRoomChatMessages === 'function') renderRoomChatMessages();
+        } else if (state.screen === 'lobby') {
+          render();
+        }
       } catch (e) {
         console.warn('ensureMyProfile error:', e);
       }
@@ -4664,6 +4780,9 @@
                       <div class="h-1.5 rounded-full bg-white/10 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-l from-cyan-400 to-pink-500" style="width:${pct}%"></div></div>
                     </div>`;
                   }).join('')}
+                </div>
+                <div class="pt-2 border-t border-white/10">
+                  <button type="button" onclick="logoutAccount()" class="w-full py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/40 text-xs font-black text-rose-200 transition">تسجيل الخروج من الحساب</button>
                 </div>
               </div>
             </details>
