@@ -539,15 +539,15 @@
     .shf-ico-sm { width: 14px; height: 14px; display: inline-block; flex-shrink: 0; }
     .shf-ico-lg { width: 20px; height: 20px; display: inline-block; flex-shrink: 0; }
     @keyframes ownerBannerSlide {
-      0% { transform: translateX(115%); opacity: 0; }
-      12% { transform: translateX(0); opacity: 1; }
+      0% { transform: translateX(120%); opacity: 0; }
+      14% { transform: translateX(0); opacity: 1; }
       82% { transform: translateX(0); opacity: 1; }
-      100% { transform: translateX(-115%); opacity: 0; }
+      100% { transform: translateX(-125%); opacity: 0; }
     }
     .shf-owner-entry-banner, .shf-entry-banner {
-      position: fixed; bottom: 130px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: 52%; right: 12px;
       z-index: 9995; pointer-events: none;
-      padding: 8px 20px; border-radius: 999px;
+      padding: 7px 18px; border-radius: 999px;
       animation: ownerBannerSlide 3.8s ease-in-out forwards;
       display: flex; align-items: center; gap: 8px;
       white-space: nowrap;
@@ -1288,7 +1288,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v37_inline_shafeh_kick_alert';
+      window.__SHAFAYEF_APP_VERSION = 'v38_entry_spot_and_seat_numbers';
       if (localStorage.getItem('shafayef_theme_v') !== window.__SHAFAYEF_APP_VERSION) {
         /* keep user registered permanently */
         try { sessionStorage.removeItem('shafayef_active_room'); } catch (e) {}
@@ -4251,8 +4251,9 @@
     const OWNER_CROWN_CAP_SVG = `<svg class="shf-owner-crown-cap" viewBox="0 0 24 18" fill="none"><defs><linearGradient id="gCrownCap" x1="0" y1="0" x2="24" y2="18"><stop stop-color="#fde047"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#ff1e42"/></linearGradient></defs><path d="M2 15L4 5L9.5 9.5L12 2L14.5 9.5L20 5L22 15H2Z" fill="url(#gCrownCap)" stroke="#991b1b" stroke-width="1.2"/></svg>`;
 
     function renderSeatTile(m, slotIdx) {
+      const seatNum = (typeof slotIdx === 'number' && !isNaN(slotIdx)) ? (slotIdx + 1) : '';
       if (!m) {
-        return `<div onclick="moveToSeat(${slotIdx})" class="shf-seat-interactive flex flex-col items-center gap-0.5 cursor-pointer group"><div class="shf-seat-empty group-hover:border-cyan-400 group-hover:text-white transition">+</div><span class="text-[8px] text-white/25 group-hover:text-cyan-200">فارغ</span></div>`;
+        return `<div onclick="moveToSeat(${slotIdx})" class="shf-seat-interactive flex flex-col items-center gap-0.5 cursor-pointer group"><div class="shf-seat-empty group-hover:border-cyan-400 group-hover:text-white transition"><span class="text-[13px] font-black text-white/30 group-hover:text-cyan-200 leading-none select-none">${seatNum}</span></div><span class="text-[8px] text-white/25 group-hover:text-cyan-200">فارغ</span></div>`;
       }
       const isBot = m.id === 'bot-shafayef';
       const prof = isBot ? getShafehAiProfile() : lookupProfileByName(m.name);
@@ -4281,6 +4282,7 @@
         <div class="shf-frame-wrap ${eqFrameKey === 'owner' ? 'shf-frame-owner' : ''}">
           ${waveActive ? '<span class="shf-music-wave"></span><span class="shf-music-wave w2"></span><span class="shf-music-wave w3"></span>' : ''}
           ${frameSvg}
+          ${seatNum ? `<span class="absolute -top-1 -left-1 z-20 min-w-[14px] h-[14px] px-0.5 rounded-full bg-black/45 border border-white/15 text-[8px] font-black text-white/60 flex items-center justify-center leading-none pointer-events-none">${seatNum}</span>` : ''}
           <div data-member-ring="${m.id}" class="shf-seat-occupied ${isOwner ? 'is-owner' : ''} ${m.speaking ? 'is-speaking' : ''} ${isCurrentTurn ? 'ring-2 ring-pink-400' : ''}">
             ${av}
             ${micBadge}
