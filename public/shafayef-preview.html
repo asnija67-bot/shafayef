@@ -1312,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v48_reliable_longer_entry_effect';
+      window.__SHAFAYEF_APP_VERSION = 'v49_live_lobby_presence_fix';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -1376,6 +1376,7 @@
         type: row.type || 'public',
         password: row.password || '',
         host: row.host || 'مضيف',
+        createdAt: row.created_at || '',
         members: [],
         messages: []
       };
@@ -2019,7 +2020,7 @@
 
     function subscribeActiveRoom(roomId) {
       if (!sb) return;
-      if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
+      if (typeof syncLobbyPresence === 'function') syncLobbyPresence(roomId);
       leaveActiveRoomChannel();
       joinLiveKitRoom(roomId);
       activeRoomChannel = sb
@@ -2626,6 +2627,11 @@
 
     function showToast(msg, type = 'info') {
       const c = document.getElementById('toast-container');
+      if (!c) return;
+      const existing = Array.from(c.children).find(n => n.textContent === msg);
+      if (existing) {
+        existing.remove();
+      }
       const colors = {
         success: 'border-emerald-400/50 bg-emerald-950/90 text-emerald-100',
         error: 'border-rose-400/50 bg-rose-950/90 text-rose-100',
@@ -3034,6 +3040,7 @@
       stopMicrophone();
       stopSpeakingSim();
       leaveActiveRoomChannel();
+      if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
       state.micOpen = false;
       if (room) {
         room.members = room.members.filter(m => m.id !== 'me');
