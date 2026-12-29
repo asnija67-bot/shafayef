@@ -1365,7 +1365,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v52_cinema_seats_flash_sync_music_fix';
+      window.__SHAFAYEF_APP_VERSION = 'v53_animated_mythic_pink_frame';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -4730,7 +4730,7 @@
         ? 'shafeh_ai'
         : (prof
           ? (prof.is_owner ? ((prof.stats && prof.stats.equipped_frame) || 'owner')
-            : ((prof.stats && prof.stats.equipped_frame === 'mythic_pink' && prof.stats.mythic_pink_owned) ? 'mythic_pink'
+            : (((Number(prof.id) === 3) || (prof.stats && prof.stats.equipped_frame === 'mythic_pink' && prof.stats.mythic_pink_owned)) ? 'mythic_pink'
             : ((prof.stats && prof.stats.equipped_frame && prof.stats.equipped_frame !== 'none' && Array.isArray(prof.badges) && prof.badges.includes(prof.stats.equipped_frame)) ? prof.stats.equipped_frame : 'none')))
           : 'none');
       const frameSvg = getOrnateFrameSvg(eqFrameKey);
@@ -5057,7 +5057,7 @@
         if (m.type === 'mythic-gift') {
           return `<div class="my-2 mx-auto max-w-[90%] rounded-3xl p-3 bg-gradient-to-l from-pink-900/75 via-fuchsia-900/70 to-amber-900/60 border border-pink-300/70 shadow-[0_0_24px_rgba(236,72,153,0.45)] flex items-center gap-3 msg-pop">
             <div class="relative w-14 h-14 shrink-0 flex items-center justify-center">
-              <img src="/assets/frame-pink-mythic.png" class="w-14 h-14 object-contain shf-frame-png-pink" alt="" />
+              <img src="/assets/frame-pink-mythic-animated.gif?v=53" class="w-14 h-14 object-contain shf-frame-png-pink" alt="" />
             </div>
             <div class="min-w-0 flex-1 text-right">
               <div class="text-[11px] font-black text-pink-200">هدية ميثيك حصرية 🎁</div>
@@ -5644,7 +5644,7 @@
         return `<img src="/assets/frame-shafeh.png" class="shf-frame-png-layer shf-frame-png-ai" alt="" />`;
       }
       if (frameKey === 'mythic_pink') {
-        return `<img src="/assets/frame-pink-mythic.png" class="shf-frame-png-layer shf-frame-png-pink" alt="" />`;
+        return `<img src="/assets/frame-pink-mythic-animated.gif?v=53" class="shf-frame-png-layer shf-frame-png-pink" alt="" />`;
       }
       if (frameKey === 'dj') {
         return `<svg class="shf-frame-svg-layer" viewBox="0 0 100 100" fill="none">
@@ -6613,7 +6613,7 @@
           <p class="text-[11px] text-white/70 mb-4 leading-relaxed">اضغط على بروفايل أي عضو داخل الغرفة وهتلاقي زرار <span class="text-pink-300 font-black">«إهداء الحزمة الميثيك»</span>. بعد الإرسال هتروح من عندك وتبقى حصرية ليه هو بس!</p>
           <div class="grid grid-cols-2 gap-2.5 mb-4">
             <div class="p-3 rounded-2xl bg-pink-500/12 border border-pink-300/40 flex flex-col items-center gap-1.5">
-              <img src="/assets/frame-pink-mythic.png" class="w-16 h-16 object-contain shf-frame-png-pink" alt="" />
+              <img src="/assets/frame-pink-mythic-animated.gif?v=53" class="w-16 h-16 object-contain shf-frame-png-pink" alt="" />
               <div class="text-[10px] font-black text-white">إطار الميثيك الوردي</div>
               <div class="text-[8.5px] text-pink-200/80">ميثيك حصري</div>
             </div>
