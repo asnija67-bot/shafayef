@@ -1425,7 +1425,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v60_fix_cinema_watch_strip_seats';
+      window.__SHAFAYEF_APP_VERSION = 'v61_music_stream_without_mic';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -1893,9 +1893,10 @@
           return;
         }
         await unpublishLocalMusicTrack();
-        const src = (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source && window.LivekitClient.Track.Source.ScreenShareAudio)
-          ? window.LivekitClient.Track.Source.ScreenShareAudio
-          : window.LivekitClient.Track.Source.Unknown;
+        try { if (typeof lkRoom.startAudio === 'function') await lkRoom.startAudio().catch(() => {}); } catch (e) {}
+        const src = (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source)
+          ? window.LivekitClient.Track.Source.Unknown
+          : undefined;
         lkMusicPub = await lkRoom.localParticipant.publishTrack(track, {
           name: 'room-music',
           source: src,
@@ -1962,9 +1963,18 @@
       }
       isLocalMusicPlaying = true;
       try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
+      try { if (lkRoom && typeof lkRoom.startAudio === 'function') await lkRoom.startAudio().catch(() => {}); } catch (e) {}
       localMusicStream = musicMixDest.stream;
       localMusicTrack = musicMixDest.stream.getAudioTracks()[0] || null;
-      await publishLocalMusicTrack();
+      if (lkRoom && lkState === 'connected') {
+        await publishLocalMusicTrack();
+      } else {
+        setTimeout(() => {
+          if (isLocalMusicPlaying && lkRoom && lkState === 'connected') {
+            publishLocalMusicTrack().catch(() => {});
+          }
+        }, 1500);
+      }
     }
 
     function detachLocalMusicFromPeers() {
