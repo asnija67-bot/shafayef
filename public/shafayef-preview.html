@@ -1137,6 +1137,28 @@
       margin-bottom: 2px;
     }
 
+  
+    /* === v57: Clean transparent inner ring for sculpted owner WebP (no inner red border!) === */
+    .shf-frame-owner {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      animation: none !important;
+    }
+    .shf-frame-owner::before {
+      display: none !important;
+      content: none !important;
+    }
+    .shf-frame-png-owner {
+      width: 268% !important;
+      height: 207% !important;
+      top: 43% !important;
+      left: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      filter: none !important;
+      animation: none !important;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -1365,7 +1387,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v56_owner_true_flapping_wings';
+      window.__SHAFAYEF_APP_VERSION = 'v57_owner_compact_wings_clean_ring';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -5632,7 +5654,7 @@
     function getOrnateFrameSvg(frameKey) {
       if (!frameKey || frameKey === 'none') return '';
       if (frameKey === 'owner') {
-        return `<img src="/assets/frame-owner-animated.webp?v=56" class="shf-frame-png-layer shf-frame-png-owner" alt="" />`;
+        return `<img src="/assets/frame-owner-animated.webp?v=57" class="shf-frame-png-layer shf-frame-png-owner" alt="" />`;
       }
       if (frameKey === 'survivor') {
         return `<img src="/assets/frame-diamond.png" class="shf-frame-png-layer shf-frame-png-diamond" alt="" />`;
