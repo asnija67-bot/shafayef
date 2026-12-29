@@ -1237,6 +1237,13 @@
       z-index: 68;
       max-width: 295px;
       pointer-events: auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #shf-music-dock.is-dragging {
+      opacity: 0.92;
+      transition: none !important;
     }
     .shf-mdock-pill {
       display: inline-flex;
@@ -1859,7 +1866,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v68_fix_audio_element_and_music_dock';
+      window.__SHAFAYEF_APP_VERSION = 'v69_draggable_music_dock_and_instant_sync';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2422,7 +2429,7 @@
         if (!el.paused && !el.ended) {
           broadcastLocalMusicState('local-state');
         }
-      }, 2000);
+      }, 1500);
     }
 
     async function ensureMusicMixAndPlay() {
@@ -2538,6 +2545,7 @@
     }
 
     function toggleMusicDockExpanded() {
+      if (window.__shfDockJustDragged) return;
       state.musicDockExpanded = !state.musicDockExpanded;
       renderFloatingMusicDock();
     }
@@ -2594,6 +2602,84 @@
       }
     }
 
+    function applySavedDockPos(dock) {
+      try {
+        const raw = localStorage.getItem('shafayef_mdock_pos');
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos.x === 'number' && typeof pos.y === 'number') {
+          const maxX = Math.max(4, window.innerWidth - 90);
+          const maxY = Math.max(4, window.innerHeight - 60);
+          dock.style.left = Math.max(4, Math.min(maxX, pos.x)) + 'px';
+          dock.style.top = Math.max(4, Math.min(maxY, pos.y)) + 'px';
+          dock.style.bottom = 'auto';
+          dock.style.right = 'auto';
+        }
+      } catch (e) {}
+    }
+
+    function bindMusicDockDrag(dock) {
+      if (!dock || dock.dataset.dragBound === '1') return;
+      dock.dataset.dragBound = '1';
+      let sx = 0, sy = 0, ox = 0, oy = 0, dragging = false, moved = false;
+      function onDown(e) {
+        // Don't start drag when interacting with range sliders or buttons inside expanded card (except the pill toggle itself!)
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || (t.tagName === 'BUTTON' && !t.classList.contains('shf-mdock-pill') && !t.closest('.shf-mdock-pill')))) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const rect = dock.getBoundingClientRect();
+        sx = pt.clientX; sy = pt.clientY;
+        ox = rect.left; oy = rect.top;
+        dragging = true; moved = false;
+        dock.classList.add('is-dragging');
+      }
+      function onMove(e) {
+        if (!dragging) return;
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - sx, dy = pt.clientY - sy;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+        if (!moved) return;
+        if (e.cancelable) e.preventDefault();
+        const maxX = Math.max(4, window.innerWidth - Math.min(dock.offsetWidth || 160, window.innerWidth - 10));
+        const maxY = Math.max(4, window.innerHeight - Math.min(dock.offsetHeight || 44, window.innerHeight - 10));
+        const nx = Math.max(4, Math.min(maxX, ox + dx));
+        const ny = Math.max(4, Math.min(maxY, oy + dy));
+        dock.style.left = nx + 'px';
+        dock.style.top = ny + 'px';
+        dock.style.bottom = 'auto';
+        dock.style.right = 'auto';
+      }
+      function onUp() {
+        if (!dragging) return;
+        dragging = false;
+        dock.classList.remove('is-dragging');
+        if (moved) {
+          window.__shfDockJustDragged = true;
+          setTimeout(() => { window.__shfDockJustDragged = false; }, 220);
+          const rect = dock.getBoundingClientRect();
+          try { localStorage.setItem('shafayef_mdock_pos', JSON.stringify({ x: Math.round(rect.left), y: Math.round(rect.top) })); } catch (e) {}
+        }
+      }
+      dock.addEventListener('pointerdown', onDown, { passive: true });
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onUp, { passive: true });
+      dock.addEventListener('touchstart', onDown, { passive: true });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp, { passive: true });
+    }
+
+    function ensureDockListenerTick() {
+      if (window.__shfDockTickTimer) return;
+      window.__shfDockTickTimer = setInterval(() => {
+        if (!state.musicDock || !state.musicDock.active || state.musicDock.isHost || !state.musicDock.playing) return;
+        const dur = state.musicDock.duration || 0;
+        if (dur > 0 && state.musicDock.currentTime < dur) {
+          state.musicDock.currentTime = Math.min(dur, (state.musicDock.currentTime || 0) + 1);
+          if (state.musicDockExpanded) renderFloatingMusicDock();
+        }
+      }, 1000);
+    }
+
     function renderFloatingMusicDock() {
       let dock = document.getElementById('shf-music-dock');
       if (state.screen !== 'room' || !state.musicDock || !state.musicDock.active) {
@@ -2604,7 +2690,10 @@
         dock = document.createElement('div');
         dock.id = 'shf-music-dock';
         document.body.appendChild(dock);
+        applySavedDockPos(dock);
+        bindMusicDockDrag(dock);
       }
+      ensureDockListenerTick();
       const d = state.musicDock;
       const expanded = Boolean(state.musicDockExpanded);
       const curTime = d.currentTime || 0;
@@ -2913,6 +3002,10 @@
         }
       } else if (payload.action === 'yt-state' || payload.action === 'yt-seek' || payload.action === 'yt-hb') {
         applyRemoteYtSync(payload, payload.action === 'yt-seek');
+      } else if (payload.action === 'local-req-sync') {
+        if (state.musicDock && state.musicDock.active && state.musicDock.isHost) {
+          broadcastLocalMusicState('local-state');
+        }
       } else if (payload.action === 'yt-req-sync') {
         const p = window.__shfYtPlayer;
         if (p && window.__shfYtVideoId && payload.videoId === window.__shfYtVideoId && typeof p.getCurrentTime === 'function') {
