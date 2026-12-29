@@ -1859,7 +1859,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v67_single_music_dock_no_xmas_overlap';
+      window.__SHAFAYEF_APP_VERSION = 'v68_fix_audio_element_and_music_dock';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -4263,27 +4263,66 @@
     // =========================================================
     // 6) MUSIC PLAYER (LOCAL FILE + YOUTUBE / SPOTIFY LINK)
     // =========================================================
+    function getOrCreateLocalAudioEl() {
+      let audio = document.getElementById('room-local-audio');
+      if (!audio) {
+        audio = document.createElement('audio');
+        audio.id = 'room-local-audio';
+        audio.preload = 'auto';
+        audio.setAttribute('playsinline', '');
+        audio.style.display = 'none';
+        document.body.appendChild(audio);
+      }
+      return audio;
+    }
+
     function handleLocalSongUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
       try { const _c = ensureAudioCtx(); if (_c && _c.state === 'suspended') _c.resume().catch(() => {}); } catch (e) {}
       playSound('success');
-      if (state.music.localUrl) URL.revokeObjectURL(state.music.localUrl);
+      if (state.music.localUrl) { try { URL.revokeObjectURL(state.music.localUrl); } catch (e) {} }
       state.music.mode = 'local';
       state.music.title = file.name.replace(/\.[^/.]+$/, '');
       state.music.localUrl = URL.createObjectURL(file);
       state.music.embedUrl = '';
-      showToast(`تم تشغيل الأغنية: ${state.music.title} 🎵`, 'success');
       state.roomPopover = null;
       renderMusicMiniBar();
       renderRoomPopovers();
-      setTimeout(() => {
-        const audio = document.getElementById('room-local-audio');
-        if (audio) {
-          audio.volume = state.masterVolume;
-          audio.play().catch(() => {});
+
+      const audio = getOrCreateLocalAudioEl();
+      audio.src = state.music.localUrl;
+      audio.load();
+      audio.volume = 1;
+      try { bindLocalMusicStreamHandlers(); } catch (e) {}
+
+      // Show floating music dock IMMEDIATELY so user sees controls right away!
+      state.musicDock = {
+        active: true,
+        isHost: true,
+        title: state.music.title,
+        senderName: (state.user && state.user.name) || 'DJ',
+        playing: true,
+        currentTime: 0,
+        duration: 100,
+        volume: (typeof state.musicVolume === 'number') ? state.musicVolume : 85,
+        updatedAt: Date.now()
+      };
+      state.musicDockExpanded = true;
+      renderFloatingMusicDock();
+      try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
+      showToast(`تم تشغيل الأغنية: ${state.music.title} 🎵`, 'success');
+
+      // Start AudioContext mix + LiveKit broadcast + play!
+      (async () => {
+        try { if (typeof ensureMusicMixAndPlay === 'function') await ensureMusicMixAndPlay(); } catch (e) {}
+        try { await audio.play(); } catch (e) {
+          console.warn('local audio play retry:', e);
+          showToast('اضغط ▶️ تشغيل على شريط الأغنية لبدء الصوت', 'info');
         }
-      }, 100);
+        try { if (typeof broadcastLocalMusicState === 'function') broadcastLocalMusicState('local-state'); } catch (e) {}
+      })();
+      try { input.value = ''; } catch (e) {}
     }
 
     function loadMusicLink() {
