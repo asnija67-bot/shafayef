@@ -1312,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v45_lobby_refresh_button';
+      window.__SHAFAYEF_APP_VERSION = 'v46_realtime_host_lock_sync_all';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2119,6 +2119,8 @@
                 previewEntryEffect(_myEf, state.user.name);
                 sendRoomBroadcast('entry-effect', { effectKey: _myEf, userName: state.user.name });
               }
+              if (state.profile) sendRoomBroadcast('profile-updated', { profile: state.profile });
+              sendRoomBroadcast('request-room-state', {});
             } catch (e) {}
             const mc = document.getElementById('room-member-count');
             if (mc) mc.textContent = room.members.filter(m => m.id !== 'bot-shafayef').length + ' موجودين';
@@ -2166,6 +2168,26 @@
               renderRoomVoiceSection();
               renderRoomChatMessages();
             }
+          }
+        })
+        .on('broadcast', { event: 'seat-layout' }, ({ payload }) => {
+          if (payload && (payload.layout === '8' || payload.layout === 'vip10' || payload.layout === '16')) {
+            applySeatLayoutLocal(payload.layout);
+          }
+        })
+        .on('broadcast', { event: 'request-room-state' }, () => {
+          if (canCurrentUserKick()) {
+            try { sendRoomBroadcast('room-state', { seatLayout: state.seatLayout || '8', hostProfile: state.profile || null }); } catch (e) {}
+          } else if (state.profile) {
+            try { sendRoomBroadcast('profile-updated', { profile: state.profile }); } catch (e) {}
+          }
+        })
+        .on('broadcast', { event: 'room-state' }, ({ payload }) => {
+          if (payload && payload.seatLayout) applySeatLayoutLocal(payload.seatLayout);
+          if (payload && payload.hostProfile) cacheProfile(payload.hostProfile);
+          if (state.screen === 'room') {
+            renderRoomVoiceSection();
+            renderRoomChatMessages();
           }
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `room_id=eq.${roomId}` }, (payload) => {
@@ -4079,12 +4101,11 @@
     }
 
     function viewLobby() {
-      const nowMs = Date.now();
-      const visibleAll = state.rooms.filter(r => {
-        const liveCount = lobbyPresenceMap[r.id] || 0;
-        if (liveCount > 0) return true;
-        const createdMs = r.createdAt ? new Date(r.createdAt).getTime() : 0;
-        return createdMs && (nowMs - createdMs < 120000);
+      const visibleAll = [...(state.rooms || [])].sort((a, b) => {
+        const ca = lobbyPresenceMap[a.id] || 0;
+        const cb = lobbyPresenceMap[b.id] || 0;
+        if (cb !== ca) return cb - ca;
+        return (new Date(b.createdAt || 0).getTime()) - (new Date(a.createdAt || 0).getTime());
       });
       const filtered = visibleAll.filter(r => state.roomFilter === 'all' || r.type === state.roomFilter);
       const userEmoji = state.user.gender === 'female' ? '👩' : '🧑';
@@ -4309,8 +4330,10 @@
       if (st) st.classList.toggle('stage-hidden', !!state.stageHidden);
     }
 
-    function setSeatLayout(layout) {
+    function applySeatLayoutLocal(layout) {
       state.seatLayout = layout;
+      const room = getActiveRoom();
+      if (room) room.seatLayout = layout;
       try { localStorage.setItem('shafayef_seat_layout', layout); } catch (e) {}
       document.querySelectorAll('[data-seat-btn]').forEach(btn => {
         const k = btn.getAttribute('data-seat-btn');
@@ -4320,6 +4343,17 @@
           : 'bg-white/5 border-white/15 text-white/60');
       });
       if (state.screen === 'room') renderRoomVoiceSection();
+    }
+
+    function setSeatLayout(layout, fromBroadcast) {
+      if (!fromBroadcast && !canCurrentUserKick()) {
+        showToast('صاحب الغرفة فقط يقدر يغيّر عدد المقاعد', 'error');
+        return;
+      }
+      applySeatLayoutLocal(layout);
+      if (!fromBroadcast) {
+        try { sendRoomBroadcast('seat-layout', { layout, by: state.user && state.user.name }); } catch (e) {}
+      }
     }
 
     function getEquippedFrameClass(prof) {
@@ -6345,7 +6379,7 @@
     function canCurrentUserKick() {
       const room = getActiveRoom();
       if (!room || !state.user) return false;
-      return room.host === state.user.name || !!(state.profile && state.profile.is_owner);
+      return String(room.host || '').trim() === String(state.user.name || '').trim();
     }
 
     function kickRoomMember(targetName) {
