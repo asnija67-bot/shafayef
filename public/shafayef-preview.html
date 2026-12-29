@@ -1312,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v49_live_lobby_presence_fix';
+      window.__SHAFAYEF_APP_VERSION = 'v51_auto_live_yt_sync';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -1877,6 +1877,218 @@
       });
     }
 
+
+    // === YouTube Live Watch-Together Sync Engine (v50) ===
+    window.__shfYtPlayer = null;
+    window.__shfYtVideoId = '';
+    window.__shfYtApiLoading = false;
+    window.__shfYtIgnoreUntil = 0;
+    window.__shfYtSyncTimer = null;
+    window.__shfYtHbTimer = null;
+    window.__shfYtLastTime = 0;
+    window.__shfYtLastCheckMs = 0;
+    window.__shfYtIsController = false;
+    window.__shfYtLastRemoteState = null;
+
+    function extractYtVideoId(url) {
+      if (!url) return '';
+      const m = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : '';
+    }
+
+    function destroyShfYtPlayer() {
+      try { if (window.__shfYtSyncTimer) clearInterval(window.__shfYtSyncTimer); } catch (e) {}
+      try { if (window.__shfYtHbTimer) clearInterval(window.__shfYtHbTimer); } catch (e) {}
+      window.__shfYtSyncTimer = null;
+      window.__shfYtHbTimer = null;
+      window.__shfYtVideoId = '';
+      window.__shfYtLastTime = 0;
+      window.__shfYtLastCheckMs = 0;
+      try {
+        if (window.__shfYtPlayer && typeof window.__shfYtPlayer.destroy === 'function') {
+          window.__shfYtPlayer.destroy();
+        }
+      } catch (e) {}
+      window.__shfYtPlayer = null;
+      const bar = document.getElementById('room-music-minibar');
+      if (bar) delete bar.dataset.ytVideoId;
+    }
+
+    function ensureYouTubeIframeApi(cb) {
+      if (window.YT && typeof window.YT.Player === 'function') { cb(); return; }
+      window.__shfYtPendingCbs = window.__shfYtPendingCbs || [];
+      window.__shfYtPendingCbs.push(cb);
+      if (window.__shfYtApiLoading) return;
+      window.__shfYtApiLoading = true;
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function() {
+        if (typeof prev === 'function') try { prev(); } catch (e) {}
+        const cbs = window.__shfYtPendingCbs || [];
+        window.__shfYtPendingCbs = [];
+        cbs.forEach(fn => { try { fn(); } catch (e) {} });
+      };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      document.head.appendChild(tag);
+    }
+
+    function mountShfYtPlayer(videoId) {
+      if (!videoId) return;
+      const host = document.getElementById('shf-yt-player-host');
+      if (!host) return;
+      if (window.__shfYtPlayer && window.__shfYtVideoId === videoId) return;
+      destroyShfYtPlayer();
+      window.__shfYtVideoId = videoId;
+      ensureYouTubeIframeApi(() => {
+        if (window.__shfYtVideoId !== videoId) return;
+        const el = document.getElementById('shf-yt-player-host');
+        if (!el) return;
+        window.__shfYtPlayer = new YT.Player('shf-yt-player-host', {
+          height: '180',
+          width: '100%',
+          videoId: videoId,
+          playerVars: {
+            autoplay: 1,
+            playsinline: 1,
+            rel: 0,
+            modestbranding: 1,
+            origin: window.location.origin
+          },
+          events: {
+            onReady: (ev) => {
+              try {
+                if (window.__shfYtLastRemoteState && window.__shfYtLastRemoteState.videoId === videoId) {
+                  applyRemoteYtSync(window.__shfYtLastRemoteState, true);
+                } else if (!window.__shfYtIsController) {
+                  sendRoomBroadcast('music-sync', { from: state.clientId, action: 'yt-req-sync', videoId });
+                } else {
+                  ev.target.playVideo();
+                }
+              } catch (e) {}
+              startShfYtSyncLoops(videoId);
+            },
+            onStateChange: (ev) => {
+              if (Date.now() < window.__shfYtIgnoreUntil) return;
+              const p = ev.target;
+              if (!p || typeof p.getCurrentTime !== 'function') return;
+              // Do NOT broadcast pause/seek while player is buffering (e.g. changing quality!)
+              if (ev.data === 3) return;
+              if (ev.data === 1 || ev.data === 2) {
+                const cur = Number(p.getCurrentTime() || 0);
+                window.__shfYtLastTime = cur;
+                window.__shfYtLastCheckMs = Date.now();
+                window.__shfYtIsController = true;
+                sendRoomBroadcast('music-sync', {
+                  from: state.clientId,
+                  action: 'yt-state',
+                  videoId: videoId,
+                  ytState: ev.data,
+                  time: cur,
+                  sentAt: Date.now(),
+                  senderName: state.user.name || 'عضو'
+                });
+              }
+            }
+          }
+        });
+      });
+    }
+
+    function startShfYtSyncLoops(videoId) {
+      if (window.__shfYtSyncTimer) clearInterval(window.__shfYtSyncTimer);
+      if (window.__shfYtHbTimer) clearInterval(window.__shfYtHbTimer);
+      window.__shfYtLastCheckMs = Date.now();
+      window.__shfYtSyncTimer = setInterval(() => {
+        const p = window.__shfYtPlayer;
+        if (!p || window.__shfYtVideoId !== videoId || typeof p.getCurrentTime !== 'function') return;
+        if (Date.now() < window.__shfYtIgnoreUntil) return;
+        let ps = -1;
+        try { ps = p.getPlayerState(); } catch (e) { return; }
+        // Ignore buffering state (3) so quality changes don't trigger fake seeks
+        if (ps === 3) { window.__shfYtLastCheckMs = Date.now(); return; }
+        const now = Date.now();
+        const cur = Number(p.getCurrentTime() || 0);
+        const dt = Math.max(0, (now - (window.__shfYtLastCheckMs || now)) / 1000);
+        const expected = ps === 1 ? (window.__shfYtLastTime + dt) : window.__shfYtLastTime;
+        const jump = Math.abs(cur - expected);
+        window.__shfYtLastTime = cur;
+        window.__shfYtLastCheckMs = now;
+        if (jump > 2.2 && window.__shfYtLastCheckMs > 0) {
+          // User dragged the YouTube seekbar to a specific part -> broadcast live!
+          window.__shfYtIsController = true;
+          sendRoomBroadcast('music-sync', {
+            from: state.clientId,
+            action: 'yt-seek',
+            videoId: videoId,
+            time: cur,
+            paused: ps === 2,
+            sentAt: now,
+            senderName: state.user.name || 'عضو'
+          });
+        }
+      }, 800);
+
+      // Fast automatic heartbeat every 2s from the active controller so everyone stays synced live automatically
+      window.__shfYtHbTimer = setInterval(() => {
+        if (!window.__shfYtIsController) return;
+        const p = window.__shfYtPlayer;
+        if (!p || window.__shfYtVideoId !== videoId || typeof p.getCurrentTime !== 'function') return;
+        let ps = -1;
+        try { ps = p.getPlayerState(); } catch (e) { return; }
+        if (ps !== 1) return;
+        sendRoomBroadcast('music-sync', {
+          from: state.clientId,
+          action: 'yt-hb',
+          videoId: videoId,
+          time: Number(p.getCurrentTime() || 0),
+          paused: false,
+          sentAt: Date.now()
+        });
+      }, 2000);
+    }
+
+    function applyRemoteYtSync(payload, forceSeek) {
+      if (!payload || !payload.videoId) return;
+      window.__shfYtLastRemoteState = payload;
+      const p = window.__shfYtPlayer;
+      if (!p || window.__shfYtVideoId !== payload.videoId || typeof p.getCurrentTime !== 'function') return;
+      let myState = -1;
+      try { myState = p.getPlayerState(); } catch (e) { return; }
+      const lag = payload.sentAt ? Math.min(8, Math.max(0, (Date.now() - payload.sentAt) / 1000)) : 0;
+      const isPaused = payload.action === 'yt-state' ? (payload.ytState === 2) : !!payload.paused;
+      const target = Math.max(0, Number(payload.time || 0) + (isPaused ? 0 : lag));
+      const cur = Number(p.getCurrentTime() || 0);
+      const drift = Math.abs(cur - target);
+      const threshold = forceSeek ? 0.5 : (payload.action === 'yt-hb' ? 1.4 : 0.9);
+      // Do not fight quality buffering during gentle heartbeats
+      if (payload.action === 'yt-hb' && myState === 3) return;
+      window.__shfYtIgnoreUntil = Date.now() + 1400;
+      if (drift > threshold || forceSeek) {
+        try { p.seekTo(target, true); } catch (e) {}
+        window.__shfYtLastTime = target;
+        window.__shfYtLastCheckMs = Date.now();
+      }
+      if (payload.action === 'yt-state' || forceSeek) {
+        try {
+          if (isPaused && myState !== 2) p.pauseVideo();
+          else if (!isPaused && myState !== 1) p.playVideo();
+        } catch (e) {}
+      }
+      if (payload.action !== 'yt-hb') {
+        window.__shfYtIsController = false;
+      }
+    }
+
+    if (!window.__shfYtVisBound) {
+      window.__shfYtVisBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && window.__shfYtVideoId && !window.__shfYtIsController) {
+          sendRoomBroadcast('music-sync', { from: state.clientId, action: 'yt-req-sync', videoId: window.__shfYtVideoId });
+        }
+      });
+    }
+
     function handleMusicSyncBroadcast(payload) {
       if (!payload) return;
       if (payload.from === state.clientId) return;
@@ -1897,8 +2109,26 @@
       } else if (payload.action === 'local-pause') {
         state.music.remoteBanner = `⏸️ ${payload.senderName || 'صاحبك'} وقّف الأغنية مؤقتاً`;
         if (state.screen === 'room') renderMusicMiniBar();
+      } else if (payload.action === 'yt-state' || payload.action === 'yt-seek' || payload.action === 'yt-hb') {
+        applyRemoteYtSync(payload, payload.action === 'yt-seek');
+      } else if (payload.action === 'yt-req-sync') {
+        const p = window.__shfYtPlayer;
+        if (p && window.__shfYtVideoId && payload.videoId === window.__shfYtVideoId && typeof p.getCurrentTime === 'function') {
+          let ps = 1;
+          try { ps = p.getPlayerState(); } catch (e) {}
+          sendRoomBroadcast('music-sync', {
+            from: state.clientId,
+            action: 'yt-seek',
+            videoId: window.__shfYtVideoId,
+            time: Number(p.getCurrentTime() || 0),
+            paused: ps === 2,
+            sentAt: Date.now(),
+            senderName: state.user.name || 'عضو'
+          });
+        }
       } else if (payload.action === 'stop') {
         state.music.remoteBanner = '';
+        destroyShfYtPlayer();
         clearMusicTrack(true);
       }
     }
@@ -2010,6 +2240,10 @@
     }
 
     function leaveActiveRoomChannel() {
+      if (window.__shafayefPendingLeaveTimers) {
+        window.__shafayefPendingLeaveTimers.forEach(tid => clearTimeout(tid));
+        window.__shafayefPendingLeaveTimers.clear();
+      }
       state._lastEntryRoomSent = '';
       leaveLiveKitRoom(false);
       if (activeRoomChannel && sb) {
@@ -2029,14 +2263,23 @@
           const room = getActiveRoom();
           if (!room || !Array.isArray(newPresences)) return;
           if (!window.__shafayefJoinCooldown) window.__shafayefJoinCooldown = new Map();
+          if (!window.__shafayefPendingLeaveTimers) window.__shafayefPendingLeaveTimers = new Map();
           const now = Date.now();
           newPresences.forEach(p => {
             if (!p || !p.id || p.id === state.clientId || p.id === 'bot-shafayef') return;
+            // If they briefly blipped/switched tabs and came back within 25s, cancel leave & don't spam join!
+            if (window.__shafayefPendingLeaveTimers.has(p.id)) {
+              clearTimeout(window.__shafayefPendingLeaveTimers.get(p.id));
+              window.__shafayefPendingLeaveTimers.delete(p.id);
+              return;
+            }
             const key = 'j:' + p.id;
             const last = window.__shafayefJoinCooldown.get(key) || 0;
-            if (now - last < 15000) return;
-            window.__shafayefJoinCooldown.set(key, now);
+            if (now - last < 90000) return;
             const nm = p.name || 'ضيف';
+            const lastSys = [...(room.messages || [])].reverse().find(m => m && m.type === 'system' && m.text && m.text.includes(nm));
+            if (lastSys && lastSys.text.includes('انضم للغرفة')) return;
+            window.__shafayefJoinCooldown.set(key, now);
             room.messages.push({
               id: 'sys-join-' + p.id + '-' + now,
               senderId: 'system',
@@ -2053,24 +2296,43 @@
           const room = getActiveRoom();
           if (!room || !Array.isArray(leftPresences)) return;
           if (!window.__shafayefJoinCooldown) window.__shafayefJoinCooldown = new Map();
-          const now = Date.now();
+          if (!window.__shafayefPendingLeaveTimers) window.__shafayefPendingLeaveTimers = new Map();
           leftPresences.forEach(p => {
             if (!p || !p.id || p.id === state.clientId || p.id === 'bot-shafayef') return;
-            const key = 'l:' + p.id;
-            const last = window.__shafayefJoinCooldown.get(key) || 0;
-            if (now - last < 15000) return;
-            window.__shafayefJoinCooldown.set(key, now);
+            if (window.__shafayefPendingLeaveTimers.has(p.id)) return;
+            const leavingRoomId = room.id;
             const nm = p.name || 'ضيف';
-            room.messages.push({
-              id: 'sys-leave-' + p.id + '-' + now,
-              senderId: 'system',
-              senderName: 'النظام',
-              text: `❄️ ${nm} خرج من الغرفة`,
-              type: 'system',
-              time: formatArabicTime(new Date().toISOString()),
-              reactions: {}
-            });
-            if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
+            const pid = p.id;
+            // Wait 25s before declaring left so tab switches / mobile network blips never spam chat
+            const tid = setTimeout(() => {
+              window.__shafayefPendingLeaveTimers.delete(pid);
+              const curRoom = getActiveRoom();
+              if (!curRoom || curRoom.id !== leavingRoomId) return;
+              // Double-check if user is currently present
+              try {
+                const ps = activeRoomChannel ? activeRoomChannel.presenceState() : {};
+                const stillHere = Object.values(ps).some(arr => Array.isArray(arr) && arr[0] && arr[0].id === pid);
+                if (stillHere) return;
+              } catch (e) {}
+              const now2 = Date.now();
+              const key = 'l:' + pid;
+              const last = window.__shafayefJoinCooldown.get(key) || 0;
+              if (now2 - last < 90000) return;
+              const lastSys = [...(curRoom.messages || [])].reverse().find(m => m && m.type === 'system' && m.text && m.text.includes(nm));
+              if (lastSys && lastSys.text.includes('خرج من الغرفة')) return;
+              window.__shafayefJoinCooldown.set(key, now2);
+              curRoom.messages.push({
+                id: 'sys-leave-' + pid + '-' + now2,
+                senderId: 'system',
+                senderName: 'النظام',
+                text: `❄️ ${nm} خرج من الغرفة`,
+                type: 'system',
+                time: formatArabicTime(new Date().toISOString()),
+                reactions: {}
+              });
+              if (state.screen === 'room') { renderRoomChatMessages(); scrollChatBottom(); }
+            }, 25000);
+            window.__shafayefPendingLeaveTimers.set(pid, tid);
           });
         })
         .on('presence', { event: 'sync' }, () => {
@@ -3122,6 +3384,7 @@
       if (state.music && state.music.remoteBanner) {
         state.dismissedRemoteBanner = state.music.remoteBanner;
       }
+      try { if (typeof destroyShfYtPlayer === 'function') destroyShfYtPlayer(); } catch (e) {}
       try { if (!fromRemote) sendRoomBroadcast('music-sync', { from: state.clientId, action: 'stop' }); } catch (e) {}
       try {
         const el = document.getElementById('room-local-audio');
@@ -3248,6 +3511,7 @@
       state.music.embedUrl = embed;
       state.music.embedType = type;
       state.music.playedBy = state.user.name || 'ضيف';
+      window.__shfYtIsController = true;
       syncMyPresence();
       sendRoomBroadcast('music-sync', {
         from: state.clientId,
@@ -4616,10 +4880,28 @@
             </div>
             <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();"></audio>
           </div>`;
+      } else if (state.music.embedType === 'YouTube') {
+        const vid = extractYtVideoId(state.music.embedUrl);
+        if (vid && bar.dataset.ytVideoId === vid && document.getElementById('shf-yt-player-host')) {
+          return;
+        }
+        bar.dataset.ytVideoId = vid;
+        bar.innerHTML = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="flex items-center gap-0.5 h-4 shrink-0"><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span></span>
+                <span class="text-xs font-extrabold text-cyan-200 truncate">🎬 ${escapeHtml(state.music.playedBy || state.user.name || 'عضو')} • يوتيوب لايف</span>
+              </div>
+              <button onclick="clearMusicTrack()" class="px-2 py-0.5 rounded-full glass-soft hover:bg-rose-500/30 text-[10px] font-bold text-rose-200 shrink-0">إغلاق ✕</button>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-cyan-400/25 bg-black">
+              <div id="shf-yt-player-host" class="w-full h-44"></div>
+            </div>
+          </div>`;
+        setTimeout(() => mountShfYtPlayer(vid), 30);
       } else {
-        const ytSrc = state.music.embedType === 'YouTube' && !state.music.embedUrl.includes('enablejsapi=')
-          ? state.music.embedUrl + (state.music.embedUrl.includes('?') ? '&' : '?') + 'enablejsapi=1&rel=0'
-          : state.music.embedUrl;
+        delete bar.dataset.ytVideoId;
         bar.innerHTML = `
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -4630,7 +4912,7 @@
               <button onclick="clearMusicTrack()" class="px-2 py-0.5 rounded-full glass-soft hover:bg-rose-500/30 text-[10px] font-bold text-rose-200 shrink-0">إغلاق ✕</button>
             </div>
             <div class="rounded-xl overflow-hidden border border-cyan-400/25 bg-black/50">
-              <iframe src="${ytSrc}" class="w-full ${state.music.embedType==='Spotify' ? 'h-20' : 'h-44'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+              <iframe src="${state.music.embedUrl}" class="w-full ${state.music.embedType==='Spotify' ? 'h-20' : 'h-44'}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
             </div>
           </div>`;
       }
