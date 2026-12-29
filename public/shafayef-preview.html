@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>شفايف 💋 — غرف صوت وشات وتحديات</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#070511" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="شفايف" />
+  <link rel="apple-touch-icon" href="/assets/icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1400,7 +1407,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v58_owner_perfect_fit_no_red_ring';
+      window.__SHAFAYEF_APP_VERSION = 'v59_pwa_fullscreen_instant_resume';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -3375,6 +3382,7 @@
       updateMediaSessionForRoom();
       loadRoomMessages(roomId);
       subscribeActiveRoom(roomId);
+      try { if (typeof acquireShfWakeLock === 'function') acquireShfWakeLock(); } catch (e) {}
       render();
       scrollChatBottom();
     }
@@ -3399,6 +3407,7 @@
       stopMicrophone();
       stopSpeakingSim();
       leaveActiveRoomChannel();
+      try { if (typeof releaseShfWakeLock === 'function') releaseShfWakeLock(); } catch (e) {}
       if (typeof syncLobbyPresence === 'function') syncLobbyPresence('');
       state.micOpen = false;
       if (room) {
@@ -4502,6 +4511,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2">
+              <button id="shf-pwa-install-btn" onclick="triggerShfPwaInstall()" class="hidden px-2.5 py-1.5 rounded-full bg-gradient-to-l from-pink-500/80 to-purple-500/80 hover:from-pink-500 hover:to-purple-500 border border-white/25 text-[10px] font-black text-white shadow-lg transition whitespace-nowrap" title="تثبيت شفايف كتطبيق فول اسكرين">📲 تثبيت التطبيق</button>
               <button onclick="openProfileModal(null)" class="flex items-center gap-2 px-3 py-1.5 rounded-full glass-soft hover:bg-white/15 border border-white/15 text-xs font-bold transition" title="بروفايلي والشارات">
                 <span id="lobby-my-avatar">${(state.profile && state.profile.avatar_url) ? `<img src="${state.profile.avatar_url}" class="w-5 h-5 rounded-full object-cover"/>` : userEmoji}</span>
                 <span class="${(state.profile && state.profile.is_owner) ? 'owner-name-metal' : ''}">${escapeHtml(state.user.name)}</span>
@@ -4604,6 +4614,9 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button id="shf-fs-btn" onclick="toggleShfFullscreen()" class="w-8 h-8 rounded-xl glass-soft hover:bg-white/15 border border-white/15 text-cyan-200 flex items-center justify-center transition" title="ملء الشاشة (فول اسكرين)">
+                  <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                </button>
                 <button onclick="openInviteModal()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/40 text-emerald-200 text-[11px] font-extrabold inline-flex items-center gap-1 transition" title="مشاركة الدعوة">
                   <svg class="shf-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
                   <span>دعوة</span>
@@ -7420,6 +7433,125 @@
       await sb.from('direct_messages').insert({ sender_id: myId, receiver_id: Number(otherId), text });
       await refreshDmMessages(myId, Number(otherId));
     }
+
+  
+    // === v59: Fullscreen PWA + Wake Lock + Instant Background Resume Sync ===
+    window.__shfDeferredInstallPrompt = null;
+    window.__shfWakeLock = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+
+    function updatePwaInstallBtn() {
+      const btn = document.getElementById('shf-pwa-install-btn');
+      if (!btn) return;
+      const isStandalone = window.matchMedia && (window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || window.navigator.standalone === true);
+      if (!isStandalone && window.__shfDeferredInstallPrompt) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.__shfDeferredInstallPrompt = e;
+      updatePwaInstallBtn();
+    });
+    window.addEventListener('appinstalled', () => {
+      window.__shfDeferredInstallPrompt = null;
+      updatePwaInstallBtn();
+      try { showToast('✅ اتثبّت تطبيق شفايف بنجاح — هيفتح فول اسكرين!', 'success'); } catch (e) {}
+    });
+
+    async function triggerShfPwaInstall() {
+      const p = window.__shfDeferredInstallPrompt;
+      if (!p) {
+        showToast('من قائمة كروم (⋮) اختار "الإضافة إلى الشاشة الرئيسية" عشان يفتح فول اسكرين 📲', 'info');
+        return;
+      }
+      try {
+        p.prompt();
+        await p.userChoice;
+      } catch (e) {}
+      window.__shfDeferredInstallPrompt = null;
+      updatePwaInstallBtn();
+    }
+
+    async function toggleShfFullscreen() {
+      try {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+          showToast('تم تفعيل وضع ملء الشاشة ⛶', 'success');
+        } else {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        }
+      } catch (e) {
+        showToast('ثبّت التطبيق على الشاشة الرئيسية عشان يفتح فول اسكرين تلقائي 📲', 'info');
+      }
+    }
+
+    async function acquireShfWakeLock() {
+      try {
+        if ('wakeLock' in navigator && document.visibilityState === 'visible' && state.screen === 'room') {
+          if (window.__shfWakeLock && !window.__shfWakeLock.released) return;
+          window.__shfWakeLock = await navigator.wakeLock.request('screen');
+          window.__shfWakeLock.addEventListener('release', () => { window.__shfWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+
+    function releaseShfWakeLock() {
+      try {
+        if (window.__shfWakeLock) {
+          window.__shfWakeLock.release().catch(() => {});
+          window.__shfWakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    let __shfLastResumeAt = 0;
+    function performInstantResumeSync() {
+      const now = Date.now();
+      if (now - __shfLastResumeAt < 1200) return;
+      __shfLastResumeAt = now;
+      try { updatePwaInstallBtn(); } catch (e) {}
+      if (state.screen === 'room' && state.activeRoomId) {
+        const rid = state.activeRoomId;
+        try { acquireShfWakeLock(); } catch (e) {}
+        // Reconnect activeRoomChannel immediately if browser suspended/dropped WebSocket
+        try {
+          const chState = activeRoomChannel && activeRoomChannel.state;
+          if (!activeRoomChannel || chState === 'closed' || chState === 'errored') {
+            subscribeActiveRoom(rid);
+          } else {
+            syncLobbyPresence(rid);
+            syncMyPresence();
+            sendRoomBroadcast('request-room-state', { from: state.clientId });
+            if (window.__shfYtVideoId && !window.__shfYtIsController) {
+              sendRoomBroadcast('music-sync', { from: state.clientId, action: 'yt-req-sync', videoId: window.__shfYtVideoId });
+            }
+          }
+        } catch (e) {}
+        // Always catch up missed messages silently
+        try { loadRoomMessages(rid); } catch (e) {}
+      } else if (state.screen === 'lobby') {
+        try { loadRoomsFromDb(); } catch (e) {}
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') performInstantResumeSync();
+    });
+    window.addEventListener('pageshow', () => performInstantResumeSync());
+    window.addEventListener('online', () => performInstantResumeSync());
+    window.addEventListener('focus', () => performInstantResumeSync());
 
   </script>
   <div id="remote-audio-container" class="hidden"></div>
