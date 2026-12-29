@@ -1171,14 +1171,124 @@
     /* ===== Live Room Games Hub Modal (Snakes & Ladders, Tic-Tac-Toe, Spin Wheel) ===== */
     #shf-games-modal {
       position: fixed;
-      inset: 0;
-      z-index: 95;
-      background: rgba(5, 8, 22, 0.78);
-      backdrop-filter: blur(8px);
+      left: 8px;
+      right: 8px;
+      top: 58px;
+      z-index: 72;
+      background: none;
+      backdrop-filter: none;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
-      padding: 12px;
+      padding: 0;
+      pointer-events: none;
+    }
+    #shf-games-modal .shf-games-card {
+      pointer-events: auto;
+      max-height: 52vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.82), 0 0 24px rgba(56,189,248,0.22);
+    }
+    #shf-games-min-pill {
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      z-index: 72;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.92), rgba(6,182,212,0.92));
+      border: 1.5px solid rgba(255,255,255,0.65);
+      color: #022c22;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      cursor: pointer;
+    }
+    #shf-game-invite-banner {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 120;
+      max-width: 390px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.97), rgba(88,28,135,0.96));
+      border: 1.5px solid rgba(251,191,36,0.75);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.75), 0 0 20px rgba(251,191,36,0.28);
+      color: #fff;
+      animation: shfInviteSlideIn 0.35s cubic-bezier(.22,1,.36,1);
+    }
+    @keyframes shfInviteSlideIn {
+      from { transform: translateY(-28px) scale(0.94); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Compact Expandable Live Music Dock */
+    #shf-music-dock {
+      position: fixed;
+      left: 10px;
+      bottom: 118px;
+      z-index: 68;
+      max-width: 295px;
+      pointer-events: auto;
+    }
+    .shf-mdock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(236,72,153,0.92), rgba(124,58,237,0.92));
+      border: 1.5px solid rgba(255,255,255,0.55);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      box-shadow: 0 6px 20px rgba(236,72,153,0.42);
+      cursor: pointer;
+    }
+    .shf-mdock-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+    .shf-mdock-eq span {
+      width: 2.5px;
+      background: #fde047;
+      border-radius: 2px;
+      animation: shfEqBar 0.75s ease-in-out infinite alternate;
+    }
+    .shf-mdock-eq span:nth-child(2) { animation-delay: 0.2s; }
+    .shf-mdock-eq span:nth-child(3) { animation-delay: 0.4s; }
+    .shf-mdock-eq.paused span { animation: none; height: 4px !important; opacity: 0.6; }
+    @keyframes shfEqBar {
+      from { height: 3px; }
+      to { height: 12px; }
+    }
+    .shf-mdock-card {
+      width: 276px;
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(15,23,42,0.96), rgba(46,16,101,0.95));
+      border: 1.5px solid rgba(244,114,182,0.55);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.75), 0 0 22px rgba(236,72,153,0.24);
+      color: #fff;
+    }
+    .shf-mdock-slider {
+      width: 100%;
+      accent-color: #ec4899;
+      cursor: pointer;
+      height: 4px;
+    }
+    .shf-sl-token.hopping {
+      transform: scale(1.38) translateY(-5px) !important;
+      box-shadow: 0 6px 14px rgba(253,224,71,0.75) !important;
     }
     .shf-games-card {
       width: 100%;
@@ -1724,7 +1834,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v63_animated_reactions_and_live_games';
+      window.__SHAFAYEF_APP_VERSION = 'v64_live_games_real_anim_and_music_dock';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2191,14 +2301,18 @@
           try { if (lkMusicPub.isMuted) await lkMusicPub.unmute(); } catch (e) {}
           return;
         }
-        await unpublishLocalMusicTrack();
         try { if (typeof lkRoom.startAudio === 'function') await lkRoom.startAudio().catch(() => {}); } catch (e) {}
-        const src = (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source)
+        // v64: If already published once on this connection, just unmute instead of renegotiating SDP (prevents room drop!)
+        if (lkMusicPub && lkMusicPub.track) {
+          try { if (lkMusicPub.isMuted) await lkMusicPub.unmute(); } catch (e) {}
+          return;
+        }
+        const srcType = (window.LivekitClient && window.LivekitClient.Track && window.LivekitClient.Track.Source)
           ? window.LivekitClient.Track.Source.Unknown
           : undefined;
         lkMusicPub = await lkRoom.localParticipant.publishTrack(track, {
           name: 'room-music',
-          source: src,
+          source: srcType,
           dtx: false,
           red: true
         });
@@ -2210,19 +2324,71 @@
     }
 
     async function unpublishLocalMusicTrack() {
+      // v64: Soft-mute keeps WebRTC connection rock-solid (zero room drop/reconnect!)
+      if (lkMusicPub && typeof lkMusicPub.mute === 'function') {
+        try { await lkMusicPub.mute(); } catch (e) {}
+        return;
+      }
       if (lkRoom && lkRoom.localParticipant && lkRoom.localParticipant.audioTrackPublications) {
         for (const pub of lkRoom.localParticipant.audioTrackPublications.values()) {
-          if (pub && pub.trackName === 'room-music' && pub.track) {
-            try { await lkRoom.localParticipant.unpublishTrack(pub.track, false); } catch (e) {}
+          if (pub && pub.trackName === 'room-music' && typeof pub.mute === 'function') {
+            try { await pub.mute(); } catch (e) {}
           }
         }
       }
-      if (lkRoom && lkMusicPub && lkMusicPub.track) {
+    }
+
+    function broadcastLocalMusicState(actionOverride) {
+      const el = document.getElementById('room-local-audio');
+      if (!el || !el.src) return;
+      const title = (state.music && (state.music.title || state.music.localName)) || 'أغنية من التلفون';
+      const playing = !el.paused && !el.ended;
+      const currentTime = Number.isFinite(el.currentTime) ? el.currentTime : 0;
+      const duration = Number.isFinite(el.duration) ? el.duration : 0;
+      const volume = (typeof state.musicVolume === 'number') ? state.musicVolume : 85;
+      state.musicDock = {
+        active: true,
+        isHost: true,
+        title,
+        senderName: (state.user && state.user.name) || 'DJ',
+        playing,
+        currentTime,
+        duration,
+        volume,
+        updatedAt: Date.now()
+      };
+      renderFloatingMusicDock();
+      try {
+        if (typeof sendRoomBroadcast === 'function') {
+          sendRoomBroadcast('music-sync', {
+            from: state.clientId,
+            action: actionOverride || 'local-state',
+            senderName: (state.user && state.user.name) || 'ضيف',
+            title,
+            playing,
+            currentTime,
+            duration,
+            volume
+          });
+        }
+      } catch (e) {}
+    }
+
+    function startLocalMusicHeartbeat() {
+      if (window.__shfMusicHbTimer) clearInterval(window.__shfMusicHbTimer);
+      window.__shfMusicHbTimer = setInterval(() => {
+        const el = document.getElementById('room-local-audio');
+        if (!el || !el.src) return;
+        // Keep AudioContext awake on Android Chrome!
         try {
-          await lkRoom.localParticipant.unpublishTrack(lkMusicPub.track, false);
+          if (audioCtx && audioCtx.state === 'suspended' && !el.paused) {
+            audioCtx.resume().catch(() => {});
+          }
         } catch (e) {}
-      }
-      lkMusicPub = null;
+        if (!el.paused && !el.ended) {
+          broadcastLocalMusicState('local-state');
+        }
+      }, 2000);
     }
 
     async function ensureMusicMixAndPlay() {
@@ -2232,6 +2398,14 @@
       if (!ctx) return;
       if (ctx.state === 'suspended') {
         await ctx.resume().catch(() => {});
+      }
+      if (!ctx.__shfKeepAliveBound) {
+        ctx.__shfKeepAliveBound = true;
+        ctx.addEventListener('statechange', () => {
+          if (ctx.state === 'suspended' && isLocalMusicPlaying) {
+            ctx.resume().catch(() => {});
+          }
+        });
       }
       if (!musicMixDest) {
         musicMixDest = ctx.createMediaStreamDestination();
@@ -2261,6 +2435,7 @@
         await ctx.resume().catch(() => {});
       }
       isLocalMusicPlaying = true;
+      startLocalMusicHeartbeat();
       try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
       try { if (lkRoom && typeof lkRoom.startAudio === 'function') await lkRoom.startAudio().catch(() => {}); } catch (e) {}
       localMusicStream = musicMixDest.stream;
@@ -2274,13 +2449,13 @@
           }
         }, 1500);
       }
+      broadcastLocalMusicState('local-state');
     }
 
     function detachLocalMusicFromPeers() {
       isLocalMusicPlaying = false;
+      // v64: Mute instead of unpublish so room never drops!
       unpublishLocalMusicTrack().catch(() => {});
-      localMusicTrack = null;
-      localMusicStream = null;
     }
 
     function bindLocalMusicStreamHandlers() {
@@ -2289,25 +2464,136 @@
       el.dataset.rtcBound = '1';
 
       el.addEventListener('play', () => {
+        isLocalMusicPlaying = true;
+        if (lkMusicPub && lkMusicPub.isMuted) {
+          try { lkMusicPub.unmute(); } catch (e) {}
+        }
+        startLocalMusicHeartbeat();
+        broadcastLocalMusicState('local-state');
         if (typeof syncXmasMusicState === 'function') syncXmasMusicState();
       });
 
       el.addEventListener('pause', () => {
         isLocalMusicPlaying = false;
-        sendRoomBroadcast('music-sync', {
-          from: state.clientId,
-          action: 'local-pause',
-          senderName: state.user.name || 'ضيف'
-        });
+        if (lkMusicPub && !lkMusicPub.isMuted && typeof lkMusicPub.mute === 'function') {
+          try { lkMusicPub.mute(); } catch (e) {}
+        }
+        broadcastLocalMusicState('local-pause');
+      });
+
+      el.addEventListener('seeked', () => {
+        broadcastLocalMusicState('local-seek');
       });
 
       el.addEventListener('ended', () => {
         isLocalMusicPlaying = false;
-        unpublishLocalMusicTrack().catch(() => {});
+        if (lkMusicPub && typeof lkMusicPub.mute === 'function') {
+          try { lkMusicPub.mute(); } catch (e) {}
+        }
+        state.musicDock = { active: false };
+        renderFloatingMusicDock();
         sendRoomBroadcast('music-sync', { from: state.clientId, action: 'stop' });
       });
     }
 
+    function fmtDockTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function toggleMusicDockExpanded() {
+      state.musicDockExpanded = !state.musicDockExpanded;
+      renderFloatingMusicDock();
+    }
+
+    function musicDockTogglePlay() {
+      const el = document.getElementById('room-local-audio');
+      if (!el || !el.src) return;
+      if (el.paused) {
+        el.play().catch(() => {});
+      } else {
+        el.pause();
+      }
+    }
+
+    function musicDockSeek(val) {
+      const el = document.getElementById('room-local-audio');
+      if (!el || !el.src) return;
+      el.currentTime = Math.max(0, Number(val) || 0);
+      broadcastLocalMusicState('local-seek');
+    }
+
+    function musicDockVolume(val) {
+      const v = Math.max(0, Math.min(100, Number(val) || 80));
+      state.musicVolume = v;
+      try {
+        if (musicMixSongGain) musicMixSongGain.gain.value = v / 100;
+      } catch (e) {}
+      // Also adjust remote listener audio elements if listener!
+      try {
+        document.querySelectorAll('audio[data-lk-music="1"]').forEach(a => { a.volume = v / 100; });
+      } catch (e) {}
+      if (state.musicDock && state.musicDock.isHost) {
+        broadcastLocalMusicState('local-volume');
+      } else {
+        renderFloatingMusicDock();
+      }
+    }
+
+    function renderFloatingMusicDock() {
+      let dock = document.getElementById('shf-music-dock');
+      if (state.screen !== 'room' || !state.musicDock || !state.musicDock.active) {
+        if (dock) dock.remove();
+        return;
+      }
+      if (!dock) {
+        dock = document.createElement('div');
+        dock.id = 'shf-music-dock';
+        document.body.appendChild(dock);
+      }
+      const d = state.musicDock;
+      const expanded = Boolean(state.musicDockExpanded);
+      const curTime = d.currentTime || 0;
+      const dur = d.duration || 100;
+      const vol = (typeof state.musicVolume === 'number') ? state.musicVolume : (d.volume || 85);
+
+      if (!expanded) {
+        dock.innerHTML = `<button type="button" onclick="toggleMusicDockExpanded()" class="shf-mdock-pill">
+          <span class="shf-mdock-eq ${d.playing ? '' : 'paused'}"><span></span><span></span><span></span></span>
+          <span class="truncate max-w-[130px]">${escapeHtml(d.title || 'أغنية')}</span>
+          <span class="text-[10px] opacity-80">⤢</span>
+        </button>`;
+        return;
+      }
+
+      dock.innerHTML = `<div class="shf-mdock-card">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="shf-mdock-eq ${d.playing ? '' : 'paused'}"><span></span><span></span><span></span></span>
+            <div class="min-w-0">
+              <div class="text-[11px] font-black truncate text-white">${escapeHtml(d.title || 'أغنية')}</div>
+              <div class="text-[9px] text-pink-200 font-bold truncate">🎧 ${escapeHtml(d.senderName || 'DJ')} ${d.playing ? '• شغالة لايف' : '• متوقفة'}</div>
+            </div>
+          </div>
+          <button type="button" onclick="toggleMusicDockExpanded()" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black">−</button>
+        </div>
+        <div class="flex items-center gap-2 mb-1.5">
+          <span class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(curTime)}</span>
+          <input type="range" class="shf-mdock-slider" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(curTime)}" ${d.isHost ? `oninput="musicDockSeek(this.value)"` : 'disabled'} />
+          <span class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(dur)}</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          ${d.isHost ? `<button type="button" onclick="musicDockTogglePlay()" class="px-3 py-1 rounded-full bg-pink-500 hover:bg-pink-400 text-[10px] font-black text-white">${d.playing ? '⏸ إيقاف' : '▶️ تشغيل'}</button>` : `<span class="text-[9px] font-black text-cyan-200 px-2 py-0.5 rounded-full bg-cyan-500/20">🔊 استماع لايف</span>`}
+          <div class="flex items-center gap-1.5 flex-1">
+            <span class="text-[11px]">🔊</span>
+            <input type="range" class="shf-mdock-slider" min="0" max="100" value="${vol}" oninput="musicDockVolume(this.value)" />
+            <span class="text-[9px] font-black text-white/80 w-6 text-center">${vol}%</span>
+          </div>
+        </div>
+      </div>`;
+    }
 
     // === YouTube Live Watch-Together Sync Engine (v50) ===
     window.__shfYtPlayer = null;
@@ -2539,7 +2825,31 @@
         showToast(state.music.remoteBanner, 'info');
       } else if (payload.action === 'local-pause') {
         state.music.remoteBanner = `⏸️ ${payload.senderName || 'صاحبك'} وقّف الأغنية مؤقتاً`;
+        if (state.musicDock) {
+          state.musicDock.playing = false;
+          renderFloatingMusicDock();
+        }
         if (state.screen === 'room') renderMusicMiniBar();
+      } else if (payload.action === 'local-state' || payload.action === 'local-seek' || payload.action === 'local-volume') {
+        if (payload.from !== state.clientId) {
+          state.musicDock = {
+            active: true,
+            isHost: false,
+            title: payload.title || 'أغنية لايف',
+            senderName: payload.senderName || 'DJ',
+            playing: Boolean(payload.playing),
+            currentTime: Number(payload.currentTime) || 0,
+            duration: Number(payload.duration) || 100,
+            volume: (typeof payload.volume === 'number') ? payload.volume : 85,
+            updatedAt: Date.now()
+          };
+          renderFloatingMusicDock();
+        }
+      } else if (payload.action === 'stop') {
+        if (payload.from !== state.clientId) {
+          state.musicDock = { active: false };
+          renderFloatingMusicDock();
+        }
       } else if (payload.action === 'yt-state' || payload.action === 'yt-seek' || payload.action === 'yt-hb') {
         applyRemoteYtSync(payload, payload.action === 'yt-seek');
       } else if (payload.action === 'yt-req-sync') {
@@ -6213,22 +6523,38 @@
     }
 
     function renderRpsBadgeSvg(move, size) {
-      const s = size || 54;
+      const s = size || 58;
+      // Custom illustrated vector hands (NOT tiny text emojis!)
       if (move === 'rock') {
         return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="32" cy="32" r="29" fill="rgba(236,72,153,0.22)" stroke="#f472b6" stroke-width="2.5"/>
-          <text x="32" y="43" text-anchor="middle" font-size="34">✊</text>
+          <defs><linearGradient id="handSkinR" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+          <circle cx="32" cy="32" r="29" fill="rgba(236,72,153,0.22)" stroke="#f472b6" stroke-width="2.6"/>
+          <path d="M18 33 C18 23 23 19 29 19 C35 19 46 21 47 32 C48 42 41 47 31 47 C22 47 18 42 18 33 Z" fill="url(#handSkinR)" stroke="#78350f" stroke-width="2"/>
+          <rect x="20" y="21" width="7" height="12" rx="3.5" fill="url(#handSkinR)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="27" y="19" width="7" height="14" rx="3.5" fill="url(#handSkinR)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="34" y="20" width="7" height="13" rx="3.5" fill="url(#handSkinR)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="40" y="23" width="6" height="11" rx="3" fill="url(#handSkinR)" stroke="#78350f" stroke-width="1.6"/>
+          <path d="M21 34 C25 31 32 31 36 35" stroke="#78350f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
         </svg>`;
       }
       if (move === 'paper') {
         return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="32" cy="32" r="29" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.5"/>
-          <text x="32" y="43" text-anchor="middle" font-size="34">✋</text>
+          <defs><linearGradient id="handSkinP" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+          <circle cx="32" cy="32" r="29" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="2.6"/>
+          <rect x="20" y="14" width="6" height="22" rx="3" fill="url(#handSkinP)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="26" y="10" width="6" height="25" rx="3" fill="url(#handSkinP)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="32" y="11" width="6" height="24" rx="3" fill="url(#handSkinP)" stroke="#78350f" stroke-width="1.6"/>
+          <rect x="38" y="16" width="5.5" height="20" rx="2.7" fill="url(#handSkinP)" stroke="#78350f" stroke-width="1.6"/>
+          <path d="M19 31 C19 29 44 29 44 33 C44 44 38 49 31 49 C23 49 18 44 17 36 L14 31 C13 28 16 26 19 29 Z" fill="url(#handSkinP)" stroke="#78350f" stroke-width="1.8"/>
         </svg>`;
       }
       return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="32" cy="32" r="29" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="2.5"/>
-        <text x="32" y="43" text-anchor="middle" font-size="34">✌️</text>
+        <defs><linearGradient id="handSkinS" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient></defs>
+        <circle cx="32" cy="32" r="29" fill="rgba(251,191,36,0.22)" stroke="#fbbf24" stroke-width="2.6"/>
+        <rect x="22" y="11" width="7" height="24" rx="3.5" transform="rotate(-14 25 23)" fill="url(#handSkinS)" stroke="#78350f" stroke-width="1.7"/>
+        <rect x="33" y="11" width="7" height="24" rx="3.5" transform="rotate(14 36 23)" fill="url(#handSkinS)" stroke="#78350f" stroke-width="1.7"/>
+        <path d="M21 31 C21 28 43 28 43 34 C43 44 38 49 31 49 C24 49 20 44 20 35 Z" fill="url(#handSkinS)" stroke="#78350f" stroke-width="1.8"/>
+        <rect x="32" y="31" width="7" height="9" rx="3.5" fill="url(#handSkinS)" stroke="#78350f" stroke-width="1.4"/>
       </svg>`;
     }
 
@@ -6270,30 +6596,32 @@
       if (rx.isGame) {
         const gType = rx.gameType || '';
         const val = rx.value;
+        const shownFace = rx.animFace || val;
+        const rolling = Boolean(rx.rolling);
         if (gType === 'dice' || String(rx.emoji || '').startsWith('🎲')) {
-          const n = val || parseInt(String(rx.emoji || '').replace(/[^1-6]/g, ''), 10) || 1;
+          const n = shownFace || parseInt(String(rx.emoji || '').replace(/[^1-6]/g, ''), 10) || 1;
           return `<div class="shf-fx-stage">
-            <div class="shf-dice-svg-wrap">${renderDieFaceSvg(n, 52)}</div>
-            <span class="shf-fx-pill-label">نرد: ${n}</span>
-            ${renderBurstParticles(['✨','⭐','🎲','✨'])}
+            <div class="shf-dice-svg-wrap" style="${rolling ? 'animation:none;transform:scale(1.18) rotate(' + (rx.spinDeg || 0) + 'deg)' : ''}">${renderDieFaceSvg(n, 52)}</div>
+            <span class="shf-fx-pill-label" style="${rolling ? 'opacity:1;animation:none' : ''}">${rolling ? '🎲 بيلف...' : 'نرد: ' + n}</span>
+            ${rolling ? '' : renderBurstParticles(['✨','⭐','🎲','✨'])}
           </div>`;
         }
         if (gType === 'coin' || String(rx.emoji || '').startsWith('🪙')) {
-          const side = val || (String(rx.emoji || '').includes('كتابة') ? 'كتابة' : 'ملك');
+          const side = shownFace || (String(rx.emoji || '').includes('كتابة') ? 'كتابة' : 'ملك');
           return `<div class="shf-fx-stage">
-            <div class="shf-egp-coin-wrap">${renderEgpCoinSvg(side, 54)}</div>
-            <span class="shf-fx-pill-label">${side === 'ملك' ? '👑 ملك' : '🇪🇬 كتابة'}</span>
-            ${renderBurstParticles(['✨','🪙','⭐','✨'])}
+            <div class="shf-egp-coin-wrap" style="${rolling ? 'animation:none;transform:scale(1.16) rotateY(' + (rx.spinDeg || 0) + 'deg)' : ''}">${renderEgpCoinSvg(side, 54)}</div>
+            <span class="shf-fx-pill-label" style="${rolling ? 'opacity:1;animation:none' : ''}">${rolling ? '🪙 بيلف...' : (side === 'ملك' ? '👑 ملك' : '🇪🇬 كتابة')}</span>
+            ${rolling ? '' : renderBurstParticles(['✨','🪙','⭐','✨'])}
           </div>`;
         }
         if (gType === 'rps' || /حجر|ورقة|مقص/.test(String(rx.emoji || ''))) {
           const txt = String(rx.emoji || '');
-          const move = val || (txt.includes('ورقة') ? 'paper' : (txt.includes('مقص') ? 'scissors' : 'rock'));
+          const move = shownFace || (txt.includes('ورقة') ? 'paper' : (txt.includes('مقص') ? 'scissors' : 'rock'));
           const lbl = move === 'paper' ? 'ورقة' : (move === 'scissors' ? 'مقص' : 'حجر');
           return `<div class="shf-fx-stage">
-            <div class="shf-rps-wrap">${renderRpsBadgeSvg(move, 54)}</div>
-            <span class="shf-fx-pill-label">${lbl}</span>
-            ${renderBurstParticles(['⚡','✨','🔥','⚡'])}
+            <div class="shf-rps-wrap" style="${rolling ? 'animation:none;transform:translateY(' + (rx.shakeY || 0) + 'px) scale(1.12) rotate(' + (rx.spinDeg || 0) + 'deg)' : ''}">${renderRpsBadgeSvg(move, 56)}</div>
+            <span class="shf-fx-pill-label" style="${rolling ? 'opacity:1;animation:none' : ''}">${rolling ? '✊ هات ايدك...' : lbl}</span>
+            ${rolling ? '' : renderBurstParticles(['⚡','✨','🔥','⚡'])}
           </div>`;
         }
         return `<div class="shf-game-roll-fx">${escapeHtml(rx.emoji)}</div>`;
@@ -6345,12 +6673,6 @@
         return `<div class="shf-fx-stage">
           <div class="shf-rx-anim fx-trophy">${em}</div>
           ${renderBurstParticles(['✨','⭐','💫','✨'])}
-        </div>`;
-      }
-      if (em === '🎲') {
-        const n = Math.floor(Math.random() * 6) + 1;
-        return `<div class="shf-fx-stage">
-          <div class="shf-dice-svg-wrap">${renderDieFaceSvg(n, 50)}</div>
         </div>`;
       }
       return `<div class="shf-fx-stage"><div class="shf-rx-anim fx-pop">${em}</div></div>`;
@@ -6417,26 +6739,27 @@
       else playSeatReactionOnUi(payload.name, payload.emoji);
     }
 
-    // ===== v63: Live Room Games Hub (Snakes & Ladders, Tic-Tac-Toe, Spin Wheel) =====
+    // ===== v64: Docked Non-Blocking Live Games Hub, Player Invites, Cartoon Snakes, Hopping Tokens & Sandwich Wheel! =====
     const SHF_SL_LADDERS = { 3: 11, 6: 17, 12: 22, 19: 28 };
     const SHF_SL_SNAKES = { 15: 5, 21: 9, 26: 14, 29: 10 };
     const SHF_SL_COLORS = ['#ec4899', '#06b6d4', '#f59e0b', '#10b981', '#a855f7', '#ef4444'];
     const SHF_WHEEL_SLICES = [
-      { label: 'سؤال صريح 🔥', color: '#be123c' },
-      { label: 'تحدي مجنون 😈', color: '#7e22ce' },
-      { label: 'غنيلنا أغنية 🎤', color: '#0369a1' },
-      { label: 'اختار واحد 👉', color: '#047857' },
-      { label: 'اعترف بسر 🤫', color: '#b45309' },
-      { label: 'إعفاء اليوم 😎', color: '#4338ca' },
-      { label: 'قصة مضحكة 😂', color: '#be185d' },
-      { label: 'حكم الغرفة ⚖️', color: '#0f766e' }
+      { label: 'جبنة رومي سايحة 🧀', short: 'جبنة رومي', color: '#b45309', layerColor: '#facc15' },
+      { label: 'بطاطس مقرمشة 🍟', short: 'بطاطس', color: '#c2410c', layerColor: '#fb923c' },
+      { label: 'طعمية سخنة 🧆', short: 'طعمية', color: '#047857', layerColor: '#10b981' },
+      { label: 'شاورما فراخ 🍗', short: 'شاورما', color: '#991b1b', layerColor: '#ef4444' },
+      { label: 'بسطرمة بالبيض 🍳', short: 'بسطرمة', color: '#be185d', layerColor: '#f43f5e' },
+      { label: 'طحينة وشطة 🌶️', short: 'طحينة وشطة', color: '#7e22ce', layerColor: '#e9d5ff' },
+      { label: 'نوتيلا مجنونة 🍫', short: 'نوتيلا', color: '#451a03', layerColor: '#78350f' },
+      { label: 'فول بزيت حار 🫘', short: 'فول حار', color: '#0f766e', layerColor: '#14b8a6' }
     ];
 
     state.miniGames = state.miniGames || {
       activeTab: 'sl',
+      minimized: false,
       sl: { players: [], turnIdx: 0, lastDice: null, lastEvent: '', winner: null, rolling: false },
       ttt: { board: ['','','','','','','','',''], xPlayer: '', oPlayer: '', turn: 'X', winner: null, winLine: [] },
-      wheel: { angle: 0, spinning: false, lastWinner: '', lastBy: '' }
+      wheel: { angle: 0, spinning: false, lastWinner: '', lastBy: '', sandwich: [] }
     };
 
     function broadcastMiniGame(type, data) {
@@ -6447,8 +6770,65 @@
       } catch (e) {}
     }
 
+    function sendGameInvite(targetName, gameTab) {
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : 'لاعب';
+      if (!targetName || targetName === myName) return;
+      const gLabel = gameTab === 'ttt' ? 'إكس أو ❌⭕' : (gameTab === 'wheel' ? 'عجلة السندوتش 🥪' : 'السلم والثعبان 🐍');
+      if (gameTab === 'ttt' && !state.miniGames.ttt.xPlayer) {
+        state.miniGames.ttt.xPlayer = myName;
+        state.miniGames.ttt.oPlayer = targetName;
+        broadcastMiniGame('ttt', state.miniGames.ttt);
+      }
+      broadcastMiniGame('invite', { from: myName, to: targetName, gameTab, gameLabel: gLabel });
+      showToast(`📨 اتبعت دعوة ${gLabel} لـ ${targetName}!`, 'success');
+    }
+
+    function showIncomingGameInvite(inv) {
+      document.getElementById('shf-game-invite-banner')?.remove();
+      const b = document.createElement('div');
+      b.id = 'shf-game-invite-banner';
+      b.innerHTML = `<div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-black text-amber-300">🎮 تحدي جديد لايف!</div>
+          <div class="text-[11px] font-bold text-white truncate">${escapeHtml(inv.from)} بيتحداك في ${escapeHtml(inv.gameLabel)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="acceptGameInvite('${escapeHtml(inv.gameTab)}','${escapeHtml(inv.from)}')" class="px-3 py-1.5 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-[11px] font-black">✅ قبول</button>
+          <button type="button" onclick="document.getElementById('shf-game-invite-banner')?.remove()" class="px-2 py-1.5 rounded-full bg-white/15 hover:bg-rose-500/40 text-white text-[11px] font-black">✕</button>
+        </div>
+      </div>`;
+      document.body.appendChild(b);
+      try { playSound('success'); } catch (e) {}
+      setTimeout(() => { if (b && b.parentNode) b.remove(); }, 12000);
+    }
+
+    function acceptGameInvite(gameTab, fromName) {
+      document.getElementById('shf-game-invite-banner')?.remove();
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      state.miniGames.minimized = false;
+      openGamesHubModal(gameTab);
+      if (gameTab === 'sl') slJoinGame();
+      if (gameTab === 'ttt') {
+        if (!state.miniGames.ttt.oPlayer || state.miniGames.ttt.oPlayer === myName) state.miniGames.ttt.oPlayer = myName;
+        if (!state.miniGames.ttt.xPlayer) state.miniGames.ttt.xPlayer = fromName;
+        broadcastMiniGame('ttt', state.miniGames.ttt);
+        renderGamesHubBody();
+      }
+      broadcastMiniGame('invite-accepted', { by: myName, to: fromName, gameTab });
+    }
+
     function handleMiniGameSyncBroadcast(payload) {
       if (!payload || !payload.type) return;
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      if (payload.type === 'invite' && payload.data && payload.data.to === myName) {
+        showIncomingGameInvite(payload.data);
+        return;
+      }
+      if (payload.type === 'invite-accepted' && payload.data && payload.data.to === myName) {
+        showToast(`🎉 ${payload.data.by} قِبِل التحدي!`, 'success');
+        openGamesHubModal(payload.data.gameTab);
+        return;
+      }
       if (payload.type === 'sl' && payload.data) {
         state.miniGames.sl = payload.data;
         if (document.getElementById('shf-games-modal') && state.miniGames.activeTab === 'sl') renderGamesHubBody();
@@ -6456,29 +6836,46 @@
         state.miniGames.ttt = payload.data;
         if (document.getElementById('shf-games-modal') && state.miniGames.activeTab === 'ttt') renderGamesHubBody();
       } else if (payload.type === 'wheel' && payload.data) {
+        const prevAngle = state.miniGames.wheel ? (state.miniGames.wheel.angle || 0) : 0;
+        const targetAngle = payload.data.angle || 0;
         state.miniGames.wheel = payload.data;
         if (document.getElementById('shf-games-modal') && state.miniGames.activeTab === 'wheel') {
-          renderGamesHubBody();
-          requestAnimationFrame(() => {
-            const wEl = document.getElementById('shf-wheel-svg');
-            if (wEl) wEl.style.transform = `rotate(${state.miniGames.wheel.angle}deg)`;
-          });
+          animateWheelDomSpin(prevAngle, targetAngle);
         }
-      } else if (payload.type === 'sl-open') {
-        showToast(`🎮 ${payload.data?.by || 'لاعب'} فتح لعبة السلم والثعبان! اضغط "ألعاب"`, 'info');
       }
     }
 
     function openGamesHubModal(tab) {
       if (tab) state.miniGames.activeTab = tab;
+      state.miniGames.minimized = false;
+      document.getElementById('shf-games-min-pill')?.remove();
       let m = document.getElementById('shf-games-modal');
       if (!m) {
         m = document.createElement('div');
         m.id = 'shf-games-modal';
-        m.onclick = (e) => { if (e.target === m) m.remove(); };
         document.body.appendChild(m);
       }
       renderGamesHubBody();
+    }
+
+    function minimizeGamesHub() {
+      state.miniGames.minimized = true;
+      document.getElementById('shf-games-modal')?.remove();
+      let pill = document.getElementById('shf-games-min-pill');
+      if (!pill) {
+        pill = document.createElement('button');
+        pill.id = 'shf-games-min-pill';
+        pill.type = 'button';
+        pill.onclick = () => openGamesHubModal();
+        pill.innerHTML = '<span>🎮</span><span>اللعبة شغالة • افتح</span>';
+        document.body.appendChild(pill);
+      }
+    }
+
+    function closeGamesHub() {
+      state.miniGames.minimized = false;
+      document.getElementById('shf-games-modal')?.remove();
+      document.getElementById('shf-games-min-pill')?.remove();
     }
 
     function switchGamesHubTab(tab) {
@@ -6487,7 +6884,6 @@
     }
 
     function getSlCellCenter(num) {
-      // 5 columns x 6 rows (1 at bottom-left, zigzag up to 30 at top-left)
       const idx = num - 1;
       const rowFromBottom = Math.floor(idx / 5);
       const colInRow = idx % 5;
@@ -6498,44 +6894,69 @@
 
     function renderSlOverlaySvg() {
       let paths = '';
-      // Ladders (wooden/gold rails + rungs)
+      // Wooden 3D Ladders
       Object.entries(SHF_SL_LADDERS).forEach(([fromStr, toStr]) => {
         const a = getSlCellCenter(Number(fromStr));
         const b = getSlCellCenter(Number(toStr));
         const dx = b.x - a.x, dy = b.y - a.y;
         const len = Math.hypot(dx, dy) || 1;
-        const nx = (-dy / len) * 1.9, ny = (dx / len) * 1.9;
-        paths += `<line x1="${a.x + nx}" y1="${a.y + ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#34d399" stroke-width="1.35" stroke-linecap="round" opacity="0.9"/>`;
-        paths += `<line x1="${a.x - nx}" y1="${a.y - ny}" x2="${b.x - nx}" y2="${b.y - ny}" stroke="#34d399" stroke-width="1.35" stroke-linecap="round" opacity="0.9"/>`;
-        const rungs = Math.max(3, Math.floor(len / 5));
+        const nx = (-dy / len) * 2.1, ny = (dx / len) * 2.1;
+        paths += `<line x1="${a.x + nx}" y1="${a.y + ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#065f46" stroke-width="2.1" stroke-linecap="round"/>`;
+        paths += `<line x1="${a.x + nx}" y1="${a.y + ny}" x2="${b.x + nx}" y2="${b.y + ny}" stroke="#34d399" stroke-width="1.2" stroke-linecap="round"/>`;
+        paths += `<line x1="${a.x - nx}" y1="${a.y - ny}" x2="${b.x - nx}" y2="${b.y - ny}" stroke="#065f46" stroke-width="2.1" stroke-linecap="round"/>`;
+        paths += `<line x1="${a.x - nx}" y1="${a.y - ny}" x2="${b.x - nx}" y2="${b.y - ny}" stroke="#34d399" stroke-width="1.2" stroke-linecap="round"/>`;
+        const rungs = Math.max(3, Math.floor(len / 5.2));
         for (let i = 1; i < rungs; i++) {
           const t = i / rungs;
           const rx = a.x + dx * t, ry = a.y + dy * t;
-          paths += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#fde047" stroke-width="0.95" stroke-linecap="round" opacity="0.92"/>`;
+          paths += `<line x1="${rx + nx}" y1="${ry + ny}" x2="${rx - nx}" y2="${ry - ny}" stroke="#fde047" stroke-width="1.15" stroke-linecap="round"/>`;
         }
       });
-      // Snakes (curved red/pink body + head)
+      // REAL Cartoon Illustrated Snakes (scaled body + expressive head + big eyes + forked red tongue!)
+      const snakeColors = [['#16a34a','#bbf7d0'], ['#dc2626','#fecaca'], ['#9333ea','#e9d5ff'], ['#ea580c','#fed7aa']];
+      let sIdx = 0;
       Object.entries(SHF_SL_SNAKES).forEach(([fromStr, toStr]) => {
         const a = getSlCellCenter(Number(fromStr));
         const b = getSlCellCenter(Number(toStr));
+        const [bodyCol, spotCol] = snakeColors[sIdx++ % snakeColors.length];
         const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-        const cx1 = mx + 7, cy1 = (a.y + my) / 2;
-        const cx2 = mx - 7, cy2 = (b.y + my) / 2;
+        const cx1 = mx + 9, cy1 = (a.y + my) / 2;
+        const cx2 = mx - 9, cy2 = (b.y + my) / 2;
         const d = `M ${a.x} ${a.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${b.x} ${b.y}`;
-        paths += `<path d="${d}" fill="none" stroke="#881337" stroke-width="3.2" stroke-linecap="round" opacity="0.85"/>`;
-        paths += `<path d="${d}" fill="none" stroke="#fb7185" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2.5 2" opacity="0.95"/>`;
-        paths += `<circle cx="${a.x}" cy="${a.y}" r="2.6" fill="#e11d48" stroke="#fff" stroke-width="0.7"/>`;
-        paths += `<circle cx="${a.x - 0.8}" cy="${a.y - 0.6}" r="0.6" fill="#fef08a"/>`;
-        paths += `<circle cx="${a.x + 0.8}" cy="${a.y - 0.6}" r="0.6" fill="#fef08a"/>`;
+        // Drop shadow + tapered body + scale dots
+        paths += `<path d="${d}" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="4.4" stroke-linecap="round"/>`;
+        paths += `<path d="${d}" fill="none" stroke="${bodyCol}" stroke-width="3.2" stroke-linecap="round"/>`;
+        paths += `<path d="${d}" fill="none" stroke="${spotCol}" stroke-width="1.35" stroke-linecap="round" stroke-dasharray="1.6 3.1" opacity="0.9"/>`;
+        // Forked red tongue
+        paths += `<path d="M ${a.x} ${a.y - 2.6} L ${a.x} ${a.y - 5.2} L ${a.x - 1.3} ${a.y - 6.6} M ${a.x} ${a.y - 5.2} L ${a.x + 1.3} ${a.y - 6.6}" stroke="#fb7185" stroke-width="0.7" fill="none" stroke-linecap="round"/>`;
+        // Cute cartoon snake head
+        paths += `<ellipse cx="${a.x}" cy="${a.y}" rx="3.4" ry="2.9" fill="${bodyCol}" stroke="#052e16" stroke-width="0.65"/>`;
+        paths += `<circle cx="${a.x - 1.2}" cy="${a.y - 0.8}" r="1.0" fill="#fff"/>`;
+        paths += `<circle cx="${a.x + 1.2}" cy="${a.y - 0.8}" r="1.0" fill="#fff"/>`;
+        paths += `<circle cx="${a.x - 1.2}" cy="${a.y - 0.8}" r="0.48" fill="#0f172a"/>`;
+        paths += `<circle cx="${a.x + 1.2}" cy="${a.y - 0.8}" r="0.48" fill="#0f172a"/>`;
       });
       return `<svg class="shf-sl-svg-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">${paths}</svg>`;
     }
 
-    function renderGamesHubBody() {
+    function getOtherRoomPlayers() {
+      const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
+      const room = typeof getActiveRoom === 'function' ? getActiveRoom() : null;
+      const list = (room && Array.isArray(room.members)) ? room.members : [];
+      return list.map(m => String(m.name || '').trim()).filter(n => n && n !== myName && n !== 'شفه');
+    }
+
+    function renderGamesHubBody(overrideWheelAngle) {
       const m = document.getElementById('shf-games-modal');
       if (!m) return;
       const myName = (state.user && state.user.name) ? state.user.name.trim() : 'ضيف';
       const tab = state.miniGames.activeTab || 'sl';
+      const others = getOtherRoomPlayers();
+
+      const inviteBar = others.length ? `<div class="flex items-center gap-1 overflow-x-auto pb-1 mb-2">
+        <span class="text-[9px] font-black text-amber-300 shrink-0">📨 تحدى:</span>
+        ${others.slice(0, 6).map(n => `<button type="button" onclick="sendGameInvite('${escapeHtml(n).replace(/'/g,'')}','${tab}')" class="shrink-0 px-2 py-0.5 rounded-full bg-amber-500/20 hover:bg-amber-400 hover:text-slate-950 border border-amber-400/45 text-[9px] font-black text-amber-100 transition">${escapeHtml(n)}</button>`).join('')}
+      </div>` : '';
 
       let bodyHtml = '';
       if (tab === 'sl') {
@@ -6551,38 +6972,36 @@
             const isFinish = num === 30;
             const cls = isFinish ? 'c-finish' : (isLadder ? 'c-ladder' : (isSnake ? 'c-snake' : (num % 2 === 0 ? 'c-even' : 'c-odd')));
             const here = (sl.players || []).filter(p => p.pos === num);
-            const tag = isFinish ? '🏆' : (isLadder ? `🪜↑${SHF_SL_LADDERS[num]}` : (isSnake ? `🐍↓${SHF_SL_SNAKES[num]}` : ''));
+            const tag = isFinish ? '🏆' : (isLadder ? `↑${SHF_SL_LADDERS[num]}` : (isSnake ? `↓${SHF_SL_SNAKES[num]}` : ''));
             cells.push(`<div class="shf-sl-cell ${cls}">
               <div class="w-full flex items-center justify-between leading-none">
                 <span>${num}</span>
-                ${tag ? `<span class="text-[8px]">${tag}</span>` : ''}
+                ${tag ? `<span class="text-[8px] opacity-90">${tag}</span>` : ''}
               </div>
               <div class="shf-sl-tokens">
-                ${here.map(p => `<span class="shf-sl-token" title="${escapeHtml(p.name)}" style="background:${p.color}">${escapeHtml(String(p.name || 'P').slice(0,1))}</span>`).join('')}
+                ${here.map(p => `<span class="shf-sl-token ${sl.hoppingName === p.name ? 'hopping' : ''}" title="${escapeHtml(p.name)}" style="background:${p.color}">${escapeHtml(String(p.name || 'P').slice(0,1))}</span>`).join('')}
               </div>
             </div>`);
           });
         }
         const joined = (sl.players || []).some(p => p.name === myName);
         const curPlayer = (sl.players && sl.players.length) ? sl.players[sl.turnIdx % sl.players.length] : null;
-        const isMyTurn = curPlayer && curPlayer.name === myName && !sl.winner;
+        const isMyTurn = curPlayer && curPlayer.name === myName && !sl.winner && !sl.rolling;
 
         bodyHtml = `
-          <div class="flex items-center justify-between gap-2 mb-2 text-[11px]">
-            <div class="font-bold text-white/85 truncate">${sl.winner ? `🏆 الفائز: <span class="text-amber-300">${escapeHtml(sl.winner)}</span>` : (curPlayer ? `الدور على: <span style="color:${curPlayer.color}" class="font-black">${escapeHtml(curPlayer.name)}</span>` : 'انضموا لبدء السلم والثعبان')}</div>
-            <div class="flex items-center gap-1">
-              ${sl.lastDice ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 font-black">${renderDieFaceSvg(sl.lastDice, 16)} ${sl.lastDice}</span>` : ''}
-            </div>
+          ${inviteBar}
+          <div class="flex items-center justify-between gap-2 mb-1.5 text-[11px]">
+            <div class="font-bold text-white/90 truncate">${sl.winner ? `🏆 الفائز: <span class="text-amber-300">${escapeHtml(sl.winner)}</span>` : (curPlayer ? `الدور على: <span style="color:${curPlayer.color}" class="font-black">${escapeHtml(curPlayer.name)}</span>` : 'انضموا لبدء السلم والثعبان')}</div>
+            <span id="shf-sl-dice-box" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 font-black">
+              ${renderDieFaceSvg(sl.lastDice || 6, 18)} <span>${sl.lastDice || '-'}</span>
+            </span>
           </div>
-          ${sl.lastEvent ? `<div class="mb-2 px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold text-cyan-200 text-center">${escapeHtml(sl.lastEvent)}</div>` : ''}
-          <div class="shf-sl-board mb-2.5">${cells.join('')}${renderSlOverlaySvg()}</div>
-          <div class="flex flex-wrap gap-1.5 mb-2">
-            ${(sl.players || []).map(p => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-white/10 border border-white/15"><span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>${escapeHtml(p.name)} (${p.pos})</span>`).join('')}
-          </div>
+          ${sl.lastEvent ? `<div class="mb-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10 text-[10px] font-bold text-cyan-200 text-center">${escapeHtml(sl.lastEvent)}</div>` : ''}
+          <div class="shf-sl-board mb-2">${cells.join('')}${renderSlOverlaySvg()}</div>
           <div class="flex gap-2">
-            ${!joined && !sl.winner ? `<button type="button" onclick="slJoinGame()" class="flex-1 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">➕ انضم للعبة</button>` : ''}
-            ${isMyTurn ? `<button type="button" onclick="slRollDice()" class="flex-1 py-2 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 hover:from-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5">${renderDieFaceSvg(sl.lastDice || 6, 18)} ارمي النرد!</button>` : ''}
-            <button type="button" onclick="slResetGame()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs">🔄 إعادة</button>
+            ${!joined && !sl.winner ? `<button type="button" onclick="slJoinGame()" class="flex-1 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs">➕ انضم للعبة</button>` : ''}
+            ${isMyTurn ? `<button type="button" onclick="slRollDice()" class="flex-1 py-1.5 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 hover:from-amber-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5">${renderDieFaceSvg(sl.lastDice || 5, 18)} ارمي النرد!</button>` : ''}
+            <button type="button" onclick="slResetGame()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs">🔄 إعادة</button>
           </div>`;
       } else if (tab === 'ttt') {
         const t = state.miniGames.ttt;
@@ -6591,54 +7010,69 @@
           ? (t.winner === 'DRAW' ? '🤝 تعادل!' : `🏆 الفائز: ${t.winner}`)
           : `الدور على: ${t.turn === 'X' ? '❌ ' + (t.xPlayer || 'فاضي') : '⭕ ' + (t.oPlayer || 'فاضي')}`;
         bodyHtml = `
-          <div class="flex items-center justify-between gap-2 mb-2 text-[11px] font-black">
-            <span class="px-2.5 py-1 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-200 cursor-pointer" onclick="tttTakeSeat('X')">❌ ${t.xPlayer ? escapeHtml(t.xPlayer) : 'احجز X'}</span>
+          ${inviteBar}
+          <div class="flex items-center justify-between gap-1.5 mb-2 text-[10px] font-black">
+            <span class="px-2 py-1 rounded-xl bg-pink-500/20 border border-pink-400/40 text-pink-200 cursor-pointer" onclick="tttTakeSeat('X')">❌ ${t.xPlayer ? escapeHtml(t.xPlayer) : 'احجز X'}</span>
             <span class="text-white/90 text-center">${escapeHtml(statusTxt)}</span>
-            <span class="px-2.5 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 cursor-pointer" onclick="tttTakeSeat('O')">⭕ ${t.oPlayer ? escapeHtml(t.oPlayer) : 'احجز O'}</span>
+            <span class="px-2 py-1 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 cursor-pointer" onclick="tttTakeSeat('O')">⭕ ${t.oPlayer ? escapeHtml(t.oPlayer) : 'احجز O'}</span>
           </div>
-          <div class="grid grid-cols-3 gap-2 mb-3" dir="ltr">
-            ${t.board.map((v, idx) => `<button type="button" onclick="tttPlayCell(${idx})" class="shf-ttt-cell ${winSet.has(idx) ? 'win' : ''} ${v === 'X' ? 'text-pink-400' : 'text-cyan-300'}">${v === 'X' ? '✕' : (v === 'O' ? '◯' : '')}</button>`).join('')}
+          <div class="grid grid-cols-3 gap-2 mb-2 max-w-[230px] mx-auto" dir="ltr">
+            ${t.board.map((v, idx) => `<button type="button" onclick="tttPlayCell(${idx})" class="shf-ttt-cell ${winSet.has(idx) ? 'win' : ''} ${v === 'X' ? 'text-pink-400' : 'text-cyan-300'}" style="height:66px">${v === 'X' ? '✕' : (v === 'O' ? '◯' : '')}</button>`).join('')}
           </div>
-          <button type="button" onclick="tttResetGame()" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs">🔄 جولة جديدة</button>`;
+          <button type="button" onclick="tttResetGame()" class="w-full py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-black text-xs">🔄 جولة جديدة</button>`;
       } else {
         const w = state.miniGames.wheel;
         const n = SHF_WHEEL_SLICES.length;
         const step = 360 / n;
+        const drawAngle = (typeof overrideWheelAngle === 'number') ? overrideWheelAngle : (w.angle || 0);
         const slicesSvg = SHF_WHEEL_SLICES.map((sl, i) => {
           const a0 = (i * step - 90) * Math.PI / 180;
           const a1 = ((i + 1) * step - 90) * Math.PI / 180;
           const x0 = 100 + 96 * Math.cos(a0), y0 = 100 + 96 * Math.sin(a0);
           const x1 = 100 + 96 * Math.cos(a1), y1 = 100 + 96 * Math.sin(a1);
           const midDeg = i * step + step / 2 - 90;
-          return `<path d="M100,100 L${x0.toFixed(1)},${y0.toFixed(1)} A96,96 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${sl.color}" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
-            <text x="100" y="100" transform="rotate(${midDeg} 100 100) translate(57 0)" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="8.6" font-weight="900" font-family="Cairo,sans-serif">${escapeHtml(sl.label.replace(/\s*\S+$/,''))}</text>`;
+          return `<path d="M100,100 L${x0.toFixed(1)},${y0.toFixed(1)} A96,96 0 0,1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${sl.color}" stroke="rgba(255,255,255,0.5)" stroke-width="1.2"/>
+            <text x="100" y="100" transform="rotate(${midDeg} 100 100) translate(57 0)" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="9" font-weight="900" font-family="Cairo,sans-serif">${escapeHtml(sl.short)}</text>`;
         }).join('');
+        const stack = Array.isArray(w.sandwich) ? w.sandwich : [];
         bodyHtml = `
-          <div class="relative flex flex-col items-center py-1">
-            <div class="text-2xl -mb-3 z-10 drop-shadow">🔻</div>
-            <svg id="shf-wheel-svg" class="shf-wheel-svg" width="228" height="228" viewBox="0 0 200 200" style="transform: rotate(${w.angle}deg)">
+          ${inviteBar}
+          <div class="relative flex flex-col items-center">
+            <div class="text-xl -mb-3 z-10 drop-shadow">🔻</div>
+            <svg id="shf-wheel-svg" class="shf-wheel-svg" width="196" height="196" viewBox="0 0 200 200" style="transform: rotate(${drawAngle}deg)">
               ${slicesSvg}
               <circle cx="100" cy="100" r="15" fill="#0f172a" stroke="#fde047" stroke-width="2.5"/>
-              <text x="100" y="104" text-anchor="middle" fill="#fde047" font-size="9" font-weight="900">شفه</text>
+              <text x="100" y="104" text-anchor="middle" fill="#fde047" font-size="11" font-weight="900">🥪</text>
             </svg>
-            ${w.lastWinner ? `<div class="mt-2.5 px-3 py-1.5 rounded-2xl bg-amber-500/20 border border-amber-400/50 text-xs font-black text-amber-200 text-center">🎯 النتيجة${w.lastBy ? ` (${escapeHtml(w.lastBy)})` : ''}: ${escapeHtml(w.lastWinner)}</div>` : ''}
-            <button type="button" onclick="spinLiveWheel()" class="mt-2.5 w-full py-2.5 rounded-xl bg-gradient-to-l from-pink-500 to-amber-500 hover:from-pink-400 hover:to-amber-400 text-white font-black text-xs shadow-lg">🎡 لف العجلة لايف!</button>
+            ${w.lastWinner ? `<div class="mt-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/50 text-[11px] font-black text-amber-200 text-center">🥪 نزللك: ${escapeHtml(w.lastWinner)}</div>` : ''}
+            ${stack.length ? `<div class="w-full mt-2 px-2 py-1.5 rounded-xl bg-black/40 border border-amber-400/25">
+              <div class="flex items-center justify-between text-[9px] font-black text-amber-200 mb-1"><span>🥪 السندوتش بتاعك (${stack.length} طبقات):</span><button type="button" onclick="resetSandwichWheel()" class="text-rose-300">مسح</button></div>
+              <div class="flex flex-col-reverse gap-0.5 items-center">
+                <div class="w-3/4 h-2.5 rounded-full bg-amber-700 border border-amber-500"></div>
+                ${stack.slice(-6).map(it => `<div class="w-3/4 py-0.5 px-2 rounded-full text-[9px] font-black text-slate-950 text-center shadow" style="background:${it.layerColor}">${escapeHtml(it.short)}</div>`).join('')}
+                <div class="w-3/4 h-3 rounded-t-full bg-amber-600 border border-amber-400"></div>
+              </div>
+            </div>` : ''}
+            <button type="button" onclick="spinLiveWheel()" class="mt-2 w-full py-2 rounded-xl bg-gradient-to-l from-amber-400 to-orange-500 hover:from-amber-300 text-slate-950 font-black text-xs shadow-lg">🎡 لف عجلة السندوتش!</button>
           </div>`;
       }
 
       m.innerHTML = `<div class="shf-games-card" onclick="event.stopPropagation()">
-        <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center justify-between mb-1.5">
           <div class="flex items-center gap-1.5">
-            <span class="text-lg">🎮</span>
-            <span class="font-black text-sm text-white">ألعاب الغرفة لايف</span>
-            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[9px] font-black text-emerald-200">متزامن</span>
+            <span class="text-base">🎮</span>
+            <span class="font-black text-xs text-white">ألعاب الغرفة لايف</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-[8px] font-black text-emerald-200">المايك شغال</span>
           </div>
-          <button type="button" onclick="document.getElementById('shf-games-modal')?.remove()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-rose-500/40 text-white text-xs font-black">✕</button>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="minimizeGamesHub()" title="تصغير" class="px-2 h-6 rounded-full bg-white/10 hover:bg-white/20 text-white text-[10px] font-black">− تصغير</button>
+            <button type="button" onclick="closeGamesHub()" class="w-6 h-6 rounded-full bg-white/10 hover:bg-rose-500/40 text-white text-[10px] font-black">✕</button>
+          </div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 mb-3">
-          <button type="button" onclick="switchGamesHubTab('sl')" class="py-1.5 rounded-xl text-[11px] font-black transition ${tab === 'sl' ? 'bg-emerald-500 text-slate-950 shadow' : 'bg-white/10 text-white/80 hover:bg-white/15'}">🐍 السلم والثعبان</button>
-          <button type="button" onclick="switchGamesHubTab('ttt')" class="py-1.5 rounded-xl text-[11px] font-black transition ${tab === 'ttt' ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-white/10 text-white/80 hover:bg-white/15'}">❌⭕ إكس أو</button>
-          <button type="button" onclick="switchGamesHubTab('wheel')" class="py-1.5 rounded-xl text-[11px] font-black transition ${tab === 'wheel' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-white/80 hover:bg-white/15'}">🎡 عجلة الحظ</button>
+        <div class="grid grid-cols-3 gap-1 mb-2">
+          <button type="button" onclick="switchGamesHubTab('sl')" class="py-1 rounded-xl text-[10px] font-black transition ${tab === 'sl' ? 'bg-emerald-500 text-slate-950 shadow' : 'bg-white/10 text-white/80'}">🐍 السلم والثعبان</button>
+          <button type="button" onclick="switchGamesHubTab('ttt')" class="py-1 rounded-xl text-[10px] font-black transition ${tab === 'ttt' ? 'bg-cyan-500 text-slate-950 shadow' : 'bg-white/10 text-white/80'}">❌⭕ إكس أو</button>
+          <button type="button" onclick="switchGamesHubTab('wheel')" class="py-1 rounded-xl text-[10px] font-black transition ${tab === 'wheel' ? 'bg-amber-400 text-slate-950 shadow' : 'bg-white/10 text-white/80'}">🥪 عجلة السندوتش</button>
         </div>
         ${bodyHtml}
       </div>`;
@@ -6654,49 +7088,72 @@
       sl.players.push({ name: myName, pos: 1, color });
       sl.lastEvent = `👋 ${myName} انضم للسلم والثعبان!`;
       broadcastMiniGame('sl', sl);
-      broadcastMiniGame('sl-open', { by: myName });
       renderGamesHubBody();
     }
 
     function slRollDice() {
       const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
       const sl = state.miniGames.sl;
-      if (!sl.players.length || sl.winner) return;
+      if (!sl.players.length || sl.winner || sl.rolling) return;
       const cur = sl.players[sl.turnIdx % sl.players.length];
       if (!cur || cur.name !== myName) return;
-      const dice = Math.floor(Math.random() * 6) + 1;
-      sl.lastDice = dice;
-      let nextPos = cur.pos + dice;
-      if (nextPos > 30) nextPos = 30;
-      let evt = `🎲 ${cur.name} رمى ${dice} → خانة ${nextPos}`;
-      if (SHF_SL_LADDERS[nextPos]) {
-        const up = SHF_SL_LADDERS[nextPos];
-        evt = `🪜 يا بختك يا ${cur.name}! رمى ${dice} وطلع سلم من ${nextPos} ← ${up}`;
-        nextPos = up;
-        try { playSound('success'); } catch (e) {}
-      } else if (SHF_SL_SNAKES[nextPos]) {
-        const down = SHF_SL_SNAKES[nextPos];
-        evt = `🐍 أوبا يا ${cur.name}! رمى ${dice} ونزل ثعبان من ${nextPos} ← ${down}`;
-        nextPos = down;
-        try { playSound('error'); } catch (e) {}
-      } else {
-        try { playSound('pop'); } catch (e) {}
-      }
-      cur.pos = nextPos;
-      if (nextPos >= 30) {
-        sl.winner = cur.name;
-        evt = `🏆 مبروك! ${cur.name} كسب السلم والثعبان!`;
-      } else {
-        sl.turnIdx = (sl.turnIdx + 1) % sl.players.length;
-      }
-      sl.lastEvent = evt;
-      // Also trigger 3D tumbling die on player's seat!
-      try {
-        playMiniGameOnUi(myName, `🎲 ${dice}`, 'dice', dice);
-        sendRoomBroadcast('seat-reaction', { name: myName, emoji: `🎲 ${dice}`, isGame: true, gameType: 'dice', value: dice });
-      } catch (e) {}
-      broadcastMiniGame('sl', sl);
-      renderGamesHubBody();
+      sl.rolling = true;
+      const finalDice = Math.floor(Math.random() * 6) + 1;
+      // Play real rolling dice animation on seat too!
+      try { playMiniGameOnUi(myName, `🎲 ${finalDice}`, 'dice', finalDice); } catch (e) {}
+      try { sendRoomBroadcast('seat-reaction', { name: myName, emoji: `🎲 ${finalDice}`, isGame: true, gameType: 'dice', value: finalDice }); } catch (e) {}
+
+      // Animate board dice face cycling rapidly (real roll!)
+      let tick = 0;
+      const rollIv = setInterval(() => {
+        tick++;
+        const tmp = (Math.floor(Math.random() * 6) + 1);
+        const box = document.getElementById('shf-sl-dice-box');
+        if (box) {
+          box.innerHTML = `${renderDieFaceSvg(tmp, 20)} <span>${tmp}</span>`;
+          box.style.transform = `scale(${tick % 2 ? 1.2 : 1.0}) rotate(${tick % 2 ? -10 : 10}deg)`;
+        }
+        if (tick >= 8) {
+          clearInterval(rollIv);
+          if (box) box.style.transform = '';
+          sl.lastDice = finalDice;
+          const targetBase = Math.min(30, cur.pos + finalDice);
+          // Step-by-step hopping token movement!
+          const stepIv = setInterval(() => {
+            if (cur.pos < targetBase) {
+              cur.pos++;
+              sl.hoppingName = cur.name;
+              try { playSound('pop'); } catch (e) {}
+              renderGamesHubBody();
+            } else {
+              clearInterval(stepIv);
+              sl.hoppingName = '';
+              let evt = `🎲 ${cur.name} رمى ${finalDice} → خانة ${cur.pos}`;
+              if (SHF_SL_LADDERS[cur.pos]) {
+                const up = SHF_SL_LADDERS[cur.pos];
+                evt = `🪜 يا بختك يا ${cur.name}! طلع سلم من ${cur.pos} ← ${up}`;
+                cur.pos = up;
+                try { playSound('success'); } catch (e) {}
+              } else if (SHF_SL_SNAKES[cur.pos]) {
+                const down = SHF_SL_SNAKES[cur.pos];
+                evt = `🐍 أوبا يا ${cur.name}! الثعبان بلعه من ${cur.pos} ← ${down}`;
+                cur.pos = down;
+                try { playSound('error'); } catch (e) {}
+              }
+              if (cur.pos >= 30) {
+                sl.winner = cur.name;
+                evt = `🏆 مبروك! ${cur.name} كسب السلم والثعبان!`;
+              } else {
+                sl.turnIdx = (sl.turnIdx + 1) % sl.players.length;
+              }
+              sl.rolling = false;
+              sl.lastEvent = evt;
+              broadcastMiniGame('sl', sl);
+              renderGamesHubBody();
+            }
+          }, 230);
+        }
+      }, 95);
     }
 
     function slResetGame() {
@@ -6757,26 +7214,46 @@
       renderGamesHubBody();
     }
 
+    function animateWheelDomSpin(fromAngle, toAngle) {
+      // FIXED v64: Render at fromAngle first, force reflow, THEN transition smoothly to toAngle!
+      renderGamesHubBody(fromAngle);
+      const wEl = document.getElementById('shf-wheel-svg');
+      if (!wEl) return;
+      wEl.style.transition = 'none';
+      wEl.style.transform = `rotate(${fromAngle}deg)`;
+      void wEl.offsetWidth;
+      wEl.style.transition = 'transform 4.2s cubic-bezier(0.12, 0.85, 0.15, 1)';
+      requestAnimationFrame(() => {
+        wEl.style.transform = `rotate(${toAngle}deg)`;
+      });
+    }
+
     function spinLiveWheel() {
       const myName = (state.user && state.user.name) ? state.user.name.trim() : 'لاعب';
       const w = state.miniGames.wheel;
       const n = SHF_WHEEL_SLICES.length;
       const step = 360 / n;
       const winIdx = Math.floor(Math.random() * n);
+      const slice = SHF_WHEEL_SLICES[winIdx];
+      const prevAngle = w.angle || 0;
       const targetSliceCenter = winIdx * step + step / 2;
-      const baseSpins = 360 * 5;
-      const currentMod = ((w.angle % 360) + 360) % 360;
+      const currentMod = ((prevAngle % 360) + 360) % 360;
       const delta = (360 - targetSliceCenter - currentMod + 360) % 360;
-      w.angle = w.angle + baseSpins + delta;
-      w.lastWinner = SHF_WHEEL_SLICES[winIdx].label;
+      w.angle = prevAngle + (360 * 6) + delta;
+      w.lastWinner = slice.label;
       w.lastBy = myName;
+      if (!Array.isArray(w.sandwich)) w.sandwich = [];
+      w.sandwich.push({ short: slice.short, layerColor: slice.layerColor });
       try { playSound('pop'); } catch (e) {}
       broadcastMiniGame('wheel', w);
+      animateWheelDomSpin(prevAngle, w.angle);
+    }
+
+    function resetSandwichWheel() {
+      state.miniGames.wheel.sandwich = [];
+      state.miniGames.wheel.lastWinner = '';
+      broadcastMiniGame('wheel', state.miniGames.wheel);
       renderGamesHubBody();
-      requestAnimationFrame(() => {
-        const wEl = document.getElementById('shf-wheel-svg');
-        if (wEl) wEl.style.transform = `rotate(${w.angle}deg)`;
-      });
     }
 
     function moveToSeat(slotIdx) {
@@ -7528,14 +8005,42 @@
     function playMiniGameOnUi(memberName, label, gameType, value) {
       const key = String(memberName || '').trim();
       if (!key || !label) return;
-      state.activeSeatReactions[key] = { emoji: label, isGame: true, gameType: gameType || '', value, ts: Date.now() };
-      if (state.screen === 'room') renderRoomVoiceSection();
-      setTimeout(() => {
-        if (state.activeSeatReactions[key] && Date.now() - state.activeSeatReactions[key].ts >= 3450) {
-          delete state.activeSeatReactions[key];
+      const ts = Date.now();
+      const gType = gameType || (String(label).startsWith('🎲') ? 'dice' : (String(label).startsWith('🪙') ? 'coin' : 'rps'));
+      let frame = 0;
+      const maxFrames = 9;
+      const iv = setInterval(() => {
+        frame++;
+        if (frame < maxFrames) {
+          let animFace = value;
+          let spinDeg = 0;
+          let shakeY = 0;
+          if (gType === 'dice') {
+            animFace = ((frame * 2) % 6) + 1;
+            spinDeg = frame * 110;
+          } else if (gType === 'coin') {
+            animFace = (frame % 2 === 0) ? 'ملك' : 'كتابة';
+            spinDeg = frame * 180;
+          } else {
+            animFace = 'rock';
+            shakeY = (frame % 2 === 0) ? -10 : 6;
+            spinDeg = (frame % 2 === 0) ? -16 : 12;
+          }
+          state.activeSeatReactions[key] = { emoji: label, isGame: true, gameType: gType, value, animFace, rolling: true, spinDeg, shakeY, ts };
           if (state.screen === 'room') renderRoomVoiceSection();
+        } else {
+          clearInterval(iv);
+          state.activeSeatReactions[key] = { emoji: label, isGame: true, gameType: gType, value, animFace: value, rolling: false, ts: Date.now() };
+          if (state.screen === 'room') renderRoomVoiceSection();
+          const finalTs = state.activeSeatReactions[key].ts;
+          setTimeout(() => {
+            if (state.activeSeatReactions[key] && state.activeSeatReactions[key].ts === finalTs) {
+              delete state.activeSeatReactions[key];
+              if (state.screen === 'room') renderRoomVoiceSection();
+            }
+          }, 2800);
         }
-      }, 3650);
+      }, 95);
     }
 
     const SHAFAYEF_BADGE_GOALS = {
