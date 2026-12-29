@@ -1028,7 +1028,7 @@
       pointer-events: none !important;
       z-index: 6 !important;
     }
-    .shf-frame-png-owner { animation: shfRealFrameGlow 2.4s ease-in-out infinite; }
+    .shf-frame-png-owner { width: 365% !important; height: 248% !important; top: 42% !important; left: 50% !important; transform: translate(-50%, -50%) !important; filter: none !important; animation: none !important; }
     .shf-frame-png-diamond { animation: shfRealFrameGlowDia 2.6s ease-in-out infinite; }
     .shf-frame-png-gold { animation: shfRealFrameGlowGold 2.2s ease-in-out infinite; }
     .shf-pbg-owner_imperial {
@@ -1365,7 +1365,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v53_animated_mythic_pink_frame';
+      window.__SHAFAYEF_APP_VERSION = 'v56_owner_true_flapping_wings';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -5632,7 +5632,7 @@
     function getOrnateFrameSvg(frameKey) {
       if (!frameKey || frameKey === 'none') return '';
       if (frameKey === 'owner') {
-        return `<img src="/assets/frame-owner.png" class="shf-frame-png-layer shf-frame-png-owner" alt="" />`;
+        return `<img src="/assets/frame-owner-animated.webp?v=56" class="shf-frame-png-layer shf-frame-png-owner" alt="" />`;
       }
       if (frameKey === 'survivor') {
         return `<img src="/assets/frame-diamond.png" class="shf-frame-png-layer shf-frame-png-diamond" alt="" />`;
