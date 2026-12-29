@@ -540,15 +540,15 @@
     .shf-ico-lg { width: 20px; height: 20px; display: inline-block; flex-shrink: 0; }
     @keyframes ownerBannerSlide {
       0% { transform: translateX(120%); opacity: 0; }
-      14% { transform: translateX(0); opacity: 1; }
-      82% { transform: translateX(0); opacity: 1; }
+      10% { transform: translateX(0); opacity: 1; }
+      88% { transform: translateX(0); opacity: 1; }
       100% { transform: translateX(-125%); opacity: 0; }
     }
     .shf-owner-entry-banner, .shf-entry-banner {
       position: fixed; top: 52%; right: 12px;
       z-index: 9995; pointer-events: none;
-      padding: 7px 18px; border-radius: 999px;
-      animation: ownerBannerSlide 3.8s ease-in-out forwards;
+      padding: 8px 20px; border-radius: 999px;
+      animation: ownerBannerSlide 5.6s ease-in-out forwards;
       display: flex; align-items: center; gap: 8px;
       white-space: nowrap;
       backdrop-filter: blur(10px);
@@ -1312,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v47_clean_active_rooms_only';
+      window.__SHAFAYEF_APP_VERSION = 'v48_reliable_longer_entry_effect';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2009,6 +2009,7 @@
     }
 
     function leaveActiveRoomChannel() {
+      state._lastEntryRoomSent = '';
       leaveLiveKitRoom(false);
       if (activeRoomChannel && sb) {
         try { sb.removeChannel(activeRoomChannel); } catch (e) {}
@@ -2710,6 +2711,8 @@
       state.user = { name: '', age: '', gender: '' };
       state.followedClicked = false;
       state.activeRoomId = null;
+      state._lastEntryRoomSent = '';
+      state._ownerBannerShownRoom = '';
       state.screen = 'age-gate';
       closeSettings();
       render();
