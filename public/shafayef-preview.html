@@ -1092,43 +1092,61 @@
     }
 
   
-    /* === Cinema Watch-Mode Seat Strip (v52) === */
+    /* === Cinema Watch-Mode Seat Strip (v60 — exact renderSeatTile classes, zero overlap!) === */
     .shf-seat-watch-strip {
       display: flex !important;
       flex-direction: row !important;
       flex-wrap: nowrap !important;
-      align-items: center !important;
-      gap: 6px !important;
+      align-items: flex-start !important;
+      justify-content: flex-start !important;
+      gap: 12px !important;
       overflow-x: auto !important;
       overflow-y: visible !important;
-      padding: 6px 4px 4px !important;
+      padding: 14px 12px 6px !important;
       scrollbar-width: none;
       -webkit-overflow-scrolling: touch;
     }
     .shf-seat-watch-strip::-webkit-scrollbar { display: none; }
-    .shf-seat-watch-strip .shf-seat-tile {
-      flex: 0 0 54px !important;
-      width: 54px !important;
-      min-width: 54px !important;
-      padding: 2px 0 !important;
+    .shf-seat-watch-strip .shf-seat-interactive {
+      flex: 0 0 58px !important;
+      width: 58px !important;
+      min-width: 58px !important;
+      max-width: 58px !important;
+      gap: 2px !important;
+      overflow: visible !important;
     }
-    .shf-seat-watch-strip .shf-seat-ring {
-      width: 34px !important;
-      height: 34px !important;
-    }
+    .shf-seat-watch-strip .shf-seat-occupied,
     .shf-seat-watch-strip .shf-seat-empty {
-      width: 34px !important;
-      height: 34px !important;
-      font-size: 10px !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      margin: 0 auto !important;
     }
-    .shf-seat-watch-strip .shf-seat-name {
+    .shf-seat-watch-strip .shf-frame-wrap {
+      width: 36px !important;
+      height: 36px !important;
+      margin: 0 auto !important;
+    }
+    .shf-seat-watch-strip .shf-owner-seat-name-pad {
+      margin-top: 6px !important;
+    }
+    .shf-seat-watch-strip .shf-seat-interactive > span {
       font-size: 9px !important;
-      max-width: 52px !important;
-      margin-top: 2px !important;
+      max-width: 56px !important;
+      line-height: 1.15 !important;
     }
-    .shf-seat-watch-strip .shf-frame-img {
-      width: 50px !important;
-      height: 50px !important;
+    /* Keep badges super compact inside watch strip */
+    .shf-seat-watch-strip .shf-seat-interactive > div:last-child {
+      transform: scale(0.8);
+      transform-origin: center top;
+      max-height: 14px;
+    }
+    /* Slightly tuck extra-wide owner wings inside compact watch strip so neighbors stay clear */
+    .shf-seat-watch-strip .shf-frame-png-owner {
+      width: 215% !important;
+      height: 165% !important;
+      top: 42% !important;
     }
     .shf-watch-badge {
       display: inline-flex;
@@ -1407,7 +1425,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v59_pwa_fullscreen_instant_resume';
+      window.__SHAFAYEF_APP_VERSION = 'v60_fix_cinema_watch_strip_seats';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
