@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
   <title>شفايف 💋 — غرف صوت وشات وتحديات</title>
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#070511" />
@@ -1383,6 +1383,31 @@
       filter: drop-shadow(0 12px 26px rgba(0,0,0,0.7));
     }
 
+
+    /* ===== v66: Mobile Keyboard / VisualViewport Fix & Hide Autofill/Search Icons ===== */
+    #chat-input::-webkit-search-decoration,
+    #chat-input::-webkit-search-cancel-button,
+    #chat-input::-webkit-search-results-button,
+    #chat-input::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+      display: none;
+    }
+    html.shf-kbd-open body,
+    html.shf-kbd-open #app {
+      height: var(--shf-vvh, 100dvh) !important;
+      max-height: var(--shf-vvh, 100dvh) !important;
+      overflow: hidden !important;
+    }
+    html.shf-kbd-open #app {
+      position: fixed !important;
+      left: 0 !important;
+      right: 0 !important;
+      top: var(--shf-vvtop, 0px) !important;
+    }
+    html.shf-kbd-open #shf-music-dock {
+      display: none !important;
+    }
+
     /* Custom Chat Bubbles */
     .shf-bubble-royal_rs {
       background: linear-gradient(125deg, rgba(127,29,29,0.58), rgba(30,41,59,0.78), rgba(153,27,27,0.52)) !important;
@@ -1834,7 +1859,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v65_real_egp_coin';
+      window.__SHAFAYEF_APP_VERSION = 'v67_single_music_dock_no_xmas_overlap';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2302,7 +2327,16 @@
           return;
         }
         try { if (typeof lkRoom.startAudio === 'function') await lkRoom.startAudio().catch(() => {}); } catch (e) {}
-        // v64: If already published once on this connection, just unmute instead of renegotiating SDP (prevents room drop!)
+        // v67: Check both lkMusicPub AND audioTrackPublications to avoid duplicate-track publish errors
+        if (lkRoom.localParticipant && lkRoom.localParticipant.audioTrackPublications) {
+          for (const pub of lkRoom.localParticipant.audioTrackPublications.values()) {
+            if (pub && pub.trackName === 'room-music' && pub.track) {
+              lkMusicPub = pub;
+              try { if (pub.isMuted) await pub.unmute(); } catch (e) {}
+              return;
+            }
+          }
+        }
         if (lkMusicPub && lkMusicPub.track) {
           try { if (lkMusicPub.isMuted) await lkMusicPub.unmute(); } catch (e) {}
           return;
@@ -2508,6 +2542,24 @@
       renderFloatingMusicDock();
     }
 
+    function musicDockStopAll() {
+      const el = document.getElementById('room-local-audio');
+      try { if (el) { el.pause(); el.currentTime = 0; el.src = ''; } } catch (e) {}
+      isLocalMusicPlaying = false;
+      try { if (lkMusicPub && typeof lkMusicPub.mute === 'function') lkMusicPub.mute(); } catch (e) {}
+      if (state.music) {
+        state.music.mode = 'none';
+        state.music.localUrl = '';
+        state.music.remoteBanner = '';
+      }
+      state.musicDock = { active: false };
+      state.musicDockExpanded = false;
+      renderFloatingMusicDock();
+      try { if (typeof renderMusicMiniBar === 'function') renderMusicMiniBar(); } catch (e) {}
+      try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
+      try { sendRoomBroadcast('music-sync', { from: state.clientId, action: 'stop' }); } catch (e) {}
+    }
+
     function musicDockTogglePlay() {
       const el = document.getElementById('room-local-audio');
       if (!el || !el.src) return;
@@ -2577,7 +2629,10 @@
               <div class="text-[9px] text-pink-200 font-bold truncate">🎧 ${escapeHtml(d.senderName || 'DJ')} ${d.playing ? '• شغالة لايف' : '• متوقفة'}</div>
             </div>
           </div>
-          <button type="button" onclick="toggleMusicDockExpanded()" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black">−</button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="toggleMusicDockExpanded()" title="تصغير" class="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-black">−</button>
+            ${d.isHost ? `<button type="button" onclick="musicDockStopAll()" title="إغلاق الأغنية للكل" class="w-6 h-6 rounded-full bg-rose-500/30 hover:bg-rose-500 text-rose-100 text-[10px] font-black">✕</button>` : ''}
+          </div>
         </div>
         <div class="flex items-center gap-2 mb-1.5">
           <span class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(curTime)}</span>
@@ -2828,6 +2883,7 @@
         if (state.musicDock) {
           state.musicDock.playing = false;
           renderFloatingMusicDock();
+          try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
         }
         if (state.screen === 'room') renderMusicMiniBar();
       } else if (payload.action === 'local-state' || payload.action === 'local-seek' || payload.action === 'local-volume') {
@@ -2844,11 +2900,16 @@
             updatedAt: Date.now()
           };
           renderFloatingMusicDock();
+          try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
         }
       } else if (payload.action === 'stop') {
         if (payload.from !== state.clientId) {
           state.musicDock = { active: false };
+          state.musicDockExpanded = false;
+          if (state.music) state.music.remoteBanner = '';
           renderFloatingMusicDock();
+          try { if (typeof renderMusicMiniBar === 'function') renderMusicMiniBar(); } catch (e) {}
+          try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
         }
       } else if (payload.action === 'yt-state' || payload.action === 'yt-seek' || payload.action === 'yt-hb') {
         applyRemoteYtSync(payload, payload.action === 'yt-seek');
@@ -3512,7 +3573,8 @@
       if (cb) cb.checked = !!state.xmasMusicEnabled;
       const el = getXmasAudioEl();
       applyXmasVolume();
-      const songPlaying = isAnyRoomSongActive();
+      const dockSongActive = Boolean(state.musicDock && state.musicDock.active && state.musicDock.playing);
+      const songPlaying = isAnyRoomSongActive() || dockSongActive;
 
       if (!state.xmasMusicEnabled) {
         xmasPausedForSong = false;
@@ -5357,7 +5419,7 @@
                       </label>
                     </div>
                   </div>
-                  <input id="chat-input" type="text" placeholder="اكتب رسالتك..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                  <input id="chat-input" type="search" name="shf_room_msg_text" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send" inputmode="text" data-lpignore="true" data-1p-ignore="true" data-form-type="other" aria-autocomplete="none" placeholder="اكتب رسالتك..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white/10 border border-white/10 focus:border-cyan-400 outline-none text-xs sm:text-sm text-white placeholder:text-white/45" onkeydown="if(event.key==='Enter') sendChatMessage()" />
                   <button onclick="sendChatMessage()" class="btn-neon w-10 h-10 rounded-2xl flex items-center justify-center text-white shrink-0" title="إرسال">
                     <svg class="shf-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
                   </button>
@@ -5614,9 +5676,10 @@
     function renderMusicMiniBar() {
       const bar = document.getElementById('room-music-minibar');
       if (!bar) return;
-      const hasLocal = state.music.mode === 'local' && state.music.localUrl;
+      // v67: Local phone music uses ONE unified floating dock (#shf-music-dock) so there are never 2 duplicate bars!
+      const hasLocal = false;
       const hasLink = state.music.mode === 'link' && state.music.embedUrl;
-      const hasRemote = !!state.music.remoteBanner;
+      const hasRemote = false;
       if (!hasLocal && !hasLink && !hasRemote) {
         bar.classList.add('hidden');
         bar.innerHTML = '';
@@ -7209,6 +7272,46 @@
       broadcastMiniGame('wheel', state.miniGames.wheel);
       renderGamesHubBody();
     }
+
+
+    // ===== v66: Live visualViewport Keyboard Sync (keeps #chat-input visible above Android keyboard!) =====
+    (function initShfKeyboardSync() {
+      function syncVv() {
+        try {
+          const vv = window.visualViewport;
+          if (!vv) return;
+          const fullH = window.innerHeight || document.documentElement.clientHeight || 0;
+          const kbdOpen = (fullH - vv.height) > 120;
+          document.documentElement.style.setProperty('--shf-vvh', Math.round(vv.height) + 'px');
+          document.documentElement.style.setProperty('--shf-vvtop', Math.round(vv.offsetTop || 0) + 'px');
+          document.documentElement.classList.toggle('shf-kbd-open', kbdOpen);
+          if (kbdOpen) {
+            const box = document.getElementById('room-chat-list');
+            if (box) box.scrollTop = box.scrollHeight;
+            const inp = document.getElementById('chat-input');
+            if (inp && document.activeElement === inp) {
+              setTimeout(() => { try { inp.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} }, 60);
+            }
+          }
+        } catch (e) {}
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncVv);
+        window.visualViewport.addEventListener('scroll', syncVv);
+      }
+      window.addEventListener('resize', syncVv);
+      document.addEventListener('focusin', (e) => {
+        if (e.target && e.target.id === 'chat-input') {
+          setTimeout(syncVv, 120);
+          setTimeout(syncVv, 350);
+        }
+      });
+      document.addEventListener('focusout', (e) => {
+        if (e.target && e.target.id === 'chat-input') {
+          setTimeout(syncVv, 120);
+        }
+      });
+    })();
 
     function moveToSeat(slotIdx) {
       const myName = (state.user && state.user.name) ? state.user.name.trim() : '';
