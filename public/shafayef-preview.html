@@ -1312,7 +1312,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v44_live_sync_shop_ai_mythic_badge';
+      window.__SHAFAYEF_APP_VERSION = 'v45_lobby_refresh_button';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2798,6 +2798,24 @@
       render();
     }
 
+    async function refreshLobbyRoomsNow() {
+      playSound('click');
+      const btn = document.getElementById('lobby-refresh-btn');
+      if (btn) btn.classList.add('opacity-60', 'pointer-events-none');
+      try {
+        await loadRoomsFromDb();
+        const cnt = Array.isArray(state.rooms) ? state.rooms.length : 0;
+        showToast(cnt ? ('تم التحديث — ' + cnt + ' غرفة مفتوحة دلوقتي') : 'تم التحديث — مفيش غرف مفتوحة حالياً', 'info');
+      } catch (e) {
+        showToast('تعذر تحديث الغرف — جرب تاني', 'error');
+      } finally {
+        setTimeout(() => {
+          const b = document.getElementById('lobby-refresh-btn');
+          if (b) b.classList.remove('opacity-60', 'pointer-events-none');
+        }, 350);
+      }
+    }
+
     function openCreateRoomModal() {
       playSound('pop');
       const m = document.getElementById('create-room-modal');
@@ -4112,6 +4130,10 @@
               <button onclick="setRoomFilter('all')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='all' ? 'border-purple-400 bg-purple-500/25 text-white' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">الكل (${visibleAll.length})</button>
               <button onclick="setRoomFilter('public')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='public' ? 'border-cyan-400 bg-cyan-500/25 text-cyan-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🌍 عامة</button>
               <button onclick="setRoomFilter('private')" class="px-4 py-2 rounded-xl text-xs font-extrabold border transition ${state.roomFilter==='private' ? 'border-pink-400 bg-pink-500/25 text-pink-100' : 'border-white/10 bg-white/5 text-white/70 hover:bg-white/10'}">🔒 خاصة</button>
+              <button id="lobby-refresh-btn" onclick="refreshLobbyRoomsNow()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold border border-cyan-400/45 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-100 inline-flex items-center gap-1.5 transition" title="تحديث قائمة الغرف">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+                <span>تحديث</span>
+              </button>
             </div>
             <div class="text-[11px] font-bold text-white/55">اضغط على أي غرفة للدخول الفوري</div>
           </div>
