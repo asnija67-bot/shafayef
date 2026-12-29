@@ -1084,6 +1084,59 @@
       filter: drop-shadow(0 0 6px rgba(34,211,238,0.45));
     }
 
+  
+    /* === Cinema Watch-Mode Seat Strip (v52) === */
+    .shf-seat-watch-strip {
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: nowrap !important;
+      align-items: center !important;
+      gap: 6px !important;
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      padding: 6px 4px 4px !important;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .shf-seat-watch-strip::-webkit-scrollbar { display: none; }
+    .shf-seat-watch-strip .shf-seat-tile {
+      flex: 0 0 54px !important;
+      width: 54px !important;
+      min-width: 54px !important;
+      padding: 2px 0 !important;
+    }
+    .shf-seat-watch-strip .shf-seat-ring {
+      width: 34px !important;
+      height: 34px !important;
+    }
+    .shf-seat-watch-strip .shf-seat-empty {
+      width: 34px !important;
+      height: 34px !important;
+      font-size: 10px !important;
+    }
+    .shf-seat-watch-strip .shf-seat-name {
+      font-size: 9px !important;
+      max-width: 52px !important;
+      margin-top: 2px !important;
+    }
+    .shf-seat-watch-strip .shf-frame-img {
+      width: 50px !important;
+      height: 50px !important;
+    }
+    .shf-watch-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(6, 182, 212, 0.22);
+      border: 1px solid rgba(34, 211, 238, 0.4);
+      color: #cffafe;
+      font-size: 9px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js" crossorigin="anonymous"></script>
 </head>
@@ -1312,7 +1365,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v51_auto_live_yt_sync';
+      window.__SHAFAYEF_APP_VERSION = 'v52_cinema_seats_flash_sync_music_fix';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -1382,6 +1435,20 @@
       };
     }
 
+
+    window.__shfLastLobbySig = '';
+    function getLobbyRenderSignature() {
+      const items = (state.rooms || []).map(r => `${r.id}|${r.name}|${r.type}|${r.host}|${lobbyPresenceMap[r.id] || 0}|${r.createdAt || ''}`).sort().join(';');
+      return `${state.roomFilter}|${items}`;
+    }
+    function renderLobbyIfChanged() {
+      if (state.screen !== 'lobby') return;
+      const sig = getLobbyRenderSignature();
+      if (sig === window.__shfLastLobbySig) return;
+      window.__shfLastLobbySig = sig;
+      render();
+    }
+
     async function loadRoomsFromDb() {
       if (!sb) {
         showToast('الاتصال بقاعدة البيانات (Supabase) مش متاح حالياً', 'error');
@@ -1408,7 +1475,7 @@
           }
           return fresh;
         });
-        if (state.screen === 'lobby') render();
+        if (state.screen === 'lobby') renderLobbyIfChanged();
       } catch (e) {
         console.warn('loadRoomsFromDb exception:', e);
       }
@@ -1447,7 +1514,7 @@
             }
           });
           lobbyPresenceMap = counts;
-          if (state.screen === 'lobby') render();
+          if (state.screen === 'lobby') renderLobbyIfChanged();
         })
         .subscribe(async (status) => {
           if (status === 'SUBSCRIBED') {
@@ -1834,6 +1901,7 @@
         await ctx.resume().catch(() => {});
       }
       isLocalMusicPlaying = true;
+      try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
       localMusicStream = musicMixDest.stream;
       localMusicTrack = musicMixDest.stream.getAudioTracks()[0] || null;
       await publishLocalMusicTrack();
@@ -1852,13 +1920,7 @@
       el.dataset.rtcBound = '1';
 
       el.addEventListener('play', () => {
-        ensureMusicMixAndPlay().catch(() => {});
-        sendRoomBroadcast('music-sync', {
-          from: state.clientId,
-          action: 'local-play',
-          title: state.music.title || 'أغنية من التليفون',
-          senderName: state.user.name || 'ضيف'
-        });
+        if (typeof syncXmasMusicState === 'function') syncXmasMusicState();
       });
 
       el.addEventListener('pause', () => {
@@ -2099,7 +2161,7 @@
         state.music.embedType = payload.embedType || 'YouTube';
         state.music.title = payload.title || 'موسيقى الغرفة';
         state.music.playedBy = payload.senderName || 'صاحبك';
-        if (state.screen === 'room') renderMusicMiniBar();
+        if (state.screen === 'room') { renderMusicMiniBar(); renderRoomVoiceSection(); }
         showToast(`🎵 ${payload.senderName || 'صاحبك'} شغّل أغنية للغرفة!`, 'info');
       } else if (payload.action === 'local-play') {
         state.dismissedRemoteBanner = '';
@@ -3397,6 +3459,7 @@
       try { if (state.music && state.music.localUrl) URL.revokeObjectURL(state.music.localUrl); } catch (e) {}
       state.music = { mode: 'local', title: '', localUrl: null, embedUrl: '', embedType: '', remoteBanner: '' };
       try { renderMusicMiniBar(); } catch (e) {}
+      try { if (state.screen === 'room') renderRoomVoiceSection(); } catch (e) {}
       try { renderRoomPopovers(); } catch (e) {}
       try { syncMyPresence(); } catch (e) {}
       try { if (typeof syncXmasMusicState === 'function') syncXmasMusicState(); } catch (e) {}
@@ -3459,6 +3522,7 @@
     function handleLocalSongUpload(input) {
       const file = input.files && input.files[0];
       if (!file) return;
+      try { const _c = ensureAudioCtx(); if (_c && _c.state === 'suspended') _c.resume().catch(() => {}); } catch (e) {}
       playSound('success');
       if (state.music.localUrl) URL.revokeObjectURL(state.music.localUrl);
       state.music.mode = 'local';
@@ -3526,6 +3590,7 @@
       state.roomPopover = null;
       renderMusicMiniBar();
       renderRoomPopovers();
+      if (state.screen === 'room') renderRoomVoiceSection();
     }
 
     // =========================================================
@@ -4763,12 +4828,21 @@
         if (botSlot !== -1) slots[botSlot] = bot;
       }
 
-      if (layout === 'vip10') {
-        const top2 = slots.slice(0, 2);
-        const bot8 = slots.slice(2, 10);
-        box.innerHTML = `<div class="shf-seat-vip-top">${top2.map((m, i) => renderSeatTile(m, i)).join('')}</div><div class="shf-seat-vip-bot">${bot8.map((m, i) => renderSeatTile(m, i + 2)).join('')}</div>`;
+      const isWatchMode = !!(state.music && state.music.mode === 'link' && state.music.embedUrl && state.music.embedType === 'YouTube');
+      if (isWatchMode) {
+        box.classList.add('shf-watch-mode-active');
+        // Keep occupied seats first so friends are always visible immediately in the cinema strip
+        const orderedSlots = slots.slice().sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1));
+        box.innerHTML = `<div class="flex items-center justify-center"><span class="shf-watch-badge">🎬 وضع المشاهدة لايف (${layout === 'vip10' ? '2+8' : layout})</span></div><div class="shf-seat-watch-strip">${orderedSlots.map((m, i) => renderSeatTile(m, i)).join('')}</div>`;
       } else {
-        box.innerHTML = `<div class="${total === 16 ? 'shf-seat-grid-16' : 'shf-seat-grid-8'}">${slots.map((m, i) => renderSeatTile(m, i)).join('')}</div>`;
+        box.classList.remove('shf-watch-mode-active');
+        if (layout === 'vip10') {
+          const top2 = slots.slice(0, 2);
+          const bot8 = slots.slice(2, 10);
+          box.innerHTML = `<div class="shf-seat-vip-top">${top2.map((m, i) => renderSeatTile(m, i)).join('')}</div><div class="shf-seat-vip-bot">${bot8.map((m, i) => renderSeatTile(m, i + 2)).join('')}</div>`;
+        } else {
+          box.innerHTML = `<div class="${total === 16 ? 'shf-seat-grid-16' : 'shf-seat-grid-8'}">${slots.map((m, i) => renderSeatTile(m, i)).join('')}</div>`;
+        }
       }
 
       if (micSlot) {
@@ -4798,14 +4872,14 @@
       } else {
         el.pause();
       }
-      updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();
+      updateLocalMusicUi();
     }
 
     function seekLocalMusic(val) {
       const el = document.getElementById('room-local-audio');
       if (!el || !el.duration || !isFinite(el.duration)) return;
       el.currentTime = (Number(val) / 1000) * el.duration;
-      updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();
+      updateLocalMusicUi();
     }
 
     function setLocalMusicVolume(val) {
@@ -4878,7 +4952,7 @@
               <input id="music-vol-bar" type="range" min="0" max="100" value="${mv}" class="w-28 sm:w-36 h-1.5 accent-cyan-400 cursor-pointer" oninput="setLocalMusicVolume(this.value)" />
               <span id="music-vol-pct" class="text-[10px] font-bold text-cyan-200">${mv}%</span>
             </div>
-            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi(); if (state.screen === 'room') renderRoomVoiceSection();"></audio>
+            <audio id="room-local-audio" src="${state.music.localUrl}" class="hidden" onloadedmetadata="bindLocalMusicStreamHandlers(); updateLocalMusicUi(); setLocalMusicVolume(${mv});" onplay="bindLocalMusicStreamHandlers(); ensureMusicMixAndPlay().catch(()=>{}); sendRoomBroadcast('music-sync',{from:state.clientId,action:'local-play',title:state.music.title||'أغنية من التليفون',senderName:state.user.name||'ضيف'}); updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" onpause="updateLocalMusicUi(); if(typeof syncXmasMusicState==='function') syncXmasMusicState();" ontimeupdate="updateLocalMusicUi();"></audio>
           </div>`;
       } else if (state.music.embedType === 'YouTube') {
         const vid = extractYtVideoId(state.music.embedUrl);
