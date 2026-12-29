@@ -1149,14 +1149,27 @@
       display: none !important;
       content: none !important;
     }
+    .shf-seat-occupied.is-owner {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+    .shf-frame-owner .shf-seat-occupied {
+      border: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
     .shf-frame-png-owner {
-      width: 268% !important;
-      height: 207% !important;
-      top: 43% !important;
+      width: 244% !important;
+      height: 188% !important;
+      top: 42% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) !important;
       filter: none !important;
       animation: none !important;
+    }
+    .shf-owner-seat-name-pad {
+      margin-top: 9px !important;
     }
 
   </style>
@@ -1387,7 +1400,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v57_owner_compact_wings_clean_ring';
+      window.__SHAFAYEF_APP_VERSION = 'v58_owner_perfect_fit_no_red_ring';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -4779,7 +4792,7 @@
           </div>
           ${rx ? (rx.isGame ? `<div class="shf-game-roll-fx">${escapeHtml(rx.emoji)}</div>` : `<div class="shf-seat-reaction-fx">${rx.emoji}</div>`) : ''}
         </div>
-        <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal' : (isBot ? 'shf-shafeh-name-metal' : 'text-white')}">${escapeHtml(m.name)}</span>
+        <span class="text-[10px] font-black truncate max-w-[66px] drop-shadow ${isOwner ? 'owner-name-metal shf-owner-seat-name-pad' : (isBot ? 'shf-shafeh-name-metal' : 'text-white')}">${escapeHtml(m.name)}</span>
         ${badgesHtml ? `<div class="flex items-center justify-center gap-0.5">${badgesHtml}</div>` : ''}
       </div>`;
     }
