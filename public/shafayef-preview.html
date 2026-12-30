@@ -1866,7 +1866,7 @@
 
     // Load saved user (wrapped in try/catch for sandbox safety)
     try {
-      window.__SHAFAYEF_APP_VERSION = 'v69_draggable_music_dock_and_instant_sync';
+      window.__SHAFAYEF_APP_VERSION = 'v70_fix_seek_audio_dropout';
       try {
         if (localStorage.getItem('shafayef_force_reset_once_v43') !== '1') {
           localStorage.setItem('shafayef_force_reset_once_v43', '1');
@@ -2578,11 +2578,48 @@
       }
     }
 
-    function musicDockSeek(val) {
+    function musicDockSeekPreview(val) {
+      window.__shfDockSeeking = true;
+      const lbl = document.getElementById('shf-mdock-curtime');
+      if (lbl) lbl.textContent = fmtDockTime(val);
+    }
+
+    function musicDockSeekCommit(val) {
+      window.__shfDockSeeking = false;
       const el = document.getElementById('room-local-audio');
       if (!el || !el.src) return;
-      el.currentTime = Math.max(0, Number(val) || 0);
+      const wasPlaying = isLocalMusicPlaying || !el.paused;
+      const dur = Number.isFinite(el.duration) && el.duration > 0 ? el.duration : 99999;
+      const target = Math.max(0, Math.min(dur - 0.25, Number(val) || 0));
+      try {
+        el.currentTime = target;
+      } catch (e) {}
+      // Re-awaken AudioContext + gain + LiveKit track on Android Chrome after seek!
+      try {
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        el.muted = false;
+        el.volume = 1;
+        if (musicMixSongGain) {
+          const curVol = (typeof state.musicVolume === 'number' && !Number.isNaN(state.musicVolume)) ? Math.max(0, Math.min(1, state.musicVolume / 100)) : 0.85;
+          musicMixSongGain.gain.value = curVol;
+        }
+        if (lkMusicPub && lkMusicPub.isMuted && wasPlaying) {
+          lkMusicPub.unmute().catch(() => {});
+        }
+      } catch (e) {}
+      if (wasPlaying) {
+        setTimeout(() => {
+          try {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            if (el.paused) el.play().catch(() => {});
+          } catch (e) {}
+        }, 90);
+      }
       broadcastLocalMusicState('local-seek');
+    }
+
+    function musicDockSeek(val) {
+      musicDockSeekCommit(val);
     }
 
     function musicDockVolume(val) {
@@ -2694,6 +2731,7 @@
         bindMusicDockDrag(dock);
       }
       ensureDockListenerTick();
+      if (window.__shfDockSeeking) return;
       const d = state.musicDock;
       const expanded = Boolean(state.musicDockExpanded);
       const curTime = d.currentTime || 0;
@@ -2724,8 +2762,8 @@
           </div>
         </div>
         <div class="flex items-center gap-2 mb-1.5">
-          <span class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(curTime)}</span>
-          <input type="range" class="shf-mdock-slider" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(curTime)}" ${d.isHost ? `oninput="musicDockSeek(this.value)"` : 'disabled'} />
+          <span id="shf-mdock-curtime" class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(curTime)}</span>
+          <input type="range" class="shf-mdock-slider" min="0" max="${Math.max(1, Math.floor(dur))}" value="${Math.floor(curTime)}" ${d.isHost ? `oninput="musicDockSeekPreview(this.value)" onchange="musicDockSeekCommit(this.value)" onpointerdown="window.__shfDockSeeking=true" onpointerup="setTimeout(()=>{window.__shfDockSeeking=false;},120)" ontouchstart="window.__shfDockSeeking=true" ontouchend="setTimeout(()=>{window.__shfDockSeeking=false;},120)"` : 'disabled'} />
           <span class="text-[9px] font-bold text-white/75 w-7 text-center">${fmtDockTime(dur)}</span>
         </div>
         <div class="flex items-center justify-between gap-2">
